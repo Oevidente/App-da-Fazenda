@@ -200,7 +200,7 @@ export default function Notes() {
         
         // Dictionary of agricultural and general farm terms
         const dictionary: Record<string, string[]> = {
-          'gado': ['vaca', 'boi', 'bezerro', 'touro', 'mimosa', 'estrela', 'rebanho', 'pasto', 'lote', 'veterinário', 'gado', 'novilha', 'leite', 'ordenha', 'leiteira'],
+          'gado': ['vaca', 'boi', 'bezerro', 'touro', 'mimosa', 'estrela', 'rebanho', 'pasto', 'lote', 'veterinário', 'gado', 'novilha', 'leite', 'ordenha', 'leiteira', 'bovino', 'bovina'],
           'vacina': ['vacina', 'aftosa', 'dosagem', 'remédio', 'doença', 'febre', 'médico', 'tratamento', 'aplicação', 'veterinario'],
           'safra': ['safra', 'milho', 'soja', 'colheita', 'silo', 'adubo', 'fertilizante', 'plantio', 'semente', 'saca', 'sacas', 'cultivo', 'grão'],
           'financeiro': ['venda', 'compra', 'lucro', 'gasto', 'pagamento', 'reais', 'custo', 'nota', 'fiscal', 'despesa', 'faturamento', 'caixa', 'banco', 'preço'],

@@ -123,41 +123,42 @@ export default function Tasks() {
       </div>
 
       {/* Toolbar & Filter */}
-      <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 p-4 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 p-4 rounded-3xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
           <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-[#FEF3DF]/70 font-semibold uppercase">
             <Filter className="w-4 h-4 text-gray-400 dark:text-gray-500" /> Filtrar:
           </div>
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <select
+              value={filterCategory}
+              onChange={e => setFilterCategory(e.target.value)}
+              className="w-full sm:w-auto bg-gray-50 dark:bg-[#183028]/60 border border-gray-200 dark:border-[#00843D]/30 text-xs px-3 py-2 sm:py-1.5 rounded-xl text-gray-700 dark:text-[#FEF3DF]"
+            >
+              <option value="todos">Todas Categorias</option>
+              <option value="Lavoura">Lavouras</option>
+              <option value="Pecuária">Pecuária</option>
+              <option value="Financeiro">Financeiro</option>
+              <option value="Maquinário">Maquinário</option>
+              <option value="Geral">Geral</option>
+            </select>
 
-          <select
-            value={filterCategory}
-            onChange={e => setFilterCategory(e.target.value)}
-            className="bg-gray-50 dark:bg-[#183028]/60 border border-gray-200 dark:border-[#00843D]/30 text-xs px-3 py-1.5 rounded-xl text-gray-700 dark:text-[#FEF3DF]"
-          >
-            <option value="todos">Todas Categorias</option>
-            <option value="Lavoura">Lavouras</option>
-            <option value="Pecuária">Pecuária</option>
-            <option value="Financeiro">Financeiro</option>
-            <option value="Maquinário">Maquinário</option>
-            <option value="Geral">Geral</option>
-          </select>
-
-          <select
-            value={filterPriority}
-            onChange={e => setFilterPriority(e.target.value)}
-            className="bg-gray-50 dark:bg-[#183028]/60 border border-gray-200 dark:border-[#00843D]/30 text-xs px-3 py-1.5 rounded-xl text-gray-700 dark:text-[#FEF3DF]"
-          >
-            <option value="todos">Todas Prioridades</option>
-            <option value="Baixa">Prioridade Baixa</option>
-            <option value="Média">Prioridade Média</option>
-            <option value="Alta">Prioridade Alta</option>
-            <option value="URGENTE">Prioridade URGENTE</option>
-          </select>
+            <select
+              value={filterPriority}
+              onChange={e => setFilterPriority(e.target.value)}
+              className="w-full sm:w-auto bg-gray-50 dark:bg-[#183028]/60 border border-gray-200 dark:border-[#00843D]/30 text-xs px-3 py-2 sm:py-1.5 rounded-xl text-gray-700 dark:text-[#FEF3DF]"
+            >
+              <option value="todos">Todas Prioridades</option>
+              <option value="Baixa">Prioridade Baixa</option>
+              <option value="Média">Prioridade Média</option>
+              <option value="Alta">Prioridade Alta</option>
+              <option value="URGENTE">Prioridade URGENTE</option>
+            </select>
+          </div>
         </div>
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center justify-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30 self-end md:self-auto"
+          className="w-full lg:w-auto flex items-center justify-center gap-2 px-4 py-3 sm:py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
         >
           <Plus className="w-4 h-4" /> Nova Tarefa
         </button>

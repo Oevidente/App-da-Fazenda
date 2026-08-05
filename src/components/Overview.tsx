@@ -109,7 +109,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
         const data = doc.data();
         const speciesStr = (data.species || '').toLowerCase();
         const nameStr = (data.name || '').toLowerCase();
-        const terms = ['vaca', 'boi', 'bezerro', 'gado'];
+        const terms = ['vaca', 'boi', 'bezerro', 'gado', 'bovino', 'bovina'];
         return terms.some(term => speciesStr.includes(term) || nameStr.includes(term));
       });
       herdAnimalIds = herdAnimals.map(doc => doc.id);

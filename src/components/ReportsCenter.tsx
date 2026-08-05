@@ -296,7 +296,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
         </div>
 
         {/* Section 3: Botoes de Ação para Exportação Automaticas (PDF & CSV) */}
-        <div className="pt-4 border-t border-gray-200 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="pt-4 border-t border-gray-200 dark:border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           
           {/* Summary Indicator */}
           <div className="text-xs text-gray-600 dark:text-white/70 flex items-center gap-3 flex-wrap">
@@ -308,11 +308,11 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
           </div>
 
           {/* Export Buttons */}
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
             
             <button
               onClick={handleExportCSV}
-              className="flex-1 sm:flex-none bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 px-5 py-2.5 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2 shadow-lg"
+              className="w-full sm:w-auto bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 px-5 py-3 sm:py-2.5 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2 shadow-lg"
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
               <span>Exportar CSV / Excel</span>
@@ -320,7 +320,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
 
             <button
               onClick={handleExportPDF}
-              className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 text-gray-800 dark:text-white border border-emerald-400/30 px-6 py-2.5 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2 shadow-lg"
+              className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-gray-800 dark:text-white border border-emerald-400/30 px-6 py-3 sm:py-2.5 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2 shadow-lg"
             >
               <FileText className="w-4 h-4" />
               <span>Exportar PDF Contábil</span>
@@ -334,12 +334,12 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
 
       {/* Preview Table for verification before export */}
       <div className="bg-gray-50 dark:bg-white/5 backdrop-blur-xl rounded-3xl p-6 border border-gray-200 dark:border-white/10 space-y-4">
-        <div className="flex items-center justify-between border-b border-gray-200 dark:border-white/10 pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-200 dark:border-white/10 pb-3">
           <h4 className="font-semibold text-gray-800 dark:text-white text-sm flex items-center gap-2">
             <FileText className="w-4 h-4 text-emerald-400" />
             Pré-visualização do Relatório / Livro Caixa
           </h4>
-          <span className="text-xs text-emerald-400 font-mono">
+          <span className="text-xs text-emerald-400 font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900/50 self-start sm:self-auto">
             Saldo Final: R$ {totals.net.toFixed(2)}
           </span>
         </div>
