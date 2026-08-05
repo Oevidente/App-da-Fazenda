@@ -344,47 +344,85 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
           </span>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-100 dark:bg-black/20">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-gray-200 dark:border-white/10 text-[11px] text-gray-500 dark:text-white/50 uppercase tracking-wider bg-gray-50 dark:bg-white/5">
-                <th className="py-3 px-4 font-semibold">Data</th>
-                <th className="py-3 px-4 font-semibold">Nº Doc</th>
-                <th className="py-3 px-4 font-semibold">Fornecedor / Cliente</th>
-                <th className="py-3 px-4 font-semibold">Categoria</th>
-                <th className="py-3 px-4 font-semibold text-right">Entrada (R$)</th>
-                <th className="py-3 px-4 font-semibold text-right">Saída (R$)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/10">
-              {filteredData.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-8 text-center text-gray-400 dark:text-white/40 italic">
-                    Nenhum lançamento encontrado para os critérios selecionados.
-                  </td>
+        <div className="rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-100 dark:bg-black/20 overflow-hidden">
+          
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-gray-200 dark:border-white/10 text-[11px] text-gray-500 dark:text-white/50 uppercase tracking-wider bg-gray-50 dark:bg-white/5">
+                  <th className="py-3 px-4 font-semibold">Data</th>
+                  <th className="py-3 px-4 font-semibold">Nº Doc</th>
+                  <th className="py-3 px-4 font-semibold">Fornecedor / Cliente</th>
+                  <th className="py-3 px-4 font-semibold">Categoria</th>
+                  <th className="py-3 px-4 font-semibold text-right">Entrada (R$)</th>
+                  <th className="py-3 px-4 font-semibold text-right">Saída (R$)</th>
                 </tr>
-              ) : (
-                filteredData.slice(0, 15).map((inv, idx) => {
-                  const isInc = inv.movementType === 'Entrada' || inv.type === 'Receita';
-                  const val = Number(inv.totalAmount ?? inv.value ?? 0);
-                  return (
-                    <tr key={inv.id || idx} className="hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5 transition">
-                      <td className="py-2.5 px-4 font-mono text-gray-700 dark:text-white/80">{inv.paymentDate || inv.issueDate || inv.date}</td>
-                      <td className="py-2.5 px-4 font-mono text-gray-800 dark:text-white/90">{inv.documentNumber || 'N/A'}</td>
-                      <td className="py-2.5 px-4 font-medium text-gray-800 dark:text-white">{inv.partyName || inv.description}</td>
-                      <td className="py-2.5 px-4 text-gray-600 dark:text-white/70">{inv.category}</td>
-                      <td className="py-2.5 px-4 text-right font-mono text-emerald-400 font-semibold">
-                        {isInc ? `+R$ ${val.toFixed(2)}` : '-'}
-                      </td>
-                      <td className="py-2.5 px-4 text-right font-mono text-red-400 font-semibold">
-                        {!isInc ? `-R$ ${val.toFixed(2)}` : '-'}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-white/10">
+                {filteredData.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-8 text-center text-gray-400 dark:text-white/40 italic">
+                      Nenhum lançamento encontrado para os critérios selecionados.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredData.slice(0, 15).map((inv, idx) => {
+                    const isInc = inv.movementType === 'Entrada' || inv.type === 'Receita';
+                    const val = Number(inv.totalAmount ?? inv.value ?? 0);
+                    return (
+                      <tr key={inv.id || idx} className="hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5 transition">
+                        <td className="py-2.5 px-4 font-mono text-gray-700 dark:text-white/80">{inv.paymentDate || inv.issueDate || inv.date}</td>
+                        <td className="py-2.5 px-4 font-mono text-gray-800 dark:text-white/90">{inv.documentNumber || 'N/A'}</td>
+                        <td className="py-2.5 px-4 font-medium text-gray-800 dark:text-white">{inv.partyName || inv.description}</td>
+                        <td className="py-2.5 px-4 text-gray-600 dark:text-white/70">{inv.category}</td>
+                        <td className="py-2.5 px-4 text-right font-mono text-emerald-400 font-semibold">
+                          {isInc ? `+R$ ${val.toFixed(2)}` : '-'}
+                        </td>
+                        <td className="py-2.5 px-4 text-right font-mono text-red-400 font-semibold">
+                          {!isInc ? `-R$ ${val.toFixed(2)}` : '-'}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Cards */}
+          <div className="md:hidden flex flex-col divide-y divide-gray-200 dark:divide-white/10">
+            {filteredData.length === 0 ? (
+              <div className="py-8 px-4 text-center text-gray-400 dark:text-white/40 italic text-xs">
+                Nenhum lançamento encontrado para os critérios selecionados.
+              </div>
+            ) : (
+              filteredData.slice(0, 15).map((inv, idx) => {
+                const isInc = inv.movementType === 'Entrada' || inv.type === 'Receita';
+                const val = Number(inv.totalAmount ?? inv.value ?? 0);
+                return (
+                  <div key={inv.id || idx} className="p-4 flex flex-col gap-2 bg-gray-50 dark:bg-white/5">
+                    <div className="flex justify-between items-start gap-3">
+                      <span className="font-semibold text-gray-800 dark:text-white text-sm line-clamp-2">
+                        {inv.partyName || inv.description}
+                      </span>
+                      <span className={`font-mono font-bold text-sm shrink-0 ${isInc ? 'text-emerald-500' : 'text-red-500'}`}>
+                        {isInc ? '+' : '-'}R$ {val.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center text-xs text-gray-500 dark:text-white/60">
+                      <span className="font-mono">{inv.paymentDate || inv.issueDate || inv.date}</span>
+                      <span className="bg-gray-200 dark:bg-white/10 px-2 py-0.5 rounded-md">{inv.category}</span>
+                    </div>
+                    <div className="text-xs text-gray-500 dark:text-white/50">
+                      Doc: <span className="font-mono text-gray-700 dark:text-white/80">{inv.documentNumber || 'N/A'}</span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
           {filteredData.length > 15 && (
             <p className="p-3 text-center text-xs text-gray-400 dark:text-white/40 italic bg-gray-100 dark:bg-black/30 border-t border-gray-200 dark:border-white/5">
               Exibindo os primeiros 15 registros da pré-visualização. O PDF/CSV exportado conterá todos os {filteredData.length} registros.
