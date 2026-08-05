@@ -558,7 +558,7 @@ export default function Notes() {
                 <Sparkles className="w-3 h-3" /> Análise Local (100% Grátis)
               </span>
             </div>
-            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">Cérebro da Fazenda (Obsidian Style)</h3>
+            <h3 className="text-2xl font-semibold text-gray-800 dark:text-white mb-2">Cérebro da Fazenda (Obsidian Style)</h3>
             <p className="text-slate-300 text-sm max-w-2xl leading-relaxed">
               Crie anotações ricas sobre o dia a dia da fazenda. Use <code className="bg-gray-100 dark:bg-white/10 px-1.5 py-0.5 rounded text-emerald-300">[[Título da Nota]]</code> para criar ligações explícitas. Se preferir, nosso algoritmo local conectará seus pensamentos e gerará tags automaticamente baseada em assuntos em comum!
             </p>
@@ -621,7 +621,7 @@ export default function Notes() {
 
               {/* Category Filter */}
               <div>
-                <label className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block mb-1.5">Categoria</label>
+                <label className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1.5">Categoria</label>
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     onClick={() => setSelectedCategory('all')}
@@ -653,7 +653,7 @@ export default function Notes() {
               {/* Tag Filter */}
               {allUniqueTags.length > 0 && (
                 <div>
-                  <label className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block mb-1.5">Tags</label>
+                  <label className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1.5">Tags</label>
                   <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
                     <button
                       onClick={() => setSelectedTag('all')}
@@ -716,10 +716,10 @@ export default function Notes() {
                       )}
 
                       <div className="flex justify-between items-start gap-2">
-                        <h4 className="font-bold text-gray-800 dark:text-white group-hover:text-emerald-300 transition-colors text-sm md:text-base line-clamp-1">
+                        <h4 className="font-semibold text-gray-800 dark:text-white group-hover:text-emerald-300 transition-colors text-sm md:text-base line-clamp-1">
                           {note.title}
                         </h4>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full border shrink-0 uppercase font-bold tracking-wider ${getCategoryStyles(note.category)}`}>
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full border shrink-0 uppercase font-semibold tracking-wider ${getCategoryStyles(note.category)}`}>
                           {getCategoryLabel(note.category)}
                         </span>
                       </div>
@@ -772,7 +772,7 @@ export default function Notes() {
               /* Editor Form */
               <div className="bg-gray-50 dark:bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-gray-200 dark:border-white/10 shadow-lg flex flex-col gap-4 animate-in fade-in duration-300">
                 <div className="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-white/10">
-                  <h4 className="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                  <h4 className="text-lg font-semibold text-gray-800 dark:text-white flex items-center gap-2">
                     <Edit3 className="w-5 h-5 text-emerald-400" />
                     {isEditing ? 'Editar Anotação' : 'Criar Nova Anotação'}
                   </h4>
@@ -842,7 +842,7 @@ export default function Notes() {
                         {formTags.map((t, i) => (
                           <span key={i} className="bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 font-medium">
                             #{t}
-                            <button type="button" onClick={() => handleRemoveTag(i)} className="hover:text-red-400 font-bold ml-1">×</button>
+                            <button type="button" onClick={() => handleRemoveTag(i)} className="hover:text-red-400 font-semibold ml-1">×</button>
                           </span>
                         ))}
                       </div>
@@ -871,7 +871,7 @@ export default function Notes() {
                       <Sparkles className="w-5 h-5" />
                     </div>
                     <div>
-                      <h5 className="text-sm font-bold text-emerald-200">Enriquecimento e Vínculos Automáticos</h5>
+                      <h5 className="text-sm font-semibold text-emerald-200">Enriquecimento e Vínculos Automáticos</h5>
                       <p className="text-xs text-emerald-300/80 mt-0.5 leading-relaxed">
                         Se ativado, nosso algoritmo local e gratuito extrairá tags adicionais e sugerirá conexões com outras notas de forma instantânea baseando-se em palavras-chave do agro.
                       </p>
@@ -896,7 +896,7 @@ export default function Notes() {
                   type="button"
                   onClick={handleSaveNote}
                   disabled={loadingAI || !formTitle.trim() || !formContent.trim()}
-                  className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-gray-800 dark:text-white font-bold py-3.5 rounded-xl border border-emerald-400/20 flex items-center justify-center gap-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-gray-800 dark:text-white font-semibold py-3.5 rounded-xl border border-emerald-400/20 flex items-center justify-center gap-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
                   {loadingAI ? (
                     <>
@@ -919,7 +919,7 @@ export default function Notes() {
                 {/* Header info */}
                 <div className="flex flex-col gap-3 pb-4 border-b border-gray-200 dark:border-white/10">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className={`text-xs px-3 py-1 rounded-full border uppercase font-bold tracking-wider ${getCategoryStyles(selectedNote.category)}`}>
+                    <span className={`text-xs px-3 py-1 rounded-full border uppercase font-semibold tracking-wider ${getCategoryStyles(selectedNote.category)}`}>
                       {getCategoryLabel(selectedNote.category)}
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -938,7 +938,7 @@ export default function Notes() {
                     </div>
                   </div>
 
-                  <h3 className="text-2xl font-bold text-gray-800 dark:text-white leading-snug">{selectedNote.title}</h3>
+                  <h3 className="text-2xl font-semibold text-gray-800 dark:text-white leading-snug">{selectedNote.title}</h3>
 
                   <div className="flex items-center gap-2 text-xs text-slate-400">
                     <Clock className="w-4 h-4" />
@@ -956,7 +956,7 @@ export default function Notes() {
                   {/* Manual tags */}
                   {selectedNote.tags && selectedNote.tags.length > 0 && (
                     <div>
-                      <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block mb-1">Tags de Isabela</span>
+                      <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Tags de Isabela</span>
                       <div className="flex flex-wrap gap-1.5">
                         {selectedNote.tags.map((t, i) => (
                           <span key={i} className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs px-3 py-1 rounded-lg font-medium">
@@ -970,7 +970,7 @@ export default function Notes() {
                   {/* AI Generated tags */}
                   {selectedNote.autoTags && selectedNote.autoTags.length > 0 && (
                     <div>
-                      <span className="text-[10px] uppercase tracking-wider text-teal-400 font-bold flex items-center gap-1 mb-1">
+                      <span className="text-[10px] uppercase tracking-wider text-teal-400 font-semibold flex items-center gap-1 mb-1">
                         <Sparkles className="w-3 h-3 animate-pulse" /> Tags Inteligentes (Auto-geradas)
                       </span>
                       <div className="flex flex-wrap gap-1.5">
@@ -986,7 +986,7 @@ export default function Notes() {
 
                 {/* Links list */}
                 <div className="pt-4 border-t border-gray-200 dark:border-white/10">
-                  <span className="text-xs uppercase tracking-wider text-slate-400 font-bold flex items-center gap-1 mb-3">
+                  <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1 mb-3">
                     <Network className="w-4 h-4 text-emerald-400" /> Notas Conectadas (Vínculos)
                   </span>
 
@@ -1030,13 +1030,13 @@ export default function Notes() {
                 <div className="bg-emerald-500/15 p-4 rounded-full border border-emerald-500/25 mb-4 text-emerald-400">
                   <Compass className="w-12 h-12" />
                 </div>
-                <h4 className="text-xl font-bold text-gray-800 dark:text-white mb-2">Painel de Notas da Fazenda</h4>
+                <h4 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">Painel de Notas da Fazenda</h4>
                 <p className="text-slate-400 text-sm max-w-sm leading-relaxed mb-6">
                   Selecione uma nota existente na barra lateral esquerda para visualizá-la ou crie uma anotação do zero para mapear as atividades rurais.
                 </p>
                 <button
                   onClick={startCreate}
-                  className="bg-emerald-500 hover:bg-emerald-400 text-gray-800 dark:text-white font-bold px-6 py-3 rounded-xl border border-emerald-400/20 transition-all flex items-center gap-2 active:scale-95 transform shadow-md"
+                  className="bg-emerald-500 hover:bg-emerald-400 text-gray-800 dark:text-white font-semibold px-6 py-3 rounded-xl border border-emerald-400/20 transition-all flex items-center gap-2 active:scale-95 transform shadow-md"
                 >
                   <Plus className="w-5 h-5" />
                   Escrever Minha Primeira Nota
@@ -1054,7 +1054,7 @@ export default function Notes() {
           
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 dark:border-white/10 pb-4">
             <div>
-              <h4 className="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
+              <h4 className="text-lg font-semibold text-gray-800 dark:text-white flex items-center gap-2">
                 <Network className="w-5 h-5 text-emerald-400 animate-pulse" />
                 Mapa de Ligações Semânticas (Interactive Vault Graph)
               </h4>
@@ -1065,7 +1065,7 @@ export default function Notes() {
 
             {/* Quick legend */}
             <div className="flex flex-wrap gap-x-4 gap-y-1 bg-black/25 p-3 rounded-xl border border-gray-200 dark:border-white/10">
-              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider flex items-center gap-1.5">
+              <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider flex items-center gap-1.5">
                 Legenda:
               </span>
               {categories.map(c => (

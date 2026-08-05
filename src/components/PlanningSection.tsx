@@ -206,7 +206,7 @@ export default function PlanningSection({ moduleName }: { moduleName: string }) 
     <div className="mt-8 bg-gray-50 dark:bg-white/5 backdrop-blur-xl rounded-3xl border border-gray-200 dark:border-white/10 overflow-hidden shadow-sm">
       <div className="p-6 border-b border-gray-200 dark:border-white/10">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-          <h2 className="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+          <h2 className="text-xl font-semibold text-gray-800 dark:text-white flex items-center gap-2">
             <CalendarIcon className="w-5 h-5 text-emerald-400" />
             Agenda
           </h2>
@@ -262,7 +262,7 @@ export default function PlanningSection({ moduleName }: { moduleName: string }) 
           <button onClick={handlePrev} className="p-2 hover:bg-gray-100 dark:bg-white/10 rounded-full transition text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white">
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <div className="text-lg font-bold text-emerald-400">
+          <div className="text-lg font-semibold text-emerald-400">
             {getHeaderTitle()}
           </div>
           <button onClick={handleNext} className="p-2 hover:bg-gray-100 dark:bg-white/10 rounded-full transition text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white">
@@ -283,7 +283,7 @@ export default function PlanningSection({ moduleName }: { moduleName: string }) 
               <div key={dateStr} className="relative">
                 {viewMode !== 'day' && (
                   <div className="sticky top-0 bg-[#121212] z-10 py-2 border-b border-gray-200 dark:border-white/10 mb-4 flex items-center gap-3">
-                    <div className="bg-emerald-500/20 text-emerald-400 font-bold px-3 py-1 rounded-lg text-sm">
+                    <div className="bg-emerald-500/20 text-emerald-400 font-semibold px-3 py-1 rounded-lg text-sm">
                       {formatDateLabel(dateStr)}
                     </div>
                     <div className="h-px bg-gray-100 dark:bg-white/10 flex-1"></div>
@@ -336,7 +336,7 @@ export default function PlanningSection({ moduleName }: { moduleName: string }) 
                       </div>
                       
                       <div className={`flex-1 ${plan.done ? 'opacity-40' : ''}`}>
-                        <p className={`font-bold text-gray-800 dark:text-white text-lg ${plan.done ? 'line-through text-gray-600 dark:text-white/70' : ''}`}>
+                        <p className={`font-semibold text-gray-800 dark:text-white text-lg ${plan.done ? 'line-through text-gray-600 dark:text-white/70' : ''}`}>
                           {plan.title}
                         </p>
                         {plan.description && (

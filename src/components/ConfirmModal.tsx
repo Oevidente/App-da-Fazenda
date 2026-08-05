@@ -32,7 +32,7 @@ export default function ConfirmModal({
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="text-base font-bold text-gray-900 dark:text-[#FEF3DF] mb-1 leading-tight">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-[#FEF3DF] mb-1 leading-tight">
               {title}
             </h3>
             <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/75 leading-relaxed">
@@ -52,7 +52,7 @@ export default function ConfirmModal({
           <button
             type="button"
             onClick={onConfirm}
-            className={`px-5 py-2.5 text-xs font-bold text-white rounded-xl transition-all shadow-md ${
+            className={`px-5 py-2.5 text-xs font-semibold text-white rounded-xl transition-all shadow-md ${
               isDanger 
                 ? 'bg-red-600 hover:bg-red-700 active:bg-red-800' 
                 : 'bg-[#00843D] hover:bg-[#00843D]/95 active:bg-[#00843D]'

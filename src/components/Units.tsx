@@ -89,7 +89,7 @@ export default function Units() {
           </div>
           <div>
             <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Unidades Registradas</p>
-            <h4 className="text-2xl font-bold text-gray-800 dark:text-[#FEF3DF]">{units.length}</h4>
+            <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">{units.length}</h4>
           </div>
         </div>
 
@@ -99,7 +99,7 @@ export default function Units() {
           </div>
           <div>
             <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Área Total Gerenciada</p>
-            <h4 className="text-2xl font-bold text-gray-800 dark:text-[#FEF3DF]">{totalArea.toLocaleString('pt-BR')} ha</h4>
+            <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">{totalArea.toLocaleString('pt-BR')} ha</h4>
           </div>
         </div>
 
@@ -109,14 +109,14 @@ export default function Units() {
           </div>
           <div>
             <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Unidades Ativas</p>
-            <h4 className="text-2xl font-bold text-gray-800 dark:text-[#FEF3DF]">{units.filter(u => u.status === 'Ativo').length}</h4>
+            <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">{units.filter(u => u.status === 'Ativo').length}</h4>
           </div>
         </div>
       </div>
 
       {/* Header action */}
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-bold text-gray-800 dark:text-[#FEF3DF]">Lista de Setores e Instalações</h3>
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-[#FEF3DF]">Lista de Setores e Instalações</h3>
         <button
           onClick={() => setShowAddModal(true)}
           className="flex items-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/90 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
@@ -142,7 +142,7 @@ export default function Units() {
                 }`}>
                   {unit.type}
                 </span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                   unit.status === 'Ativo' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
                   unit.status === 'Manutenção' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' :
                   'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
@@ -151,7 +151,7 @@ export default function Units() {
                 </span>
               </div>
 
-              <h4 className="text-lg font-bold text-gray-800 dark:text-[#FEF3DF] mb-1">{unit.name}</h4>
+              <h4 className="text-lg font-semibold text-gray-800 dark:text-[#FEF3DF] mb-1">{unit.name}</h4>
               <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/70 line-clamp-2 mb-4 h-8">{unit.description}</p>
               
               <div className="space-y-2 border-t border-gray-50 dark:border-[#00843D]/10 pt-3">
@@ -183,10 +183,10 @@ export default function Units() {
       {showAddModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/40 rounded-3xl p-6 max-w-md w-full shadow-2xl text-gray-800 dark:text-[#FEF3DF]">
-            <h3 className="text-xl font-bold mb-4">Nova Unidade / Setor</h3>
+            <h3 className="text-xl font-semibold mb-4">Nova Unidade / Setor</h3>
             <form onSubmit={handleAddUnit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Nome da Unidade *</label>
+                <label className="block text-xs font-semibold uppercase mb-1">Nome da Unidade *</label>
                 <input
                   type="text"
                   required
@@ -199,7 +199,7 @@ export default function Units() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Tipo *</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Tipo *</label>
                   <select
                     value={newUnit.type}
                     onChange={e => setNewUnit({...newUnit, type: e.target.value as any})}
@@ -214,7 +214,7 @@ export default function Units() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Área (ha) *</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Área (ha) *</label>
                   <input
                     type="number"
                     required
@@ -229,7 +229,7 @@ export default function Units() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Responsável *</label>
+                <label className="block text-xs font-semibold uppercase mb-1">Responsável *</label>
                 <input
                   type="text"
                   required
@@ -241,7 +241,7 @@ export default function Units() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Descrição</label>
+                <label className="block text-xs font-semibold uppercase mb-1">Descrição</label>
                 <textarea
                   placeholder="Descreva a finalidade ou estado do setor"
                   value={newUnit.description}

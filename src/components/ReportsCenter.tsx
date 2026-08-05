@@ -145,7 +145,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
             <FileCheck className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-xl font-bold">Central de Relatórios & Livro Caixa Agrícola</h3>
+            <h3 className="text-xl font-semibold">Central de Relatórios & Livro Caixa Agrícola</h3>
             <p className="text-xs text-emerald-300">
               Gere documentos Fiscais e Contábeis em PDF e CSV/Excel formatados para a Receita Federal do Brasil.
             </p>
@@ -158,7 +158,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
         
         {/* Section 1: Checkboxes de Seleção de Tipo de Relatório */}
         <div className="space-y-3">
-          <label className="text-xs font-bold text-emerald-400 uppercase tracking-wider block">
+          <label className="text-xs font-semibold text-emerald-400 uppercase tracking-wider block">
             1. Seleção do Escopo do Relatório (Obrigatório)
           </label>
 
@@ -184,7 +184,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
                 )}
               </div>
               <div>
-                <span className="font-bold text-sm block">Despesas (Saídas)</span>
+                <span className="font-semibold text-sm block">Despesas (Saídas)</span>
                 <span className="text-[11px] opacity-75">Apenas pagamentos, compras e custos</span>
               </div>
             </button>
@@ -209,7 +209,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
                 )}
               </div>
               <div>
-                <span className="font-bold text-sm block">Receitas (Entradas)</span>
+                <span className="font-semibold text-sm block">Receitas (Entradas)</span>
                 <span className="text-[11px] opacity-75">Apenas recebimentos e vendas</span>
               </div>
             </button>
@@ -232,7 +232,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
                 )}
               </div>
               <div>
-                <span className="font-bold text-sm block text-emerald-300">Balanço Completo (Livro Caixa)</span>
+                <span className="font-semibold text-sm block text-emerald-300">Balanço Completo (Livro Caixa)</span>
                 <span className="text-[11px] opacity-80">Entradas + Saídas + Saldo Acumulado</span>
               </div>
             </button>
@@ -242,7 +242,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
 
         {/* Section 2: Filtros de Data, Categoria e Nome da Fazenda */}
         <div className="space-y-3 pt-2 border-t border-gray-200 dark:border-white/10">
-          <label className="text-xs font-bold text-emerald-400 uppercase tracking-wider block">
+          <label className="text-xs font-semibold text-emerald-400 uppercase tracking-wider block">
             2. Período e Identificação Contábil
           </label>
 
@@ -300,7 +300,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
           
           {/* Summary Indicator */}
           <div className="text-xs text-gray-600 dark:text-white/70 flex items-center gap-3 flex-wrap">
-            <span className="font-bold text-gray-800 dark:text-white bg-gray-100 dark:bg-white/10 px-3 py-1 rounded-lg border border-gray-200 dark:border-white/10">
+            <span className="font-semibold text-gray-800 dark:text-white bg-gray-100 dark:bg-white/10 px-3 py-1 rounded-lg border border-gray-200 dark:border-white/10">
               {totals.count} registro(s) selecionado(s)
             </span>
             <span className="text-emerald-400 font-mono">Entradas: R$ {totals.income.toFixed(2)}</span>
@@ -312,7 +312,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
             
             <button
               onClick={handleExportCSV}
-              className="flex-1 sm:flex-none bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 px-5 py-2.5 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg"
+              className="flex-1 sm:flex-none bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 px-5 py-2.5 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2 shadow-lg"
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
               <span>Exportar CSV / Excel</span>
@@ -320,7 +320,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
 
             <button
               onClick={handleExportPDF}
-              className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 text-gray-800 dark:text-white border border-emerald-400/30 px-6 py-2.5 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg"
+              className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 text-gray-800 dark:text-white border border-emerald-400/30 px-6 py-2.5 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2 shadow-lg"
             >
               <FileText className="w-4 h-4" />
               <span>Exportar PDF Contábil</span>
@@ -335,7 +335,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
       {/* Preview Table for verification before export */}
       <div className="bg-gray-50 dark:bg-white/5 backdrop-blur-xl rounded-3xl p-6 border border-gray-200 dark:border-white/10 space-y-4">
         <div className="flex items-center justify-between border-b border-gray-200 dark:border-white/10 pb-3">
-          <h4 className="font-bold text-gray-800 dark:text-white text-sm flex items-center gap-2">
+          <h4 className="font-semibold text-gray-800 dark:text-white text-sm flex items-center gap-2">
             <FileText className="w-4 h-4 text-emerald-400" />
             Pré-visualização do Relatório / Livro Caixa
           </h4>

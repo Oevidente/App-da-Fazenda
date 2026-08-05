@@ -133,7 +133,7 @@ export default function Animals() {
 
       {showAnimalForm && (
         <form id="tour-animals-add-form" onSubmit={handleAddAnimal} className="bg-white dark:bg-[#183028] p-5 rounded-3xl border border-gray-150 dark:border-white/10 shadow-sm">
-          <h3 className="font-bold text-gray-800 dark:text-white mb-4">Cadastrar Novo Animal</h3>
+          <h3 className="font-semibold text-gray-800 dark:text-white mb-4">Cadastrar Novo Animal</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="text-xs text-gray-500 dark:text-white/60 font-medium mb-1 block">Nome do Animal</label>
@@ -157,7 +157,7 @@ export default function Animals() {
 
       {showHealthForm && (
         <form id="tour-animals-health-form" onSubmit={handleAddHealthRecord} className="bg-red-50 dark:bg-red-500/10 p-5 rounded-3xl border border-red-100 dark:border-red-500/20 shadow-sm">
-          <h3 className="font-bold text-red-600 dark:text-red-400 mb-4">Registrar Cuidados de Saúde</h3>
+          <h3 className="font-semibold text-red-600 dark:text-red-400 mb-4">Registrar Cuidados de Saúde</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="text-xs text-gray-500 dark:text-white/60 font-medium mb-1 block">Animal</label>
@@ -229,7 +229,7 @@ export default function Animals() {
 
       {showAlertForm && (
         <form id="tour-animals-alert-form" onSubmit={handleAddAlert} className="bg-amber-50 dark:bg-amber-500/10 p-5 rounded-3xl border border-amber-100 dark:border-amber-500/20 shadow-sm">
-          <h3 className="font-bold text-amber-600 dark:text-amber-400 mb-4">Adicionar Alerta Rápido</h3>
+          <h3 className="font-semibold text-amber-600 dark:text-amber-400 mb-4">Adicionar Alerta Rápido</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="text-xs text-gray-500 dark:text-white/60 font-medium mb-1 block">Tipo de Registro</label>
@@ -254,7 +254,7 @@ export default function Animals() {
       {/* Health Records Section */}
       {healthRecords.length > 0 && (
         <div className="bg-white dark:bg-[#183028] p-5 rounded-3xl border border-gray-100 dark:border-white/10 shadow-sm">
-          <h3 className="font-bold text-gray-800 dark:text-white flex items-center gap-2 mb-4">
+          <h3 className="font-semibold text-gray-800 dark:text-white flex items-center gap-2 mb-4">
             <Stethoscope className="w-5 h-5 text-red-500 dark:text-red-400" />
             Acompanhamento de Saúde e Tratamentos
           </h3>
@@ -267,7 +267,7 @@ export default function Animals() {
                     <div className="flex items-center gap-3 mb-2">
                       <input type="checkbox" checked={record.resolved} onChange={() => toggleResolvedHealth(record.id, record.resolved)} className="w-5 h-5 text-red-500 bg-transparent rounded border-gray-300 dark:border-white/30" />
                       <div>
-                        <p className={`font-bold text-lg ${record.resolved ? 'line-through text-gray-400 dark:text-white/40' : 'text-red-600 dark:text-red-400'}`}>{animal?.name || 'Animal Desconhecido'}</p>
+                        <p className={`font-semibold text-lg ${record.resolved ? 'line-through text-gray-400 dark:text-white/40' : 'text-red-600 dark:text-red-400'}`}>{animal?.name || 'Animal Desconhecido'}</p>
                         <p className="text-sm font-medium text-gray-700 dark:text-white/80">{record.disease}</p>
                       </div>
                     </div>
@@ -289,7 +289,7 @@ export default function Animals() {
                   </div>
                   {!record.resolved && (
                     <div className="shrink-0">
-                      <span className="text-xs font-bold text-white bg-red-600 px-3 py-1.5 rounded-lg flex items-center justify-center animate-pulse">EM TRATAMENTO</span>
+                      <span className="text-xs font-semibold text-white bg-red-600 px-3 py-1.5 rounded-lg flex items-center justify-center animate-pulse">EM TRATAMENTO</span>
                     </div>
                   )}
                 </div>
@@ -302,7 +302,7 @@ export default function Animals() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Animal Registry / Maternity Section */}
         <div className="bg-white dark:bg-[#183028] p-5 rounded-3xl border border-gray-100 dark:border-white/10 shadow-sm">
-          <h3 className="font-bold text-gray-800 dark:text-white flex items-center gap-2 mb-4">
+          <h3 className="font-semibold text-gray-800 dark:text-white flex items-center gap-2 mb-4">
             <HeartPulse className="w-5 h-5 text-pink-500 dark:text-pink-400" />
             Animais Cadastrados (Maternidade)
           </h3>
@@ -331,7 +331,7 @@ export default function Animals() {
 
         {/* Feeding Section */}
         <div className="bg-white dark:bg-[#183028] p-5 rounded-3xl border border-gray-100 dark:border-white/10 shadow-sm">
-          <h3 className="font-bold text-gray-800 dark:text-white flex items-center gap-2 mb-4">
+          <h3 className="font-semibold text-gray-800 dark:text-white flex items-center gap-2 mb-4">
             <PawPrint className="w-5 h-5 text-amber-500 dark:text-amber-400" />
             Alimentação & Segurança Rápida
           </h3>

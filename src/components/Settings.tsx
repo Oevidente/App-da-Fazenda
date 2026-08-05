@@ -53,7 +53,7 @@ export default function Settings({ farmName, setFarmName }: SettingsProps) {
           <SettingsIcon className="w-6 h-6 text-[#00843D] dark:text-[#C7E995]" />
         </div>
         <div>
-          <h3 className="text-xl font-bold text-gray-800 dark:text-[#FEF3DF]">Configurações da Fazenda</h3>
+          <h3 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">Configurações da Fazenda</h3>
           <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60">Customize as preferências do painel administrativo</p>
         </div>
       </div>
@@ -69,7 +69,7 @@ export default function Settings({ farmName, setFarmName }: SettingsProps) {
         {/* Identity section */}
         <div className="space-y-4 pt-4 border-t border-gray-100 dark:border-[#00843D]/10">
           <div>
-            <label className="block text-xs font-bold uppercase text-gray-500 dark:text-[#FEF3DF]/70 mb-1.5 flex items-center gap-1">
+            <label className="block text-xs font-semibold uppercase text-gray-500 dark:text-[#FEF3DF]/70 mb-1.5 flex items-center gap-1">
               <Building2 className="w-3.5 h-3.5" /> Nome da Propriedade *
             </label>
             <input
@@ -82,7 +82,7 @@ export default function Settings({ farmName, setFarmName }: SettingsProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-gray-500 dark:text-[#FEF3DF]/70 mb-1.5 flex items-center gap-1">
+            <label className="block text-xs font-semibold uppercase text-gray-500 dark:text-[#FEF3DF]/70 mb-1.5 flex items-center gap-1">
               <User className="w-3.5 h-3.5" /> Nome do Administrador Principal *
             </label>
             <input
@@ -95,7 +95,7 @@ export default function Settings({ farmName, setFarmName }: SettingsProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-gray-500 dark:text-[#FEF3DF]/70 mb-1.5 flex items-center gap-1">
+            <label className="block text-xs font-semibold uppercase text-gray-500 dark:text-[#FEF3DF]/70 mb-1.5 flex items-center gap-1">
               <Layers className="w-3.5 h-3.5" /> Área Total da Fazenda (Hectares) *
             </label>
             <input
@@ -114,7 +114,7 @@ export default function Settings({ farmName, setFarmName }: SettingsProps) {
           <button
             type="button"
             onClick={handleResetData}
-            className="flex items-center gap-1.5 text-xs font-bold text-red-500 hover:text-red-600 transition-colors bg-red-500/10 hover:bg-red-500/15 p-2 px-3 rounded-xl"
+            className="flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-600 transition-colors bg-red-500/10 hover:bg-red-500/15 p-2 px-3 rounded-xl"
           >
             <RefreshCw className="w-3.5 h-3.5 animate-spin-reverse" />
             Limpar Cache Local
@@ -122,7 +122,7 @@ export default function Settings({ farmName, setFarmName }: SettingsProps) {
 
           <button
             type="submit"
-            className="w-full sm:w-auto px-6 py-3 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-bold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
+            className="w-full sm:w-auto px-6 py-3 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
           >
             Salvar Alterações
           </button>

@@ -204,7 +204,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
         <div>
           <div className="flex items-center gap-2">
             <Sprout className="w-7 h-7 text-[#00843D] dark:text-[#C7E995]" />
-            <h2 className="text-2xl md:text-3xl font-black tracking-tight text-[#FEF3DF]">
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[#FEF3DF]">
               Bem-vindo à {farmName || 'Fazenda VerdeVale'}
             </h2>
           </div>
@@ -215,13 +215,13 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
 
         {/* Action controls */}
         <div className="flex items-center gap-3 w-full lg:w-auto">
-          <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 flex items-center gap-2 shadow-sm text-xs font-bold flex-1 lg:flex-none">
+          <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 flex items-center gap-2 shadow-sm text-xs font-semibold flex-1 lg:flex-none">
             <Calendar className="w-4 h-4 text-[#00843D] dark:text-[#C7E995]" />
             <span>{formattedDate}</span>
           </div>
           <button 
             onClick={() => setActiveModule('tasks')}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[#00843D] hover:bg-[#00843D]/90 text-[#FEF3DF] font-bold rounded-xl text-xs transition-all shadow-md border border-[#C7E995]/30 flex-1 lg:flex-none"
+            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[#00843D] hover:bg-[#00843D]/90 text-[#FEF3DF] font-semibold rounded-xl text-xs transition-all shadow-md border border-[#C7E995]/30 flex-1 lg:flex-none"
           >
             + Nova Tarefa
           </button>
@@ -237,13 +237,13 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
           className="bg-[#183028] text-[#FEF3DF] p-4 rounded-3xl border border-[#00843D]/40 shadow-md flex flex-col justify-between h-[130px] cursor-pointer hover:scale-[1.02] transition-transform"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-black tracking-wider text-[#C7E995]">Área Total</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-[#C7E995]">Área Total</span>
             <div className="bg-[#00843D] p-1.5 rounded-lg text-white">
               <Layers className="w-3.5 h-3.5" />
             </div>
           </div>
           <div>
-            <h4 className="text-xl md:text-2xl font-black">{Number(farmAreaTotal).toLocaleString('pt-BR')} ha</h4>
+            <h4 className="text-xl md:text-2xl font-bold">{Number(farmAreaTotal).toLocaleString('pt-BR')} ha</h4>
             <p className="text-[9px] text-[#C7E995] mt-1 font-semibold flex items-center gap-1">
               Configurações
             </p>
@@ -256,13 +256,13 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
           className="bg-[#00843D] text-[#FEF3DF] p-4 rounded-3xl border border-[#C7E995]/20 shadow-md flex flex-col justify-between h-[130px] cursor-pointer hover:scale-[1.02] transition-transform"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-black tracking-wider text-[#C7E995]/80">Lavouras Ativas</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-[#C7E995]/80">Lavouras Ativas</span>
             <div className="bg-[#183028] p-1.5 rounded-lg text-[#C7E995]">
               <Sprout className="w-3.5 h-3.5" />
             </div>
           </div>
           <div>
-            <h4 className="text-xl md:text-2xl font-black">{crops.length}</h4>
+            <h4 className="text-xl md:text-2xl font-bold">{crops.length}</h4>
             <p className="text-[9px] text-[#FEF3DF]/80 mt-1 font-semibold">
               {crops.length === 1 ? '1 ciclo ativo' : `${crops.length} ciclos ativos`}
             </p>
@@ -275,13 +275,13 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
           className="bg-[#FF8C2E] text-white p-4 rounded-3xl shadow-md flex flex-col justify-between h-[130px] cursor-pointer hover:scale-[1.02] transition-transform"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-black tracking-wider text-white/95">Rebanho Total</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-white/95">Rebanho Total</span>
             <div className="bg-white/20 p-1.5 rounded-lg">
               <PawPrint className="w-3.5 h-3.5" />
             </div>
           </div>
           <div>
-            <h4 className="text-xl md:text-2xl font-black">{animalCount}</h4>
+            <h4 className="text-xl md:text-2xl font-bold">{animalCount}</h4>
             <p className="text-[9px] text-white/90 mt-1 font-semibold">
               {animalCount === 1 ? '1 animal registrado' : `${animalCount} animais registrados`}
             </p>
@@ -294,14 +294,14 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
           className="bg-[#C7E995] text-[#183028] p-4 rounded-3xl shadow-md flex flex-col justify-between h-[130px] cursor-pointer hover:scale-[1.02] transition-transform"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-black tracking-wider text-[#183028]/70">Clima</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-[#183028]/70">Clima</span>
             <div className="bg-[#183028]/10 p-1.5 rounded-lg">
               <Sun className="w-3.5 h-3.5 text-[#00843D]" />
             </div>
           </div>
           <div>
-            <h4 className="text-xl md:text-2xl font-black">{weatherData.temp}°C</h4>
-            <p className="text-[9px] text-[#183028]/80 mt-1 font-black uppercase">
+            <h4 className="text-xl md:text-2xl font-bold">{weatherData.temp}°C</h4>
+            <p className="text-[9px] text-[#183028]/80 mt-1 font-bold uppercase">
               {weatherData.condition}
             </p>
           </div>
@@ -313,14 +313,14 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
           className="bg-[#FEF3DF] text-[#183028] p-4 rounded-3xl border border-[#FF8C2E]/20 shadow-md flex flex-col justify-between h-[130px] cursor-pointer hover:scale-[1.02] transition-transform"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-black tracking-wider text-[#183028]/70">Faturamento</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-[#183028]/70">Faturamento</span>
             <div className="bg-amber-100 p-1.5 rounded-lg">
               <DollarSign className="w-3.5 h-3.5 text-amber-700" />
             </div>
           </div>
           <div>
-            <h4 className="text-base md:text-lg font-black truncate">R$ {totalRevenues.toLocaleString('pt-BR')}</h4>
-            <p className="text-[9px] text-emerald-700 dark:text-[#C7E995] mt-1 font-bold">
+            <h4 className="text-base md:text-lg font-bold truncate">R$ {totalRevenues.toLocaleString('pt-BR')}</h4>
+            <p className="text-[9px] text-emerald-700 dark:text-[#C7E995] mt-1 font-semibold">
               Receitas totais
             </p>
           </div>
@@ -332,14 +332,14 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
           className="bg-white dark:bg-[#183028] text-gray-800 dark:text-[#FEF3DF] p-4 rounded-3xl border border-gray-100 dark:border-[#00843D]/20 shadow-md flex flex-col justify-between h-[130px] cursor-pointer hover:scale-[1.02] transition-transform"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-black tracking-wider text-gray-400 dark:text-[#FEF3DF]/60">Tarefas</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-gray-400 dark:text-[#FEF3DF]/60">Tarefas</span>
             <div className="bg-gray-100 dark:bg-black/20 p-1.5 rounded-lg">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#00843D]" />
             </div>
           </div>
           <div>
-            <h4 className="text-xl md:text-2xl font-black">{pendingTasksCount}</h4>
-            <p className="text-[9px] text-[#00843D] dark:text-[#C7E995] mt-1 font-bold">
+            <h4 className="text-xl md:text-2xl font-bold">{pendingTasksCount}</h4>
+            <p className="text-[9px] text-[#00843D] dark:text-[#C7E995] mt-1 font-semibold">
               Ver todas →
             </p>
           </div>
@@ -354,7 +354,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
         <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 rounded-3xl p-5 shadow-sm flex flex-col justify-between h-[380px]">
           <div>
             <div className="flex justify-between items-center mb-4">
-              <h4 className="font-bold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Resumo das Lavouras</h4>
+              <h4 className="font-semibold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Resumo das Lavouras</h4>
               <Sprout className="w-4 h-4 text-[#00843D]" />
             </div>
 
@@ -392,10 +392,10 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
               </svg>
               {/* Total label inside center */}
               <div className="absolute text-center">
-                <p className="text-xl font-black text-gray-800 dark:text-[#FEF3DF]">
+                <p className="text-xl font-bold text-gray-800 dark:text-[#FEF3DF]">
                   {crops.reduce((sum, c) => sum + Number(c.area), 0).toLocaleString('pt-BR')}
                 </p>
-                <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold uppercase">Hectares</p>
+                <p className="text-[10px] text-gray-400 dark:text-gray-500 font-semibold uppercase">Hectares</p>
               </div>
             </div>
 
@@ -432,7 +432,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
 
           <button 
             onClick={() => setActiveModule('crops')}
-            className="text-xs font-bold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
+            className="text-xs font-semibold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
           >
             Ver todas as lavouras <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -442,7 +442,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
         <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 rounded-3xl p-5 shadow-sm flex flex-col justify-between h-[380px]">
           <div>
             <div className="flex justify-between items-center mb-4">
-              <h4 className="font-bold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Atividades Recentes</h4>
+              <h4 className="font-semibold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Atividades Recentes</h4>
               <Clock className="w-4 h-4 text-[#FF8C2E]" />
             </div>
 
@@ -471,8 +471,8 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
                          <Clock className="w-4 h-4" />}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className={`text-xs font-extrabold truncate ${isCompleted ? 'line-through opacity-60' : ''}`}>{task.title}</p>
-                        <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold">
+                        <p className={`text-xs font-bold truncate ${isCompleted ? 'line-through opacity-60' : ''}`}>{task.title}</p>
+                        <p className="text-[10px] text-gray-400 dark:text-gray-500 font-semibold">
                           {isCompleted ? 'Concluído por' : 'Pendente com'} {task.assignedTo || 'Qualquer'} • Prazo: {task.dueDate}
                         </p>
                       </div>
@@ -485,7 +485,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
 
           <button 
             onClick={() => setActiveModule('tasks')}
-            className="text-xs font-bold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
+            className="text-xs font-semibold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
           >
             Ver todas as tarefas <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -495,7 +495,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
         <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 rounded-3xl p-5 shadow-sm flex flex-col justify-between h-[380px]">
           <div>
             <div className="flex justify-between items-center mb-4">
-              <h4 className="font-bold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Saúde do Rebanho</h4>
+              <h4 className="font-semibold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Saúde do Rebanho</h4>
               <HeartPulse className="w-4 h-4 text-red-500" />
             </div>
 
@@ -518,10 +518,10 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
               </svg>
               {/* Internal absolute labels */}
               <div className="absolute text-center mt-4">
-                <p className="text-xs text-gray-400 dark:text-gray-500 font-black uppercase">
+                <p className="text-xs text-gray-400 dark:text-gray-500 font-bold uppercase">
                   {animalCount === 0 ? 'Sem Rebanho' : activeTreatmentsCount === 0 ? 'Excelente' : 'Atenção'}
                 </p>
-                <p className="text-3xl font-black text-gray-800 dark:text-[#FEF3DF]">
+                <p className="text-3xl font-bold text-gray-800 dark:text-[#FEF3DF]">
                   {animalCount === 0 ? '0%' : `${Math.round(((animalCount - activeTreatmentsCount) / animalCount) * 100)}%`}
                 </p>
               </div>
@@ -548,7 +548,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
 
           <button 
             onClick={() => setActiveModule('animals')}
-            className="text-xs font-bold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
+            className="text-xs font-semibold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
           >
             Ver detalhes do rebanho <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -563,7 +563,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
         <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 rounded-3xl p-5 shadow-sm flex flex-col justify-between h-[390px]">
           <div>
             <div className="flex justify-between items-center mb-4">
-              <h4 className="font-bold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Equipamentos em Uso</h4>
+              <h4 className="font-semibold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Equipamentos em Uso</h4>
               <Tractor className="w-4 h-4 text-[#00843D]" />
             </div>
 
@@ -573,7 +573,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
                 <Tractor className="w-8 h-8" />
               </div>
               <div>
-                <p className="text-xs font-black">Patrulha Agrícola Ativa</p>
+                <p className="text-xs font-bold">Patrulha Agrícola Ativa</p>
                 <p className="text-[10px] text-gray-400 dark:text-gray-500">Tratores operando em conformidade</p>
               </div>
             </div>
@@ -588,10 +588,10 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
                 activeMachinery.slice(0, 3).map((item) => (
                   <div key={item.id} className="flex justify-between items-center text-xs p-1 border-b border-gray-50 dark:border-white/5 pb-2">
                     <div>
-                      <p className="font-bold">{item.name || item.model}</p>
+                      <p className="font-semibold">{item.name || item.model}</p>
                       <p className="text-[10px] text-gray-400 dark:text-gray-500">{item.status || 'Ativo'} • {item.location || 'Sede'}</p>
                     </div>
-                    <span className={`px-2 py-0.5 rounded-full font-bold text-[9px] ${
+                    <span className={`px-2 py-0.5 rounded-full font-semibold text-[9px] ${
                       item.status === 'Disponível' || item.status === 'Em Uso' || item.status === 'Ativo'
                         ? 'bg-green-100 dark:bg-green-950/40 text-green-800 dark:text-green-300'
                         : 'bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
@@ -604,7 +604,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
 
           <button 
             onClick={() => setActiveModule('machinery')}
-            className="text-xs font-bold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
+            className="text-xs font-semibold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
           >
             Ver todos equipamentos <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -614,7 +614,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
         <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 rounded-3xl p-5 shadow-sm flex flex-col justify-between h-[390px]">
           <div>
             <div className="flex justify-between items-center mb-4">
-              <h4 className="font-bold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Alertas Importantes</h4>
+              <h4 className="font-semibold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Alertas Importantes</h4>
               <AlertTriangle className="w-4 h-4 text-[#FF8C2E]" />
             </div>
 
@@ -629,7 +629,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
                   <div key={alert.id} className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex gap-3">
                     <AlertTriangle className="text-[#FF8C2E] w-5 h-5 shrink-0 mt-0.5" />
                     <div>
-                      <h5 className="text-xs font-bold">{alert.title}</h5>
+                      <h5 className="text-xs font-semibold">{alert.title}</h5>
                       <span className="text-[9px] font-semibold text-gray-400 dark:text-gray-500 mt-1 inline-block">{alert.time}</span>
                     </div>
                   </div>
@@ -640,7 +640,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
 
           <button 
             onClick={() => setActiveModule('inventory')}
-            className="text-xs font-bold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
+            className="text-xs font-semibold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
           >
             Ver todos os alertas <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -650,8 +650,8 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
         <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 rounded-3xl p-5 shadow-sm flex flex-col justify-between h-[390px]">
           <div>
             <div className="flex justify-between items-center mb-3">
-              <h4 className="font-bold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Financeiro do Mês</h4>
-              <div className="flex gap-2 text-[9px] font-black uppercase">
+              <h4 className="font-semibold text-sm uppercase tracking-wider text-gray-500 dark:text-[#FEF3DF]/70">Financeiro do Mês</h4>
+              <div className="flex gap-2 text-[9px] font-bold uppercase">
                 <span className="flex items-center gap-1 text-[#00843D]"><span className="w-1.5 h-1.5 bg-[#00843D] rounded-full" /> Receitas</span>
                 <span className="flex items-center gap-1 text-[#FF8C2E]"><span className="w-1.5 h-1.5 bg-[#FF8C2E] rounded-full" /> Despesas</span>
               </div>
@@ -700,7 +700,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
               )}
 
               {/* X Axis months */}
-              <div className="flex justify-between items-center text-[10px] font-bold text-gray-400 dark:text-gray-500 mt-2 px-1">
+              <div className="flex justify-between items-center text-[10px] font-semibold text-gray-400 dark:text-gray-500 mt-2 px-1">
                 <span>Jan</span>
                 <span>Fev</span>
                 <span>Mar</span>
@@ -712,25 +712,25 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
             {/* Aggregated values layout */}
             <div className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-gray-50 dark:border-[#00843D]/10">
               <div>
-                <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase font-bold">Receitas Totais</p>
-                <p className="text-sm font-black text-green-700 dark:text-green-300">
+                <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase font-semibold">Receitas Totais</p>
+                <p className="text-sm font-bold text-green-700 dark:text-green-300">
                   {totalRevenues === 0 ? 'R$ 0,00' : `R$ ${totalRevenues.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                 </p>
-                {totalRevenues > 0 && <span className="text-[9px] text-green-600 font-bold">+8,3% vs anterior</span>}
+                {totalRevenues > 0 && <span className="text-[9px] text-green-600 font-semibold">+8,3% vs anterior</span>}
               </div>
               <div>
-                <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase font-bold">Despesas Totais</p>
-                <p className="text-sm font-black text-[#FF8C2E]">
+                <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase font-semibold">Despesas Totais</p>
+                <p className="text-sm font-bold text-[#FF8C2E]">
                   {totalExpenses === 0 ? 'R$ 0,00' : `R$ ${totalExpenses.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                 </p>
-                {totalExpenses > 0 && <span className="text-[9px] text-green-600 font-bold">+5,7% vs anterior</span>}
+                {totalExpenses > 0 && <span className="text-[9px] text-green-600 font-semibold">+5,7% vs anterior</span>}
               </div>
             </div>
           </div>
 
           <button 
             onClick={() => setActiveModule('finance')}
-            className="text-xs font-bold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
+            className="text-xs font-semibold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1 hover:underline pt-2 border-t border-gray-50 dark:border-[#00843D]/10"
           >
             Ver relatório financeiro <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -740,7 +740,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
 
       {/* Row 3: Indicadores de Produtividade (horizontal cards as requested) */}
       <div>
-        <h4 className="text-sm font-black uppercase text-gray-500 dark:text-[#FEF3DF]/70 mb-4 tracking-wider">Indicadores de Produtividade</h4>
+        <h4 className="text-sm font-bold uppercase text-gray-500 dark:text-[#FEF3DF]/70 mb-4 tracking-wider">Indicadores de Produtividade</h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
           {/* Card 1 */}
@@ -749,9 +749,9 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
               <Sprout className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 font-bold uppercase leading-tight">Produtividade Soja</p>
-              <h5 className="text-base font-black">62 sc/ha</h5>
-              <span className="text-[9px] text-green-600 font-bold">+5,2% vs safra anterior</span>
+              <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 font-semibold uppercase leading-tight">Produtividade Soja</p>
+              <h5 className="text-base font-bold">62 sc/ha</h5>
+              <span className="text-[9px] text-green-600 font-semibold">+5,2% vs safra anterior</span>
             </div>
           </div>
 
@@ -761,9 +761,9 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
               <Sprout className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 font-bold uppercase leading-tight">Produtividade Milho</p>
-              <h5 className="text-base font-black">118 sc/ha</h5>
-              <span className="text-[9px] text-green-600 font-bold">+3,1% vs safra anterior</span>
+              <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 font-semibold uppercase leading-tight">Produtividade Milho</p>
+              <h5 className="text-base font-bold">118 sc/ha</h5>
+              <span className="text-[9px] text-green-600 font-semibold">+3,1% vs safra anterior</span>
             </div>
           </div>
 
@@ -773,9 +773,9 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
               <PawPrint className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 font-bold uppercase leading-tight">Taxa de Lotação</p>
-              <h5 className="text-base font-black">2,8 UA/ha</h5>
-              <span className="text-[9px] text-green-600 font-bold">+2,3% vs mês anterior</span>
+              <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 font-semibold uppercase leading-tight">Taxa de Lotação</p>
+              <h5 className="text-base font-bold">2,8 UA/ha</h5>
+              <span className="text-[9px] text-green-600 font-semibold">+2,3% vs mês anterior</span>
             </div>
           </div>
 
@@ -785,9 +785,9 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
               <HeartPulse className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 font-bold uppercase leading-tight">Conversão Alimentar</p>
-              <h5 className="text-base font-black">6,2 kg/kg</h5>
-              <span className="text-[9px] text-green-600 font-bold">-1,2% vs mês anterior</span>
+              <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 font-semibold uppercase leading-tight">Conversão Alimentar</p>
+              <h5 className="text-base font-bold">6,2 kg/kg</h5>
+              <span className="text-[9px] text-green-600 font-semibold">-1,2% vs mês anterior</span>
             </div>
           </div>
 

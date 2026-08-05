@@ -93,7 +93,7 @@ export default function Tasks() {
           </div>
           <div>
             <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Tarefas Pendentes</p>
-            <h4 className="text-2xl font-bold text-gray-800 dark:text-[#FEF3DF]">{pendingCount}</h4>
+            <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">{pendingCount}</h4>
           </div>
         </div>
 
@@ -103,7 +103,7 @@ export default function Tasks() {
           </div>
           <div>
             <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Urgentes / Alta Prioridade</p>
-            <h4 className="text-2xl font-bold text-gray-800 dark:text-[#FEF3DF]">
+            <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">
               {tasks.filter(t => !t.completed && (t.priority === 'URGENTE' || t.priority === 'Alta')).length}
             </h4>
           </div>
@@ -115,7 +115,7 @@ export default function Tasks() {
           </div>
           <div>
             <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Concluídas hoje</p>
-            <h4 className="text-2xl font-bold text-gray-800 dark:text-[#FEF3DF]">
+            <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">
               {tasks.filter(t => t.completed).length}
             </h4>
           </div>
@@ -125,7 +125,7 @@ export default function Tasks() {
       {/* Toolbar & Filter */}
       <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 p-4 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-[#FEF3DF]/70 font-bold uppercase">
+          <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-[#FEF3DF]/70 font-semibold uppercase">
             <Filter className="w-4 h-4 text-gray-400 dark:text-gray-500" /> Filtrar:
           </div>
 
@@ -157,7 +157,7 @@ export default function Tasks() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center justify-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-bold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30 self-end md:self-auto"
+          className="flex items-center justify-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30 self-end md:self-auto"
         >
           <Plus className="w-4 h-4" /> Nova Tarefa
         </button>
@@ -196,7 +196,7 @@ export default function Tasks() {
                     </p>
                     
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">
-                      <span className={`flex items-center gap-1 ${new Date(task.dueDate) < new Date() && !task.completed ? 'text-red-500 font-bold' : ''}`}>
+                      <span className={`flex items-center gap-1 ${new Date(task.dueDate) < new Date() && !task.completed ? 'text-red-500 font-semibold' : ''}`}>
                         <Calendar className="w-3.5 h-3.5" />
                         Vence: {new Date(task.dueDate).toLocaleDateString('pt-BR')}
                       </span>
@@ -215,7 +215,7 @@ export default function Tasks() {
                 </div>
 
                 <div className="flex items-center gap-3 ml-4">
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                     task.priority === 'URGENTE' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' :
                     task.priority === 'Alta' ? 'bg-[#FF8C2E]/10 text-[#FF8C2E]' :
                     task.priority === 'Média' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300' :
@@ -241,10 +241,10 @@ export default function Tasks() {
       {showAddModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/40 rounded-3xl p-6 max-w-md w-full shadow-2xl text-gray-800 dark:text-[#FEF3DF]">
-            <h3 className="text-xl font-bold mb-4">Nova Tarefa Rural</h3>
+            <h3 className="text-xl font-semibold mb-4">Nova Tarefa Rural</h3>
             <form onSubmit={handleAddTask} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Título da Tarefa *</label>
+                <label className="block text-xs font-semibold uppercase mb-1">Título da Tarefa *</label>
                 <input
                   type="text"
                   required
@@ -257,7 +257,7 @@ export default function Tasks() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Categoria *</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Categoria *</label>
                   <select
                     value={newTask.category}
                     onChange={e => setNewTask({...newTask, category: e.target.value as any})}
@@ -272,7 +272,7 @@ export default function Tasks() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Prioridade *</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Prioridade *</label>
                   <select
                     value={newTask.priority}
                     onChange={e => setNewTask({...newTask, priority: e.target.value as any})}
@@ -288,7 +288,7 @@ export default function Tasks() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Atribuir para</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Atribuir para</label>
                   <input
                     type="text"
                     placeholder="Ex: João Silva"
@@ -299,7 +299,7 @@ export default function Tasks() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Data Limite *</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Data Limite *</label>
                   <input
                     type="date"
                     required

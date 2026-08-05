@@ -152,7 +152,7 @@ export default function Logistics() {
 
       {showAddTrip && (
         <form id="tour-logistics-trip-form" onSubmit={handleAddTrip} className="bg-gray-100 dark:bg-black/20 p-5 rounded-3xl border border-gray-200 dark:border-white/10 space-y-4">
-          <h3 className="font-bold text-gray-800 dark:text-white mb-2">Adicionar Viagem</h3>
+          <h3 className="font-semibold text-gray-800 dark:text-white mb-2">Adicionar Viagem</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="text-xs text-gray-500 dark:text-white/60 font-medium mb-1 block">Destino</label>
@@ -193,7 +193,7 @@ export default function Logistics() {
               <>
                 <div className="flex justify-between items-start mb-6">
                   <div>
-                    <h3 className="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                    <h3 className="text-xl font-semibold text-gray-800 dark:text-white flex items-center gap-2">
                       <MapPin className="w-5 h-5 text-blue-400" />
                       {trip.destination}
                     </h3>

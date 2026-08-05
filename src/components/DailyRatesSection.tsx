@@ -620,7 +620,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
         <div className="hidden print:block print:p-8 print:bg-white print:text-slate-900 font-serif">
           <div className="border-2 border-slate-900 p-8 max-w-2xl mx-auto space-y-6">
             <div className="text-center border-b-2 border-slate-900 pb-4">
-              <h1 className="text-2xl font-bold uppercase tracking-wider">Recibo de Pagamento de Diária Rural</h1>
+              <h1 className="text-2xl font-semibold uppercase tracking-wider">Recibo de Pagamento de Diária Rural</h1>
               <p className="text-sm font-sans mt-1">Gestão Agropecuária — Registro Formal de Quitação de Diárias</p>
             </div>
 
@@ -712,7 +712,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                     </td>
                   </tr>
                 )}
-                <tr className="bg-slate-200 font-bold">
+                <tr className="bg-slate-200 font-semibold">
                   <td className="p-3 border-r border-slate-900 text-base">VALOR LÍQUIDO PAGO</td>
                   <td className="p-3 text-right text-base font-mono">
                     R$ {getWorkerCalculations(selectedWorkerForReceipt).net.toFixed(2)}
@@ -727,11 +727,11 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
             <div className="pt-16 grid grid-cols-2 gap-8 text-center text-xs font-sans">
               <div className="border-t border-slate-900 pt-2">
-                <p className="font-bold">{selectedWorkerForReceipt.name}</p>
+                <p className="font-semibold">{selectedWorkerForReceipt.name}</p>
                 <p className="text-slate-600">Assinatura do Trabalhador</p>
               </div>
               <div className="border-t border-slate-900 pt-2">
-                <p className="font-bold">Administração da Fazenda</p>
+                <p className="font-semibold">Administração da Fazenda</p>
                 <p className="text-slate-600">Assinatura do Empregador / Gerente</p>
               </div>
             </div>
@@ -743,7 +743,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
       <div className="bg-gray-50 dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-3xl p-6 shadow-sm">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
           <div>
-            <h3 className="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+            <h3 className="text-xl font-semibold text-gray-800 dark:text-white flex items-center gap-2">
               <Calculator className="w-6 h-6 text-emerald-400" />
               Gestão de Diárias e Recibos Rurais
             </h3>
@@ -775,7 +775,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-gray-100 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-2xl p-4">
             <span className="text-xs text-gray-500 dark:text-white/60 font-medium">Trabalhadores Cadastrados</span>
-            <div className="text-2xl font-bold text-gray-800 dark:text-white font-mono mt-1 flex items-center gap-2">
+            <div className="text-2xl font-semibold text-gray-800 dark:text-white font-mono mt-1 flex items-center gap-2">
               <Users className="w-5 h-5 text-emerald-400" />
               {workers.length}
             </div>
@@ -783,7 +783,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
           <div className="bg-gray-100 dark:bg-black/20 border border-amber-500/20 rounded-2xl p-4">
             <span className="text-xs text-amber-300 font-medium">Pendente a Pagar</span>
-            <div className="text-2xl font-bold text-amber-400 font-mono mt-1 flex items-center gap-2">
+            <div className="text-2xl font-semibold text-amber-400 font-mono mt-1 flex items-center gap-2">
               <DollarSign className="w-5 h-5 text-amber-400" />
               R$ {pendingTotalNet.toFixed(2)}
             </div>
@@ -791,7 +791,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
           <div className="bg-gray-100 dark:bg-black/20 border border-emerald-500/20 rounded-2xl p-4">
             <span className="text-xs text-emerald-300 font-medium">Total Geral de Diárias</span>
-            <div className="text-2xl font-bold text-emerald-400 font-mono mt-1 flex items-center gap-2">
+            <div className="text-2xl font-semibold text-emerald-400 font-mono mt-1 flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-emerald-400" />
               R$ {grandTotalNet.toFixed(2)}
             </div>
@@ -845,7 +845,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
             <p className="text-gray-500 dark:text-white/60 text-sm font-medium">Nenhum registro de diária encontrado.</p>
             <button
               onClick={handleOpenNewWorkerModal}
-              className="mt-3 text-xs text-emerald-400 font-bold underline hover:text-emerald-300"
+              className="mt-3 text-xs text-emerald-400 font-semibold underline hover:text-emerald-300"
             >
               Clique para cadastrar o primeiro trabalhador
             </button>
@@ -866,8 +866,8 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                   <div className="flex justify-between items-start gap-2 mb-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="font-bold text-gray-800 dark:text-white text-base">{worker.name}</h4>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                        <h4 className="font-semibold text-gray-800 dark:text-white text-base">{worker.name}</h4>
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
                           worker.role === 'Tratorista' 
                             ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' 
                             : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
@@ -878,7 +878,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                       {worker.cpf && <p className="text-[11px] text-gray-500 dark:text-white/50">CPF: {worker.cpf}</p>}
                     </div>
 
-                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full border flex items-center gap-1 ${
+                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border flex items-center gap-1 ${
                       worker.paid ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
                     }`}>
                       {worker.paid ? <CheckCircle2 className="w-3.5 h-3.5"/> : <Clock className="w-3.5 h-3.5"/>}
@@ -907,7 +907,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                       </div>
                     )}
 
-                    <div className="pt-2 border-t border-gray-200 dark:border-white/10 flex justify-between font-bold text-sm text-gray-800 dark:text-white">
+                    <div className="pt-2 border-t border-gray-200 dark:border-white/10 flex justify-between font-semibold text-sm text-gray-800 dark:text-white">
                       <span className="text-emerald-400">Valor Líquido:</span>
                       <span className="font-mono text-emerald-400 text-base">R$ {calc.net.toFixed(2)}</span>
                     </div>
@@ -968,7 +968,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
             
             <div className="flex justify-between items-center border-b border-gray-200 dark:border-white/10 pb-4">
               <div>
-                <h3 className="text-xl font-bold flex items-center gap-2">
+                <h3 className="text-xl font-semibold flex items-center gap-2">
                   <Briefcase className="w-5 h-5 text-emerald-400" />
                   Cadastro de Funções e Valores de Diárias
                 </h3>
@@ -988,7 +988,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
             {/* Form to create or edit a role */}
             <form onSubmit={handleSaveRole} className="bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/10 p-4 rounded-2xl space-y-4">
-              <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">
                 {editingRoleId ? 'Editar Função Existente' : 'Cadastrar Nova Função / Cargo'}
               </h4>
 
@@ -1013,7 +1013,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                     step="1"
                     value={roleForm.defaultRate}
                     onChange={e => setRoleForm({ ...roleForm, defaultRate: Number(e.target.value) })}
-                    className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2 text-sm text-emerald-400 font-mono font-bold focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2 text-sm text-emerald-400 font-mono font-semibold focus:outline-none focus:border-emerald-500"
                     required
                   />
                 </div>
@@ -1068,7 +1068,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
             {/* Registered Roles List */}
             <div>
-              <h4 className="text-xs font-bold text-gray-600 dark:text-white/70 uppercase tracking-wider mb-3">
+              <h4 className="text-xs font-semibold text-gray-600 dark:text-white/70 uppercase tracking-wider mb-3">
                 Funções Cadastradas ({farmRoles.length})
               </h4>
 
@@ -1092,8 +1092,8 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-gray-800 dark:text-white text-sm">{role.title}</span>
-                          <span className="font-mono text-emerald-400 font-bold text-xs bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30">
+                          <span className="font-semibold text-gray-800 dark:text-white text-sm">{role.title}</span>
+                          <span className="font-mono text-emerald-400 font-semibold text-xs bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30">
                             R$ {role.defaultRate.toFixed(2)}/dia
                           </span>
                           {role.hasHazardousDefault && (
@@ -1149,7 +1149,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
             {/* Modal Header */}
             <div className="flex justify-between items-center border-b border-gray-200 dark:border-white/10 pb-4">
               <div>
-                <h3 className="text-xl font-bold flex items-center gap-2">
+                <h3 className="text-xl font-semibold flex items-center gap-2">
                   <Calculator className="w-5 h-5 text-emerald-400" />
                   Cálculo de Diária Rural (6 Etapas)
                 </h3>
@@ -1178,7 +1178,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                   onClick={() => setActiveStep(step.num)}
                   className={`py-2 px-1 rounded-xl transition border ${
                     activeStep === step.num 
-                      ? 'bg-emerald-500/30 text-emerald-300 border-emerald-500/50 font-bold shadow-sm' 
+                      ? 'bg-emerald-500/30 text-emerald-300 border-emerald-500/50 font-semibold shadow-sm' 
                       : activeStep > step.num 
                         ? 'bg-gray-100 dark:bg-white/10 text-emerald-400 border-gray-200 dark:border-white/10' 
                         : 'bg-gray-50 dark:bg-white/5 text-gray-400 dark:text-white/40 border-gray-200 dark:border-white/5'
@@ -1199,7 +1199,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
                 {teamMembers.length > 0 && (
                   <div className="bg-gray-100 dark:bg-black/35 p-3.5 rounded-2xl border border-gray-200 dark:border-white/10 space-y-2">
-                    <label className="text-[11px] font-bold text-emerald-400 block uppercase tracking-wider">
+                    <label className="text-[11px] font-semibold text-emerald-400 block uppercase tracking-wider">
                       Selecione da Equipe Cadastrada (Preenchimento Rápido):
                     </label>
                     <div className="flex flex-wrap gap-2 max-h-28 overflow-y-auto pr-1">
@@ -1212,7 +1212,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                             onClick={() => handleSelectTeamMember(member)}
                             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${
                               isSelected
-                                ? 'bg-[#00843D] text-[#FEF3DF] border-[#C7E995]/50 font-bold shadow'
+                                ? 'bg-[#00843D] text-[#FEF3DF] border-[#C7E995]/50 font-semibold shadow'
                                 : 'bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-[#FEF3DF]/70 border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10'
                             }`}
                           >
@@ -1263,7 +1263,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                           onClick={() => toggleWorkedDay(day.short)}
                           className={`p-2 rounded-xl text-center border transition flex flex-col items-center justify-center ${
                             isSelected 
-                              ? 'bg-emerald-600 text-gray-800 dark:text-white border-emerald-400 font-bold shadow' 
+                              ? 'bg-emerald-600 text-gray-800 dark:text-white border-emerald-400 font-semibold shadow' 
                               : 'bg-gray-100 dark:bg-black/30 text-gray-500 dark:text-white/50 border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10'
                           }`}
                         >
@@ -1284,9 +1284,9 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                       max="31"
                       value={formData.daysWorked}
                       onChange={e => setFormData({ ...formData, daysWorked: Number(e.target.value) })}
-                      className="w-16 bg-gray-50 dark:bg-black/60 border border-gray-200 dark:border-white/20 rounded-lg px-2 py-1 text-center font-bold text-emerald-400 text-sm focus:outline-none"
+                      className="w-16 bg-gray-50 dark:bg-black/60 border border-gray-200 dark:border-white/20 rounded-lg px-2 py-1 text-center font-semibold text-emerald-400 text-sm focus:outline-none"
                     />
-                    <span className="font-bold text-gray-800 dark:text-white">dias</span>
+                    <span className="font-semibold text-gray-800 dark:text-white">dias</span>
                   </div>
                 </div>
               </div>
@@ -1326,13 +1326,13 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                             onClick={() => handleRoleSelection(role.title)}
                             className={`p-3 rounded-xl border cursor-pointer transition ${
                               isSelected 
-                                ? 'bg-emerald-500/20 border-emerald-500 text-gray-800 dark:text-white font-bold shadow' 
+                                ? 'bg-emerald-500/20 border-emerald-500 text-gray-800 dark:text-white font-semibold shadow' 
                                 : 'bg-gray-100 dark:bg-black/30 border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-white/70'
                             }`}
                           >
                             <div className="flex justify-between items-center">
                               <span className="text-sm">{role.title}</span>
-                              <span className="text-xs font-mono text-emerald-400 font-bold">
+                              <span className="text-xs font-mono text-emerald-400 font-semibold">
                                 R$ {role.defaultRate.toFixed(2)}/dia
                               </span>
                             </div>
@@ -1367,13 +1367,13 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                       min="0"
                       value={formData.ratePerDay}
                       onChange={e => setFormData({ ...formData, ratePerDay: Number(e.target.value) })}
-                      className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2.5 text-sm text-gray-800 dark:text-white font-mono focus:outline-none focus:border-emerald-500 font-bold"
+                      className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2.5 text-sm text-gray-800 dark:text-white font-mono focus:outline-none focus:border-emerald-500 font-semibold"
                     />
                   </div>
 
                   <div className="sm:col-span-2 bg-gray-100 dark:bg-black/20 p-3 rounded-xl border border-gray-200 dark:border-white/10 text-xs flex flex-col justify-center">
                     <span className="text-gray-500 dark:text-white/60">Subtotal Valor Base:</span>
-                    <span className="text-lg font-bold text-emerald-400 font-mono mt-0.5">
+                    <span className="text-lg font-semibold text-emerald-400 font-mono mt-0.5">
                       {formData.daysWorked} dias × R$ {formData.ratePerDay} = R$ {(formData.daysWorked * formData.ratePerDay).toFixed(2)}
                     </span>
                   </div>
@@ -1394,7 +1394,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <ShieldAlert className="w-4 h-4 text-amber-400" />
-                      <span className="text-xs font-bold text-gray-800 dark:text-white">Adicional de Insalubridade / Risco</span>
+                      <span className="text-xs font-semibold text-gray-800 dark:text-white">Adicional de Insalubridade / Risco</span>
                     </div>
                     <span className="text-[10px] text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30">
                       Defensivos Químicos / Risco
@@ -1420,7 +1420,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                         min="0"
                         value={formData.hazardousAddition}
                         onChange={e => setFormData({ ...formData, hazardousAddition: Number(e.target.value) })}
-                        className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2 text-xs font-mono text-amber-300 font-bold focus:outline-none"
+                        className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2 text-xs font-mono text-amber-300 font-semibold focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1430,7 +1430,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                 <div className="bg-gray-100 dark:bg-black/30 p-4 rounded-2xl border border-gray-200 dark:border-white/10 space-y-3">
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-emerald-400" />
-                    <span className="text-xs font-bold text-gray-800 dark:text-white">Horas Trabalhadas Além da Jornada Normal (Horas Extras)</span>
+                    <span className="text-xs font-semibold text-gray-800 dark:text-white">Horas Trabalhadas Além da Jornada Normal (Horas Extras)</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
@@ -1490,7 +1490,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                       value={formData.advances}
                       onChange={e => setFormData({ ...formData, advances: Number(e.target.value) })}
                       placeholder="Ex: Vales de marmita, mercado, combustível"
-                      className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2.5 text-sm text-red-300 font-mono font-bold focus:outline-none"
+                      className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2.5 text-sm text-red-300 font-mono font-semibold focus:outline-none"
                     />
                     <p className="text-[10px] text-gray-500 dark:text-white/50 mt-1">Vales em dinheiro, compras na mercearia ou combustível fornecido previamente.</p>
                   </div>
@@ -1503,14 +1503,14 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                       value={formData.legalDeductions}
                       onChange={e => setFormData({ ...formData, legalDeductions: Number(e.target.value) })}
                       placeholder="Ex: Retenção de INSS / Funrural"
-                      className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2.5 text-sm text-red-300 font-mono font-bold focus:outline-none"
+                      className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2.5 text-sm text-red-300 font-mono font-semibold focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="bg-gray-100 dark:bg-black/20 p-3 rounded-xl border border-gray-200 dark:border-white/10 text-xs text-right">
                   <span className="text-gray-500 dark:text-white/60">Total de Descontos Aplicados: </span>
-                  <span className="font-bold text-red-400 font-mono text-sm">- R$ {totalDeductions.toFixed(2)}</span>
+                  <span className="font-semibold text-red-400 font-mono text-sm">- R$ {totalDeductions.toFixed(2)}</span>
                 </div>
               </div>
             )}
@@ -1527,22 +1527,22 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                 <div className="bg-gray-100 dark:bg-black/50 border border-gray-200 dark:border-white/15 rounded-2xl p-5 space-y-3 font-mono">
                   <div className="flex justify-between items-center text-sm border-b border-gray-200 dark:border-white/10 pb-2">
                     <span className="text-gray-600 dark:text-white/70">1. Valor Base ({formData.daysWorked}d × R$ {formData.ratePerDay})</span>
-                    <span className="text-gray-800 dark:text-white font-bold">R$ {baseTotal.toFixed(2)}</span>
+                    <span className="text-gray-800 dark:text-white font-semibold">R$ {baseTotal.toFixed(2)}</span>
                   </div>
 
                   <div className="flex justify-between items-center text-xs text-emerald-400">
                     <span>2. Total de Adicionais (Horas Extras + Insalubridade)</span>
-                    <span className="font-bold">+ R$ {totalAdditions.toFixed(2)}</span>
+                    <span className="font-semibold">+ R$ {totalAdditions.toFixed(2)}</span>
                   </div>
 
                   <div className="flex justify-between items-center text-xs text-red-400 border-b border-gray-200 dark:border-white/10 pb-2">
                     <span>3. Total de Descontos (Vales + Retenções)</span>
-                    <span className="font-bold">- R$ {totalDeductions.toFixed(2)}</span>
+                    <span className="font-semibold">- R$ {totalDeductions.toFixed(2)}</span>
                   </div>
 
                   <div className="flex justify-between items-center pt-2 text-base">
-                    <span className="font-sans font-bold text-gray-800 dark:text-white">VALOR LÍQUIDO FINAL A PAGAR:</span>
-                    <span className="text-xl font-bold text-emerald-400">R$ {netTotal.toFixed(2)}</span>
+                    <span className="font-sans font-semibold text-gray-800 dark:text-white">VALOR LÍQUIDO FINAL A PAGAR:</span>
+                    <span className="text-xl font-semibold text-emerald-400">R$ {netTotal.toFixed(2)}</span>
                   </div>
                 </div>
 
@@ -1570,7 +1570,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                 {/* Recibo Preview */}
                 <div className="bg-white text-slate-900 p-5 rounded-2xl space-y-4 font-sans text-xs border border-slate-300 shadow">
                   <div className="text-center border-b border-slate-300 pb-3">
-                    <h4 className="font-bold text-base uppercase">Recibo de Diária Rural</h4>
+                    <h4 className="font-semibold text-base uppercase">Recibo de Diária Rural</h4>
                     <p className="text-[10px] text-slate-500">Fazenda Principal — Comprovante de Quitação</p>
                   </div>
 
@@ -1598,7 +1598,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                         <span>- R$ {totalDeductions.toFixed(2)}</span>
                       </div>
                     )}
-                    <div className="pt-2 border-t border-slate-300 font-bold flex justify-between text-sm text-slate-900">
+                    <div className="pt-2 border-t border-slate-300 font-semibold flex justify-between text-sm text-slate-900">
                       <span>VALOR LÍQUIDO:</span>
                       <span>R$ {netTotal.toFixed(2)}</span>
                     </div>
@@ -1633,7 +1633,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                 <button
                   type="button"
                   onClick={handleSaveWorker}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-gray-800 dark:text-white text-sm font-bold px-6 py-2.5 rounded-xl transition shadow-lg flex items-center gap-2"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-gray-800 dark:text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition shadow-lg flex items-center gap-2"
                 >
                   <Check className="w-4 h-4" />
                   Salvar e Concluir Recibo
@@ -1649,7 +1649,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-slate-900 border border-gray-200 dark:border-white/15 rounded-3xl max-w-xl w-full p-6 text-gray-800 dark:text-white shadow-2xl space-y-6 my-8">
             <div className="flex justify-between items-center border-b border-gray-200 dark:border-white/10 pb-4">
-              <h3 className="text-lg font-bold flex items-center gap-2">
+              <h3 className="text-lg font-semibold flex items-center gap-2">
                 <FileText className="w-5 h-5 text-emerald-400" />
                 Recibo de Pagamento
               </h3>
@@ -1664,7 +1664,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
             {/* Recibo Box */}
             <div className="bg-white text-slate-900 p-6 rounded-2xl space-y-4 font-sans border border-slate-300">
               <div className="text-center border-b border-slate-300 pb-3">
-                <h4 className="font-bold text-lg uppercase tracking-wider">Recibo de Diária Rural</h4>
+                <h4 className="font-semibold text-lg uppercase tracking-wider">Recibo de Diária Rural</h4>
                 <p className="text-xs text-slate-500">Fazenda Principal — Comprovante de Quitação</p>
               </div>
 
@@ -1692,7 +1692,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                     <span>- R$ {getWorkerCalculations(selectedWorkerForReceipt).ded.toFixed(2)}</span>
                   </div>
                 )}
-                <div className="pt-2 border-t border-slate-300 font-bold flex justify-between text-sm text-slate-900">
+                <div className="pt-2 border-t border-slate-300 font-semibold flex justify-between text-sm text-slate-900">
                   <span>VALOR LÍQUIDO:</span>
                   <span>R$ {getWorkerCalculations(selectedWorkerForReceipt).net.toFixed(2)}</span>
                 </div>
@@ -1704,11 +1704,11 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
               <div className="pt-8 grid grid-cols-2 gap-4 text-center text-xs">
                 <div className="border-t border-slate-800 pt-1">
-                  <p className="font-bold">{selectedWorkerForReceipt.name}</p>
+                  <p className="font-semibold">{selectedWorkerForReceipt.name}</p>
                   <p className="text-slate-500 text-[10px]">Trabalhador</p>
                 </div>
                 <div className="border-t border-slate-800 pt-1">
-                  <p className="font-bold">Administração Fazenda</p>
+                  <p className="font-semibold">Administração Fazenda</p>
                   <p className="text-slate-500 text-[10px]">Empregador</p>
                 </div>
               </div>
@@ -1725,7 +1725,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
               <button
                 onClick={() => window.print()}
-                className="bg-emerald-600 hover:bg-emerald-500 text-gray-800 dark:text-white text-xs font-bold px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow"
+                className="bg-emerald-600 hover:bg-emerald-500 text-gray-800 dark:text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow"
               >
                 <Printer className="w-4 h-4" />
                 Imprimir Recibo
@@ -1744,7 +1744,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                 <Trash2 className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-800 dark:text-white">{deleteConfirmModal.title}</h3>
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-white">{deleteConfirmModal.title}</h3>
                 <p className="text-xs text-gray-500 dark:text-white/60">Confirmação de Exclusão</p>
               </div>
             </div>
@@ -1764,7 +1764,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-gray-800 dark:text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-red-900/40 border border-red-500/50"
+                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-gray-800 dark:text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-red-900/40 border border-red-500/50"
               >
                 <Trash2 className="w-4 h-4" />
                 Sim, Excluir

@@ -133,7 +133,7 @@ export default function App() {
           <div className="bg-[#00843D] p-1.5 rounded-lg border border-[#C7E995]/30 shadow-md">
             <AgriLogoSymbol className="w-5 h-5 text-[#FEF3DF]" />
           </div>
-          <h1 className="font-extrabold text-base text-[#00843D] dark:text-[#FEF3DF]">{farmName}</h1>
+          <h1 className="font-bold text-base text-[#00843D] dark:text-[#FEF3DF]">{farmName}</h1>
         </div>
         <div className="flex items-center gap-3">
           <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-[#00843D] dark:text-[#C7E995]">
@@ -153,10 +153,10 @@ export default function App() {
               <AgriLogoSymbol className="w-8 h-8 text-[#FEF3DF]" />
             </div>
             <div className="min-w-0">
-              <h1 className="font-black text-base leading-tight tracking-tight text-white truncate">
+              <h1 className="font-bold text-base leading-tight tracking-tight text-white truncate">
                 {farmName}
               </h1>
-              <span className="text-[9px] bg-emerald-500/20 text-[#C7E995] font-black px-1.5 py-0.5 rounded-md uppercase tracking-wider">
+              <span className="text-[9px] bg-emerald-500/20 text-[#C7E995] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider">
                 VerdeVale OS
               </span>
             </div>
@@ -174,7 +174,7 @@ export default function App() {
                     setActiveModule(item.id);
                     setMobileMenuOpen(false);
                   }}
-                  className={`flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-xs transition-all duration-150 ${
+                  className={`flex items-center gap-3 px-4 py-2.5 rounded-xl font-semibold text-xs transition-all duration-150 ${
                     isActive 
                       ? 'bg-[#00843D] text-[#FEF3DF] shadow-md border border-[#C7E995]/30 relative scale-[1.02]' 
                       : 'text-gray-200 hover:bg-white/10 hover:text-white'
@@ -201,12 +201,12 @@ export default function App() {
           <header className="mb-6 hidden md:block border-b border-gray-100 dark:border-[#00843D]/10 pb-4">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[10px] uppercase font-bold text-gray-400 dark:text-[#FEF3DF]/50">Painel Operacional</span>
-                <h2 className="text-2xl font-black text-gray-800 dark:text-[#FEF3DF] tracking-tight">
+                <span className="text-[10px] uppercase font-semibold text-gray-400 dark:text-[#FEF3DF]/50">Painel Operacional</span>
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-[#FEF3DF] tracking-tight">
                   {navItems.find(i => i.id === activeModule)?.label}
                 </h2>
               </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-500/10 border border-green-500/20 text-[10px] font-bold text-green-700 dark:text-[#C7E995]">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-500/10 border border-green-500/20 text-[10px] font-semibold text-green-700 dark:text-[#C7E995]">
                 <Award className="w-3.5 h-3.5" />
                 <span>Gestão Segura • Offline Mode</span>
               </div>

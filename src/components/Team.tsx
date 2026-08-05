@@ -132,7 +132,7 @@ export default function Team() {
           </div>
           <div>
             <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Equipe VerdeVale</p>
-            <h4 className="text-2xl font-bold text-gray-800 dark:text-[#FEF3DF]">{team.length} Colaboradores</h4>
+            <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">{team.length} Colaboradores</h4>
           </div>
         </div>
 
@@ -142,7 +142,7 @@ export default function Team() {
           </div>
           <div>
             <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Colaboradores em Atividade</p>
-            <h4 className="text-2xl font-bold text-gray-800 dark:text-[#FEF3DF]">
+            <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">
               {team.filter(m => m.status === 'Ativo').length} Ativos
             </h4>
           </div>
@@ -154,7 +154,7 @@ export default function Team() {
           </div>
           <div>
             <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Férias / Afastamentos</p>
-            <h4 className="text-2xl font-bold text-gray-800 dark:text-[#FEF3DF]">
+            <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">
               {team.filter(m => m.status !== 'Ativo').length} Licenças
             </h4>
           </div>
@@ -162,10 +162,10 @@ export default function Team() {
       </div>
 
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-bold text-gray-800 dark:text-[#FEF3DF]">Lista de Colaboradores e Especialistas</h3>
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-[#FEF3DF]">Lista de Colaboradores e Especialistas</h3>
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-bold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
+          className="flex items-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
         >
           <Plus className="w-4 h-4" /> Adicionar Integrante
         </button>
@@ -184,7 +184,7 @@ export default function Team() {
                   <Briefcase className="w-3.5 h-3.5 text-[#00843D]" />
                   <span className="truncate max-w-[140px]">{member.role}</span>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                   member.status === 'Ativo' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
                   'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
                 }`}>
@@ -192,12 +192,12 @@ export default function Team() {
                 </span>
               </div>
 
-              <h4 className="text-base font-extrabold text-gray-800 dark:text-[#FEF3DF] mb-2">{member.name}</h4>
+              <h4 className="text-base font-bold text-gray-800 dark:text-[#FEF3DF] mb-2">{member.name}</h4>
               
               <div className="space-y-2 border-t border-gray-50 dark:border-[#00843D]/10 pt-3 text-xs">
                 {member.cpf && (
                   <div className="flex items-center gap-2 text-gray-600 dark:text-[#FEF3DF]/80">
-                    <span className="text-[10px] bg-[#00843D]/10 text-[#00843D] dark:text-[#C7E995] font-bold px-1.5 py-0.5 rounded-md">CPF</span>
+                    <span className="text-[10px] bg-[#00843D]/10 text-[#00843D] dark:text-[#C7E995] font-semibold px-1.5 py-0.5 rounded-md">CPF</span>
                     <span>{member.cpf}</span>
                   </div>
                 )}
@@ -221,7 +221,7 @@ export default function Team() {
             </div>
 
             <div className="mt-5 pt-3 border-t border-gray-50 dark:border-[#00843D]/10 flex justify-between items-center text-xs">
-              <span className="text-gray-400 dark:text-[#FEF3DF]/40 font-bold">
+              <span className="text-gray-400 dark:text-[#FEF3DF]/40 font-semibold">
                 {member.tasksCount > 0 ? `📋 ${member.tasksCount} tarefas ativas` : '✅ Sem pendências'}
               </span>
 
@@ -241,10 +241,10 @@ export default function Team() {
       {showAddModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/40 rounded-3xl p-6 max-w-md w-full shadow-2xl text-gray-800 dark:text-[#FEF3DF]">
-            <h3 className="text-xl font-bold mb-4">Adicionar Novo Integrante</h3>
+            <h3 className="text-xl font-semibold mb-4">Adicionar Novo Integrante</h3>
             <form onSubmit={handleAddMember} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Nome Completo *</label>
+                <label className="block text-xs font-semibold uppercase mb-1">Nome Completo *</label>
                 <input
                   type="text"
                   required
@@ -256,7 +256,7 @@ export default function Team() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Cargo / Especialidade *</label>
+                <label className="block text-xs font-semibold uppercase mb-1">Cargo / Especialidade *</label>
                 <select
                   required
                   value={selectedRoleOption}
@@ -275,7 +275,7 @@ export default function Team() {
                   {availableRoles.map(role => (
                     <option key={role} value={role} className="bg-white dark:bg-[#183028]">{role}</option>
                   ))}
-                  <option value="custom" className="bg-white dark:bg-[#183028] font-bold text-emerald-600 dark:text-emerald-400">+ Outro (Digitar Manualmente)</option>
+                  <option value="custom" className="bg-white dark:bg-[#183028] font-semibold text-emerald-600 dark:text-emerald-400">+ Outro (Digitar Manualmente)</option>
                 </select>
 
                 {selectedRoleOption === 'custom' && (
@@ -291,7 +291,7 @@ export default function Team() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">CPF (Opcional)</label>
+                <label className="block text-xs font-semibold uppercase mb-1">CPF (Opcional)</label>
                 <input
                   type="text"
                   placeholder="Ex: 000.000.000-00"
@@ -303,7 +303,7 @@ export default function Team() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Telefone / WhatsApp</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Telefone / WhatsApp</label>
                   <input
                     type="text"
                     placeholder="Ex: (88) 99999-9999"
@@ -314,7 +314,7 @@ export default function Team() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Setor de Atuação</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Setor de Atuação</label>
                   <input
                     type="text"
                     placeholder="Ex: Lavoura Leste"
@@ -327,7 +327,7 @@ export default function Team() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Email Corporativo</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Email Corporativo</label>
                   <input
                     type="email"
                     placeholder="Ex: pedro@empresa.com"
@@ -338,7 +338,7 @@ export default function Team() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Status Atribuição *</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Status Atribuição *</label>
                   <select
                     value={newMember.status}
                     onChange={e => setNewMember({...newMember, status: e.target.value as any})}

@@ -371,7 +371,7 @@ export default function Finance() {
           
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 whitespace-nowrap ${
+            className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'dashboard'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
                 : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
@@ -383,7 +383,7 @@ export default function Finance() {
 
           <button
             onClick={() => setActiveTab('invoices')}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 whitespace-nowrap ${
+            className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'invoices'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
                 : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
@@ -395,7 +395,7 @@ export default function Finance() {
 
           <button
             onClick={() => setActiveTab('daily')}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 whitespace-nowrap ${
+            className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'daily'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
                 : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
@@ -407,7 +407,7 @@ export default function Finance() {
 
           <button
             onClick={() => setActiveTab('cash')}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 whitespace-nowrap ${
+            className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'cash'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
                 : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
@@ -419,7 +419,7 @@ export default function Finance() {
 
           <button
             onClick={() => setActiveTab('reports')}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 whitespace-nowrap ${
+            className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'reports'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
                 : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
@@ -456,7 +456,7 @@ export default function Finance() {
         <div className="bg-gray-50 dark:bg-white/5 backdrop-blur-xl rounded-3xl p-6 text-gray-800 dark:text-white border border-gray-200 dark:border-white/10 shadow-sm space-y-6">
           <div className="flex flex-wrap justify-between items-center border-b border-gray-200 dark:border-white/10 pb-4 gap-4">
             <div>
-              <h3 className="text-xl font-bold flex items-center gap-2">
+              <h3 className="text-xl font-semibold flex items-center gap-2">
                 <Calculator className="w-6 h-6 text-emerald-400" />
                 Fechamento de Caixa Diário
               </h3>
@@ -464,7 +464,7 @@ export default function Finance() {
             </div>
             <button 
               onClick={() => setIsClosingCash(!isClosingCash)} 
-              className="text-xs text-emerald-400 font-bold border border-emerald-500/30 px-4 py-2.5 rounded-xl hover:bg-emerald-500/10 transition flex items-center gap-1.5"
+              className="text-xs text-emerald-400 font-semibold border border-emerald-500/30 px-4 py-2.5 rounded-xl hover:bg-emerald-500/10 transition flex items-center gap-1.5"
             >
               {isClosingCash ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
               {isClosingCash ? 'Cancelar Fechamento' : '+ Fechar Caixa Hoje'}
@@ -475,7 +475,7 @@ export default function Finance() {
             <form id="tour-finance-cash-form" onSubmit={handleCloseCash} className="bg-gray-100 dark:bg-black/30 p-5 rounded-2xl border border-gray-200 dark:border-white/10 space-y-4">
               
               <div className="flex justify-between items-center flex-wrap gap-2">
-                <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
                   <Coins className="w-4 h-4" /> Novo Lançamento de Caixa
                 </span>
                 
@@ -508,7 +508,7 @@ export default function Finance() {
                     step="0.01" 
                     value={newClosing.totalIncome} 
                     onChange={e => setNewClosing({...newClosing, totalIncome: Number(e.target.value)})} 
-                    className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2 text-sm text-emerald-400 font-mono font-bold focus:outline-none focus:border-emerald-500" 
+                    className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2 text-sm text-emerald-400 font-mono font-semibold focus:outline-none focus:border-emerald-500" 
                     required 
                   />
                 </div>
@@ -519,7 +519,7 @@ export default function Finance() {
                     step="0.01" 
                     value={newClosing.totalExpense} 
                     onChange={e => setNewClosing({...newClosing, totalExpense: Number(e.target.value)})} 
-                    className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2 text-sm text-red-400 font-mono font-bold focus:outline-none focus:border-emerald-500" 
+                    className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2 text-sm text-red-400 font-mono font-semibold focus:outline-none focus:border-emerald-500" 
                     required 
                   />
                 </div>
@@ -539,7 +539,7 @@ export default function Finance() {
               <div className="flex items-center justify-between pt-2">
                 <div className="text-xs">
                   <span className="text-gray-500 dark:text-white/60">Saldo Líquido: </span>
-                  <span className={`font-mono font-bold ${newClosing.totalIncome - newClosing.totalExpense >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                  <span className={`font-mono font-semibold ${newClosing.totalIncome - newClosing.totalExpense >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                     R$ {(newClosing.totalIncome - newClosing.totalExpense).toFixed(2)}
                   </span>
                 </div>
@@ -557,11 +557,11 @@ export default function Finance() {
             ) : closings.map(closing => (
               <div key={closing.id} className="bg-gray-100 dark:bg-black/30 p-4 rounded-2xl border border-gray-200 dark:border-white/10 relative group hover:border-gray-200 dark:border-white/20 transition space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="font-bold text-gray-800 dark:text-white text-sm flex items-center gap-1.5">
+                  <span className="font-semibold text-gray-800 dark:text-white text-sm flex items-center gap-1.5">
                     <CalendarIcon className="w-3.5 h-3.5 text-emerald-400" />
                     {closing.date}
                   </span>
-                  <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${closing.balance >= 0 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-red-500/20 text-red-400 border border-red-500/30'}`}>
+                  <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${closing.balance >= 0 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-red-500/20 text-red-400 border border-red-500/30'}`}>
                     {closing.balance >= 0 ? '+' : ''}R$ {closing.balance.toFixed(2)}
                   </span>
                 </div>
@@ -591,7 +591,7 @@ export default function Finance() {
           {/* Header & Quick Actions */}
           <div className="flex flex-wrap justify-between items-center border-b border-gray-200 dark:border-white/10 pb-4 gap-3">
             <div>
-              <h3 className="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+              <h3 className="text-xl font-semibold text-gray-800 dark:text-white flex items-center gap-2">
                 <FileText className="w-6 h-6 text-emerald-400" />
                 Registro de Notas Fiscais e Recibos
               </h3>
@@ -604,7 +604,7 @@ export default function Finance() {
               {/* Quick Scanner Button */}
               <button
                 onClick={() => setShowScanner(true)}
-                className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold px-4 py-2 rounded-xl text-xs transition flex items-center gap-2 shadow-lg shadow-emerald-950/20"
+                className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold px-4 py-2 rounded-xl text-xs transition flex items-center gap-2 shadow-lg shadow-emerald-950/20"
               >
                 <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse" />
                 <span>Escaneamento Rápido</span>
@@ -616,7 +616,7 @@ export default function Finance() {
                   setShowAddInvoice(!showAddInvoice);
                   setScannedSuccessBanner(false);
                 }} 
-                className="text-xs text-gray-800 dark:text-white font-bold bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/20 px-4 py-2 rounded-xl hover:bg-white/20 transition flex items-center gap-1.5"
+                className="text-xs text-gray-800 dark:text-white font-semibold bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/20 px-4 py-2 rounded-xl hover:bg-white/20 transition flex items-center gap-1.5"
               >
                 {showAddInvoice ? <X className="w-4 h-4"/> : <Plus className="w-4 h-4"/>}
                 {showAddInvoice ? 'Cancelar' : 'Nova Nota Manual'}
@@ -637,7 +637,7 @@ export default function Finance() {
             <div className="bg-gray-100 dark:bg-black/30 border border-emerald-500/20 rounded-2xl p-4 flex items-center justify-between">
               <div>
                 <span className="text-[11px] text-emerald-400 font-semibold uppercase tracking-wider block">Total Entradas (Receitas)</span>
-                <span className="text-xl font-bold font-mono text-emerald-400">R$ {totalReceitas.toFixed(2)}</span>
+                <span className="text-xl font-semibold font-mono text-emerald-400">R$ {totalReceitas.toFixed(2)}</span>
               </div>
               <ArrowUpCircle className="w-8 h-8 text-emerald-500/40" />
             </div>
@@ -645,7 +645,7 @@ export default function Finance() {
             <div className="bg-gray-100 dark:bg-black/30 border border-red-500/20 rounded-2xl p-4 flex items-center justify-between">
               <div>
                 <span className="text-[11px] text-red-400 font-semibold uppercase tracking-wider block">Total Saídas (Despesas)</span>
-                <span className="text-xl font-bold font-mono text-red-400">R$ {totalDespesas.toFixed(2)}</span>
+                <span className="text-xl font-semibold font-mono text-red-400">R$ {totalDespesas.toFixed(2)}</span>
               </div>
               <ArrowDownCircle className="w-8 h-8 text-red-500/40" />
             </div>
@@ -653,7 +653,7 @@ export default function Finance() {
             <div className="bg-gray-100 dark:bg-black/30 border border-gray-200 dark:border-white/10 rounded-2xl p-4 flex items-center justify-between">
               <div>
                 <span className="text-[11px] text-gray-500 dark:text-white/60 font-semibold uppercase tracking-wider block">Balanço do Período</span>
-                <span className={`text-xl font-bold font-mono ${totalReceitas - totalDespesas >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                <span className={`text-xl font-semibold font-mono ${totalReceitas - totalDespesas >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                   R$ {(totalReceitas - totalDespesas).toFixed(2)}
                 </span>
               </div>
@@ -673,7 +673,7 @@ export default function Finance() {
               )}
 
               <div className="flex items-center justify-between border-b border-gray-200 dark:border-white/10 pb-2">
-                <span className="text-xs font-bold text-gray-800 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-gray-800 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
                   <Receipt className="w-4 h-4 text-emerald-400" /> Formatos & Dados da Nota Fiscal
                 </span>
                 <span className="text-[11px] text-gray-500 dark:text-white/50">Campos obrigatórios (*)</span>
@@ -688,8 +688,8 @@ export default function Finance() {
                     onChange={e => setNewInvoice({...newInvoice, movementType: e.target.value as 'Entrada' | 'Saída'})} 
                     className="w-full bg-gray-50 dark:bg-black/60 border border-gray-200 dark:border-white/20 rounded-xl px-3 py-2 text-sm text-gray-800 dark:text-white focus:outline-none focus:border-emerald-500 font-semibold"
                   >
-                    <option value="Saída" className="bg-slate-900 text-red-400 font-bold">Saída (Despesa / Compra)</option>
-                    <option value="Entrada" className="bg-slate-900 text-emerald-400 font-bold">Entrada (Receita / Venda)</option>
+                    <option value="Saída" className="bg-slate-900 text-red-400 font-semibold">Saída (Despesa / Compra)</option>
+                    <option value="Entrada" className="bg-slate-900 text-emerald-400 font-semibold">Entrada (Receita / Venda)</option>
                   </select>
                 </div>
 
@@ -763,7 +763,7 @@ export default function Finance() {
                     step="0.01" 
                     value={newInvoice.totalAmount} 
                     onChange={e => setNewInvoice({...newInvoice, totalAmount: Number(e.target.value)})} 
-                    className="w-full bg-gray-50 dark:bg-black/60 border border-gray-200 dark:border-white/20 rounded-xl px-3 py-2 text-sm font-mono font-bold text-emerald-400 focus:outline-none focus:border-emerald-500" 
+                    className="w-full bg-gray-50 dark:bg-black/60 border border-gray-200 dark:border-white/20 rounded-xl px-3 py-2 text-sm font-mono font-semibold text-emerald-400 focus:outline-none focus:border-emerald-500" 
                     placeholder="0.00"
                     required 
                   />
@@ -801,11 +801,11 @@ export default function Finance() {
                 <button 
                   type="button" 
                   onClick={() => setShowAddInvoice(false)}
-                  className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-bold text-gray-600 dark:text-white/70 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10 transition"
+                  className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-semibold text-gray-600 dark:text-white/70 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10 transition"
                 >
                   Cancelar
                 </button>
-                <button type="submit" className="bg-emerald-600 border border-emerald-500 hover:bg-emerald-500 text-gray-800 dark:text-white px-6 py-2.5 rounded-xl text-xs font-bold transition shadow-lg">
+                <button type="submit" className="bg-emerald-600 border border-emerald-500 hover:bg-emerald-500 text-gray-800 dark:text-white px-6 py-2.5 rounded-xl text-xs font-semibold transition shadow-lg">
                   Salvar Nota Fiscal
                 </button>
               </div>
@@ -865,7 +865,7 @@ export default function Finance() {
                 <div key={invoice.id} className="bg-gray-100 dark:bg-black/30 p-4 rounded-2xl border border-gray-200 dark:border-white/10 space-y-3">
                   <div className="flex justify-between items-start gap-2">
                     <div>
-                      <span className={`inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full text-[10px] border mb-1.5 ${
+                      <span className={`inline-flex items-center gap-1 font-semibold px-2 py-0.5 rounded-full text-[10px] border mb-1.5 ${
                         invoice.movementType === 'Entrada'
                           ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
                           : 'bg-red-500/20 text-red-400 border-red-500/30'
@@ -873,12 +873,12 @@ export default function Finance() {
                         {invoice.movementType === 'Entrada' ? <TrendingUp className="w-3 h-3"/> : <TrendingDown className="w-3 h-3"/>}
                         {invoice.movementType}
                       </span>
-                      <h4 className="font-bold text-gray-800 dark:text-white text-sm leading-tight">{invoice.partyName}</h4>
+                      <h4 className="font-semibold text-gray-800 dark:text-white text-sm leading-tight">{invoice.partyName}</h4>
                       <p className="text-[11px] text-gray-500 dark:text-white/60 font-mono mt-0.5">Nº {invoice.documentNumber}</p>
                     </div>
 
                     <div className="text-right">
-                      <span className={`font-mono font-bold text-sm block ${
+                      <span className={`font-mono font-semibold text-sm block ${
                         invoice.movementType === 'Entrada' ? 'text-emerald-400' : 'text-red-400'
                       }`}>
                         {invoice.movementType === 'Entrada' ? '+' : '-'}R$ {Number(invoice.totalAmount).toFixed(2)}
@@ -941,7 +941,7 @@ export default function Finance() {
                       
                       {/* Movement Type Badge */}
                       <td className="py-3 px-4">
-                        <span className={`inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-full text-[10px] border ${
+                        <span className={`inline-flex items-center gap-1 font-semibold px-2.5 py-1 rounded-full text-[10px] border ${
                           invoice.movementType === 'Entrada'
                             ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
                             : 'bg-red-500/20 text-red-400 border-red-500/30'
@@ -979,7 +979,7 @@ export default function Finance() {
                       </td>
 
                       {/* Amount */}
-                      <td className={`py-3 px-4 text-right font-mono font-bold ${
+                      <td className={`py-3 px-4 text-right font-mono font-semibold ${
                         invoice.movementType === 'Entrada' ? 'text-emerald-400' : 'text-red-400'
                       }`}>
                         {invoice.movementType === 'Entrada' ? '+' : '-'}R$ {Number(invoice.totalAmount).toFixed(2)}
@@ -1013,7 +1013,7 @@ export default function Finance() {
                 <Trash2 className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-800 dark:text-white">{deleteConfirmModal.title}</h3>
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-white">{deleteConfirmModal.title}</h3>
                 <p className="text-xs text-gray-500 dark:text-white/60">Confirmação de Exclusão</p>
               </div>
             </div>
@@ -1033,7 +1033,7 @@ export default function Finance() {
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-gray-800 dark:text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-red-900/40 border border-red-500/50"
+                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-gray-800 dark:text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-red-900/40 border border-red-500/50"
               >
                 <Trash2 className="w-4 h-4" />
                 Sim, Excluir

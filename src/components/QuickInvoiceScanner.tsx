@@ -387,7 +387,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
               <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
             </div>
             <div>
-              <h3 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2 leading-tight">
+              <h3 className="text-lg sm:text-xl font-semibold text-gray-800 dark:text-white flex items-center gap-2 leading-tight">
                 Escaneamento Rápido de Nota Fiscal
               </h3>
               <p className="text-[11px] sm:text-xs text-emerald-400 font-medium">
@@ -413,7 +413,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
               setCapturedPreview(null);
               setActiveTab('camera');
             }}
-            className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'camera'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-md border border-emerald-500/30'
                 : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
@@ -428,7 +428,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
               setCapturedPreview(null);
               setActiveTab('upload');
             }}
-            className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'upload'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-md border border-emerald-500/30'
                 : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
@@ -443,7 +443,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
               setCapturedPreview(null);
               setActiveTab('qr');
             }}
-            className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'qr'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-md border border-emerald-500/30'
                 : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
@@ -467,7 +467,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
           <div className="p-3.5 bg-emerald-500/20 border border-emerald-500/40 rounded-2xl flex items-center gap-2.5 text-emerald-300 text-xs animate-in fade-in">
             <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
             <div>
-              <p className="font-bold text-gray-800 dark:text-white">{qrDetectedNotice}</p>
+              <p className="font-semibold text-gray-800 dark:text-white">{qrDetectedNotice}</p>
               <p className="opacity-80">Preenchendo informações da nota fiscal...</p>
             </div>
           </div>
@@ -501,7 +501,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
                   {/* High contrast viewfinder overlay */}
                   <div className="absolute inset-5 sm:inset-8 border-2 border-dashed border-emerald-400/90 rounded-2xl pointer-events-none flex flex-col items-center justify-center gap-2 bg-gray-100 dark:bg-black/20">
                     <QrCode className="w-10 h-10 text-emerald-400 animate-pulse" />
-                    <span className="text-xs bg-black/80 px-3 py-1.5 rounded-full text-emerald-300 font-bold backdrop-blur-md border border-emerald-500/40 text-center shadow-lg max-w-[90%]">
+                    <span className="text-xs bg-black/80 px-3 py-1.5 rounded-full text-emerald-300 font-semibold backdrop-blur-md border border-emerald-500/40 text-center shadow-lg max-w-[90%]">
                       Enquadre o QR CODE aqui bem de perto
                     </span>
                   </div>
@@ -511,7 +511,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
               {isProcessing && (
                 <div className="absolute inset-0 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-3">
                   <Loader2 className="w-10 h-10 text-emerald-400 animate-spin" />
-                  <p className="text-sm font-bold text-gray-800 dark:text-white">{processingStep}</p>
+                  <p className="text-sm font-semibold text-gray-800 dark:text-white">{processingStep}</p>
                   <p className="text-xs text-gray-500 dark:text-white/60">Buscando dados na Receita Federal...</p>
                 </div>
               )}
@@ -521,7 +521,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
               <button
                 onClick={capturePhoto}
                 disabled={isProcessing || !cameraActive}
-                className="w-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 text-gray-800 dark:text-white font-bold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 text-sm"
+                className="w-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 text-gray-800 dark:text-white font-semibold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 text-sm"
               >
                 <Camera className="w-5 h-5" />
                 Fotografar & Processar Nota Fiscal
@@ -560,7 +560,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
                   <ImageIcon className="w-8 h-8" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-gray-800 dark:text-white">Clique para selecionar foto ou comprovante</p>
+                  <p className="text-sm font-semibold text-gray-800 dark:text-white">Clique para selecionar foto ou comprovante</p>
                   <p className="text-xs text-gray-500 dark:text-white/50 mt-1">Suporta imagens (JPG, PNG, WEBP) de cupons, notas ou fotos do papel</p>
                 </div>
               </div>
@@ -572,7 +572,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
                 {isProcessing && (
                   <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-3">
                     <Loader2 className="w-10 h-10 text-emerald-400 animate-spin" />
-                    <p className="text-sm font-bold text-gray-800 dark:text-white">{processingStep}</p>
+                    <p className="text-sm font-semibold text-gray-800 dark:text-white">{processingStep}</p>
                   </div>
                 )}
               </div>
@@ -599,7 +599,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
             <button
               type="submit"
               disabled={isProcessing || !qrTextInput.trim()}
-              className="w-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 text-gray-800 dark:text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 text-xs"
+              className="w-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 text-gray-800 dark:text-white font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 text-xs"
             >
               {isProcessing ? (
                 <>

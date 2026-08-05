@@ -130,7 +130,7 @@ export default function Weather() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-gray-500 dark:text-[#FEF3DF]/60">
         <Loader2 className="w-10 h-10 animate-spin mb-4 text-[#00843D]" />
-        <p className="font-bold">Obtendo dados climáticos da sua localização...</p>
+        <p className="font-semibold">Obtendo dados climáticos da sua localização...</p>
         <p className="text-xs mt-2">Por favor, permita o acesso à localização no seu navegador.</p>
       </div>
     );
@@ -140,7 +140,7 @@ export default function Weather() {
     return (
       <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-6 rounded-3xl flex flex-col items-center text-center max-w-md mx-auto my-10">
         <MapPin className="w-12 h-12 text-red-500 mb-4" />
-        <h3 className="text-lg font-bold text-red-700 dark:text-red-400 mb-2">Não foi possível carregar o clima</h3>
+        <h3 className="text-lg font-semibold text-red-700 dark:text-red-400 mb-2">Não foi possível carregar o clima</h3>
         <p className="text-sm text-red-600 dark:text-red-300 mb-6">{error}</p>
         <button 
           onClick={() => {
@@ -151,7 +151,7 @@ export default function Weather() {
               (err) => { setError('Permissão de localização negada ou indisponível.'); setLoading(false); }
             );
           }}
-          className="bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 px-6 py-2 rounded-xl font-bold text-sm hover:bg-red-200 dark:hover:bg-red-900/60 transition-colors"
+          className="bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 px-6 py-2 rounded-xl font-semibold text-sm hover:bg-red-200 dark:hover:bg-red-900/60 transition-colors"
         >
           Tentar Novamente
         </button>
@@ -175,7 +175,7 @@ export default function Weather() {
       <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 p-4 rounded-3xl shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
         <div className="flex items-center gap-2">
           <Navigation className="text-[#00843D] dark:text-[#C7E995] w-5 h-5" />
-          <span className="font-bold text-sm">Sua Localização Atual: <span className="text-[#00843D] dark:text-[#C7E995]">{locationName}</span></span>
+          <span className="font-semibold text-sm">Sua Localização Atual: <span className="text-[#00843D] dark:text-[#C7E995]">{locationName}</span></span>
         </div>
         <button 
           onClick={() => {
@@ -185,7 +185,7 @@ export default function Weather() {
               (err) => { setError('Permissão de localização negada.'); setLoading(false); }
             );
           }}
-          className="bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-[#FEF3DF]/70 hover:bg-gray-200 dark:hover:bg-gray-100 dark:bg-white/10 px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2"
+          className="bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-[#FEF3DF]/70 hover:bg-gray-200 dark:hover:bg-gray-100 dark:bg-white/10 px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2"
         >
           <MapPin className="w-3.5 h-3.5" />
           Atualizar Localização
@@ -199,19 +199,19 @@ export default function Weather() {
           <div>
             <div className="flex justify-between items-start">
               <div>
-                <h3 className="text-2xl font-black">{locationName.split(' - ')[0]}</h3>
+                <h3 className="text-2xl font-bold">{locationName.split(' - ')[0]}</h3>
                 {locationName.includes('-') && (
                   <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-semibold uppercase tracking-wider">{locationName.split(' - ')[1]}</p>
                 )}
               </div>
               <div className="flex items-center gap-2 bg-white/65 dark:bg-[#00843D]/20 px-3 py-1.5 rounded-2xl border border-[#00843D]/10">
                 {getWeatherIcon(conditionStr, "w-6 h-6")}
-                <span className="text-xs font-bold">{getConditionLabel(conditionStr)}</span>
+                <span className="text-xs font-semibold">{getConditionLabel(conditionStr)}</span>
               </div>
             </div>
 
             <div className="flex items-baseline gap-2 mt-6">
-              <span className="text-6xl font-black tracking-tighter">{Math.round(current.temperature_2m)}°C</span>
+              <span className="text-6xl font-bold tracking-tighter">{Math.round(current.temperature_2m)}°C</span>
               <span className="text-xs font-medium text-gray-500 dark:text-[#FEF3DF]/60">Sensação térmica de {Math.round(current.apparent_temperature)}°C</span>
             </div>
           </div>
@@ -221,22 +221,22 @@ export default function Weather() {
             <div className="flex items-center gap-2">
               <Wind className="w-5 h-5 text-[#00843D] dark:text-[#C7E995]" />
               <div>
-                <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 uppercase font-black">Ventos</p>
-                <p className="text-sm font-bold">{Math.round(current.wind_speed_10m)} km/h</p>
+                <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 uppercase font-bold">Ventos</p>
+                <p className="text-sm font-semibold">{Math.round(current.wind_speed_10m)} km/h</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <Droplets className="w-5 h-5 text-sky-500" />
               <div>
-                <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 uppercase font-black">Umidade</p>
-                <p className="text-sm font-bold">{Math.round(current.relative_humidity_2m)}%</p>
+                <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 uppercase font-bold">Umidade</p>
+                <p className="text-sm font-semibold">{Math.round(current.relative_humidity_2m)}%</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <Thermometer className="w-5 h-5 text-[#FF8C2E]" />
               <div>
-                <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 uppercase font-black">Temp. Solo</p>
-                <p className="text-sm font-bold">{Math.round(soilTemp)}°C</p>
+                <p className="text-[10px] text-gray-500 dark:text-[#FEF3DF]/60 uppercase font-bold">Temp. Solo</p>
+                <p className="text-sm font-semibold">{Math.round(soilTemp)}°C</p>
               </div>
             </div>
           </div>
@@ -247,7 +247,7 @@ export default function Weather() {
           <div>
             <div className="flex items-center gap-2 mb-4">
               <AlertCircle className="text-[#FF8C2E] w-5 h-5" />
-              <h4 className="font-bold text-[#183028] dark:text-[#FEF3DF] text-sm uppercase tracking-wider">Recomendações Agrícolas</h4>
+              <h4 className="font-semibold text-[#183028] dark:text-[#FEF3DF] text-sm uppercase tracking-wider">Recomendações Agrícolas</h4>
             </div>
             <ul className="space-y-3">
               {advisories.map((adv, index) => (
@@ -265,7 +265,7 @@ export default function Weather() {
 
       {/* Weekly predictions */}
       <div>
-        <h4 className="text-lg font-bold mb-4">Previsão para os Próximos Dias</h4>
+        <h4 className="text-lg font-semibold mb-4">Previsão para os Próximos Dias</h4>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {daily.time.slice(1, 6).map((timeStr: string, index: number) => {
             // Using array index + 1 to offset from current day
@@ -281,11 +281,11 @@ export default function Weather() {
                 key={timeStr}
                 className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 p-4 rounded-2xl text-center shadow-sm flex flex-col items-center justify-between gap-3"
               >
-                <p className="font-bold text-sm text-gray-700 dark:text-[#FEF3DF] capitalize">{getDayName(timeStr)}</p>
+                <p className="font-semibold text-sm text-gray-700 dark:text-[#FEF3DF] capitalize">{getDayName(timeStr)}</p>
                 {getWeatherIcon(condStr, "w-8 h-8")}
                 <div>
-                  <p className="text-xs font-black">{Math.round(tempMax)}° / {Math.round(tempMin)}°</p>
-                  <span className="text-[10px] text-sky-500 font-bold flex items-center justify-center gap-0.5 mt-1">
+                  <p className="text-xs font-bold">{Math.round(tempMax)}° / {Math.round(tempMin)}°</p>
+                  <span className="text-[10px] text-sky-500 font-semibold flex items-center justify-center gap-0.5 mt-1">
                     <Droplets className="w-2.5 h-2.5" /> {rainProb}%
                   </span>
                 </div>

@@ -50,7 +50,7 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
             <Calendar className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-gray-800 dark:text-white">Indicadores de Desempenho Financeiro</h3>
+            <h3 className="text-sm font-semibold text-gray-800 dark:text-white">Indicadores de Desempenho Financeiro</h3>
             <p className="text-xs text-gray-500 dark:text-white/60">Análise de crescimento do período atual em relação ao período anterior</p>
           </div>
         </div>
@@ -61,7 +61,7 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
             <button
               key={period.key}
               onClick={() => setSelectedPeriod(period.key)}
-              className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+              className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
                 selectedPeriod === period.key
                   ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-400/40'
                   : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
@@ -79,7 +79,7 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
         {/* Card 1: Total Gasto (Despesas) */}
         <div className="bg-gray-50 dark:bg-black/40 backdrop-blur-xl rounded-3xl p-5 border border-red-500/30 shadow-lg relative overflow-hidden space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-red-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-red-400 uppercase tracking-wider flex items-center gap-1.5">
               <TrendingDown className="w-4 h-4" /> Total Gasto
             </span>
             <span className="text-[10px] text-gray-500 dark:text-white/50 bg-gray-50 dark:bg-white/5 px-2.5 py-1 rounded-full border border-gray-200 dark:border-white/10">
@@ -88,7 +88,7 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
           </div>
 
           <div>
-            <span className="text-2xl sm:text-3xl font-black font-mono text-gray-800 dark:text-white tracking-tight">
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-gray-800 dark:text-white tracking-tight">
               R$ {metrics.currentExpense.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
@@ -97,17 +97,17 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
           <div className="pt-2 border-t border-gray-200 dark:border-white/10 flex items-center justify-between text-xs">
             <div className="flex items-center gap-1.5">
               {metrics.expenseGrowthPercent > 0 ? (
-                <span className="inline-flex items-center gap-1 text-emerald-400 font-bold bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+                <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
                   <ArrowUpRight className="w-3.5 h-3.5" />
                   +{metrics.expenseGrowthPercent.toFixed(1)}%
                 </span>
               ) : metrics.expenseGrowthPercent < 0 ? (
-                <span className="inline-flex items-center gap-1 text-red-400 font-bold bg-red-500/20 border border-red-500/30 px-2.5 py-1 rounded-lg">
+                <span className="inline-flex items-center gap-1 text-red-400 font-semibold bg-red-500/20 border border-red-500/30 px-2.5 py-1 rounded-lg">
                   <ArrowDownRight className="w-3.5 h-3.5" />
                   {metrics.expenseGrowthPercent.toFixed(1)}%
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-gray-500 dark:text-white/60 font-bold bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/10 px-2.5 py-1 rounded-lg">
+                <span className="inline-flex items-center gap-1 text-gray-500 dark:text-white/60 font-semibold bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/10 px-2.5 py-1 rounded-lg">
                   <Minus className="w-3.5 h-3.5" />
                   0.0%
                 </span>
@@ -124,7 +124,7 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
         {/* Card 2: Total Apurado (Receitas) */}
         <div className="bg-gray-50 dark:bg-black/40 backdrop-blur-xl rounded-3xl p-5 border border-emerald-500/30 shadow-lg relative overflow-hidden space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
               <TrendingUp className="w-4 h-4" /> Total Apurado
             </span>
             <span className="text-[10px] text-gray-500 dark:text-white/50 bg-gray-50 dark:bg-white/5 px-2.5 py-1 rounded-full border border-gray-200 dark:border-white/10">
@@ -133,7 +133,7 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
           </div>
 
           <div>
-            <span className="text-2xl sm:text-3xl font-black font-mono text-emerald-400 tracking-tight">
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-emerald-400 tracking-tight">
               R$ {metrics.currentIncome.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
@@ -142,17 +142,17 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
           <div className="pt-2 border-t border-gray-200 dark:border-white/10 flex items-center justify-between text-xs">
             <div className="flex items-center gap-1.5">
               {metrics.incomeGrowthPercent > 0 ? (
-                <span className="inline-flex items-center gap-1 text-emerald-400 font-bold bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+                <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
                   <ArrowUpRight className="w-3.5 h-3.5" />
                   +{metrics.incomeGrowthPercent.toFixed(1)}%
                 </span>
               ) : metrics.incomeGrowthPercent < 0 ? (
-                <span className="inline-flex items-center gap-1 text-red-400 font-bold bg-red-500/20 border border-red-500/30 px-2.5 py-1 rounded-lg">
+                <span className="inline-flex items-center gap-1 text-red-400 font-semibold bg-red-500/20 border border-red-500/30 px-2.5 py-1 rounded-lg">
                   <ArrowDownRight className="w-3.5 h-3.5" />
                   {metrics.incomeGrowthPercent.toFixed(1)}%
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-gray-500 dark:text-white/60 font-bold bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/10 px-2.5 py-1 rounded-lg">
+                <span className="inline-flex items-center gap-1 text-gray-500 dark:text-white/60 font-semibold bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/10 px-2.5 py-1 rounded-lg">
                   <Minus className="w-3.5 h-3.5" />
                   0.0%
                 </span>
@@ -169,7 +169,7 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
         {/* Card 3: Saldo Líquido (Apurado - Gasto) */}
         <div className="bg-gray-50 dark:bg-black/40 backdrop-blur-xl rounded-3xl p-5 border border-gray-200 dark:border-white/20 shadow-lg relative overflow-hidden space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-800 dark:text-white/90 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-gray-800 dark:text-white/90 uppercase tracking-wider flex items-center gap-1.5">
               <Coins className="w-4 h-4 text-emerald-400" /> Saldo Líquido
             </span>
             <span className="text-[10px] text-gray-500 dark:text-white/50 bg-gray-50 dark:bg-white/5 px-2.5 py-1 rounded-full border border-gray-200 dark:border-white/10">
@@ -178,7 +178,7 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
           </div>
 
           <div>
-            <span className={`text-2xl sm:text-3xl font-black font-mono tracking-tight ${
+            <span className={`text-2xl sm:text-3xl font-bold font-mono tracking-tight ${
               metrics.currentNetBalance >= 0 ? 'text-emerald-400' : 'text-red-400'
             }`}>
               R$ {metrics.currentNetBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -189,17 +189,17 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
           <div className="pt-2 border-t border-gray-200 dark:border-white/10 flex items-center justify-between text-xs">
             <div className="flex items-center gap-1.5">
               {metrics.netBalanceGrowthPercent > 0 ? (
-                <span className="inline-flex items-center gap-1 text-emerald-400 font-bold bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+                <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
                   <ArrowUpRight className="w-3.5 h-3.5" />
                   +{metrics.netBalanceGrowthPercent.toFixed(1)}%
                 </span>
               ) : metrics.netBalanceGrowthPercent < 0 ? (
-                <span className="inline-flex items-center gap-1 text-red-400 font-bold bg-red-500/20 border border-red-500/30 px-2.5 py-1 rounded-lg">
+                <span className="inline-flex items-center gap-1 text-red-400 font-semibold bg-red-500/20 border border-red-500/30 px-2.5 py-1 rounded-lg">
                   <ArrowDownRight className="w-3.5 h-3.5" />
                   {metrics.netBalanceGrowthPercent.toFixed(1)}%
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-gray-500 dark:text-white/60 font-bold bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/10 px-2.5 py-1 rounded-lg">
+                <span className="inline-flex items-center gap-1 text-gray-500 dark:text-white/60 font-semibold bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/10 px-2.5 py-1 rounded-lg">
                   <Minus className="w-3.5 h-3.5" />
                   0.0%
                 </span>
@@ -220,7 +220,7 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
         <div className="flex items-center justify-between border-b border-gray-200 dark:border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <Layers className="w-5 h-5 text-emerald-400" />
-            <h4 className="font-bold text-gray-800 dark:text-white text-base">Distribuição por Categoria (Centro de Custo)</h4>
+            <h4 className="font-semibold text-gray-800 dark:text-white text-base">Distribuição por Categoria (Centro de Custo)</h4>
           </div>
           <span className="text-xs text-gray-500 dark:text-white/50 font-mono">{categoryBreakdown.length} categorias ativas</span>
         </div>
@@ -232,7 +232,7 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
             {categoryBreakdown.map((cat) => (
               <div key={cat.category} className="bg-gray-100 dark:bg-black/30 p-4 rounded-2xl border border-gray-200 dark:border-white/10 space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-bold text-gray-800 dark:text-white">{cat.category}</span>
+                  <span className="font-semibold text-gray-800 dark:text-white">{cat.category}</span>
                   <span className="text-gray-500 dark:text-white/50 font-mono">{cat.percentageOfExpenses.toFixed(1)}% das despesas</span>
                 </div>
 

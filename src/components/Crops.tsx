@@ -126,19 +126,19 @@ export default function Crops() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-[#183028] p-4 rounded-2xl border border-gray-100 dark:border-[#00843D]/20 shadow-sm">
           <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Área de Lavouras</p>
-          <h4 className="text-xl font-bold text-gray-800 dark:text-[#FEF3DF]">{totalArea.toLocaleString('pt-BR')} ha</h4>
+          <h4 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">{totalArea.toLocaleString('pt-BR')} ha</h4>
           <span className="text-[10px] text-green-600 font-semibold">+2.5% vs ano anterior</span>
         </div>
 
         <div className="bg-white dark:bg-[#183028] p-4 rounded-2xl border border-gray-100 dark:border-[#00843D]/20 shadow-sm">
           <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Lavouras Ativas</p>
-          <h4 className="text-xl font-bold text-gray-800 dark:text-[#FEF3DF]">{crops.filter(c => c.stage !== 'Finalizado').length}</h4>
+          <h4 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">{crops.filter(c => c.stage !== 'Finalizado').length}</h4>
           <span className="text-[10px] text-green-600 font-semibold">+1 nova lavoura</span>
         </div>
 
         <div className="bg-white dark:bg-[#183028] p-4 rounded-2xl border border-gray-100 dark:border-[#00843D]/20 shadow-sm">
           <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Umidade Média do Solo</p>
-          <h4 className="text-xl font-bold text-gray-800 dark:text-[#FEF3DF]">
+          <h4 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">
             {Math.round(crops.reduce((acc, c) => acc + c.soilMoisture, 0) / (crops.length || 1))}%
           </h4>
           <span className="text-[10px] text-sky-600 font-semibold">Nível Excelente</span>
@@ -146,13 +146,13 @@ export default function Crops() {
 
         <div className="bg-white dark:bg-[#183028] p-4 rounded-2xl border border-gray-100 dark:border-[#00843D]/20 shadow-sm">
           <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Semiciclo Produtivo</p>
-          <h4 className="text-xl font-bold text-gray-800 dark:text-[#FEF3DF]">Acompanhado</h4>
+          <h4 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">Acompanhado</h4>
           <span className="text-[10px] text-[#FF8C2E] font-semibold">Tecnologia VerdeVale</span>
         </div>
       </div>
 
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-bold text-gray-800 dark:text-[#FEF3DF]">Ciclos de Cultivo e Monitoramento</h3>
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-[#FEF3DF]">Ciclos de Cultivo e Monitoramento</h3>
         <button
           onClick={() => setShowAddModal(true)}
           className="flex items-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/90 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
@@ -176,8 +176,8 @@ export default function Crops() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h4 className="text-lg font-bold text-gray-800 dark:text-[#FEF3DF]">{crop.name}</h4>
-                    <span className="bg-gray-100 dark:bg-[#183028]/60 text-gray-600 dark:text-[#FEF3DF]/80 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                    <h4 className="text-lg font-semibold text-gray-800 dark:text-[#FEF3DF]">{crop.name}</h4>
+                    <span className="bg-gray-100 dark:bg-[#183028]/60 text-gray-600 dark:text-[#FEF3DF]/80 text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase">
                       {crop.cropType}
                     </span>
                   </div>
@@ -192,7 +192,7 @@ export default function Crops() {
               {/* Progress Column */}
               <div className="flex-1 max-w-md">
                 <div className="flex justify-between items-center mb-1 text-xs">
-                  <span className="text-gray-600 dark:text-[#FEF3DF]/80 font-bold flex items-center gap-1">
+                  <span className="text-gray-600 dark:text-[#FEF3DF]/80 font-semibold flex items-center gap-1">
                     Fase: <span className="text-[#FF8C2E]">{crop.stage}</span>
                   </span>
                   <span className="text-gray-500 dark:text-[#FEF3DF]/60 font-semibold">{getStageProgress(crop.stage)}%</span>
@@ -209,8 +209,8 @@ export default function Crops() {
               <div className="flex items-center gap-3 bg-blue-50 dark:bg-sky-950/20 px-4 py-2.5 rounded-2xl border border-blue-100 dark:border-sky-500/20">
                 <Droplets className="w-5 h-5 text-sky-500" />
                 <div>
-                  <p className="text-[10px] text-sky-600 dark:text-sky-300 font-bold uppercase leading-tight">Umidade do Solo</p>
-                  <p className="text-sm font-black text-sky-900 dark:text-sky-200">{crop.soilMoisture}%</p>
+                  <p className="text-[10px] text-sky-600 dark:text-sky-300 font-semibold uppercase leading-tight">Umidade do Solo</p>
+                  <p className="text-sm font-bold text-sky-900 dark:text-sky-200">{crop.soilMoisture}%</p>
                 </div>
               </div>
 
@@ -237,10 +237,10 @@ export default function Crops() {
       {showAddModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/40 rounded-3xl p-6 max-w-md w-full shadow-2xl text-gray-800 dark:text-[#FEF3DF]">
-            <h3 className="text-xl font-bold mb-4">Novo Ciclo de Lavouras</h3>
+            <h3 className="text-xl font-semibold mb-4">Novo Ciclo de Lavouras</h3>
             <form onSubmit={handleAddCrop} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Identificação do Talhão / Nome *</label>
+                <label className="block text-xs font-semibold uppercase mb-1">Identificação do Talhão / Nome *</label>
                 <input
                   type="text"
                   required
@@ -253,7 +253,7 @@ export default function Crops() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Cultura *</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Cultura *</label>
                   <select
                     value={newCrop.cropType}
                     onChange={e => setNewCrop({...newCrop, cropType: e.target.value as any})}
@@ -269,7 +269,7 @@ export default function Crops() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Área do Talhão (ha) *</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Área do Talhão (ha) *</label>
                   <input
                     type="number"
                     required
@@ -284,7 +284,7 @@ export default function Crops() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Estágio Atual *</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Estágio Atual *</label>
                   <select
                     value={newCrop.stage}
                     onChange={e => setNewCrop({...newCrop, stage: e.target.value as any})}
@@ -301,7 +301,7 @@ export default function Crops() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Prod. Estimada (sc/ha)</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Prod. Estimada (sc/ha)</label>
                   <input
                     type="number"
                     required
@@ -315,7 +315,7 @@ export default function Crops() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Umidade Solo (%)</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Umidade Solo (%)</label>
                   <input
                     type="number"
                     min="0"
@@ -327,7 +327,7 @@ export default function Crops() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">Data de Início *</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">Data de Início *</label>
                   <input
                     type="date"
                     required
@@ -339,7 +339,7 @@ export default function Crops() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Anotações Gerais</label>
+                <label className="block text-xs font-semibold uppercase mb-1">Anotações Gerais</label>
                 <textarea
                   placeholder="Ex: Adubações foliares pendentes..."
                   value={newCrop.notes}

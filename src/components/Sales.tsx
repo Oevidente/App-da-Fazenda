@@ -86,10 +86,10 @@ export default function Sales() {
 
       <div className="bg-gray-50 dark:bg-white/5 backdrop-blur-xl rounded-3xl shadow-sm border border-gray-200 dark:border-white/10 overflow-hidden">
         <div className="p-4 border-b border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 flex justify-between items-center">
-          <h3 className="font-bold text-gray-800 dark:text-white">Lista Rápida de Compradores</h3>
+          <h3 className="font-semibold text-gray-800 dark:text-white">Lista Rápida de Compradores</h3>
           <button 
             onClick={() => setShowAddForm(!showAddForm)}
-            className="text-xs text-emerald-400 font-bold border border-emerald-500/30 px-3 py-1 rounded-full hover:bg-emerald-500/10 transition flex items-center gap-1"
+            className="text-xs text-emerald-400 font-semibold border border-emerald-500/30 px-3 py-1 rounded-full hover:bg-emerald-500/10 transition flex items-center gap-1"
           >
             {showAddForm ? <X className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
             {showAddForm ? 'Cancelar' : 'Adicionar'}
@@ -151,7 +151,7 @@ export default function Sales() {
             <div key={contact.id} className="p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:bg-gray-50 dark:bg-white/5 transition">
               <div>
                 <div className="flex items-center gap-2">
-                  <h4 className="font-bold text-gray-800 dark:text-white text-lg">{contact.name}</h4>
+                  <h4 className="font-semibold text-gray-800 dark:text-white text-lg">{contact.name}</h4>
                   <span className="text-xs bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-white/70 px-2 py-0.5 rounded-full font-medium">
                     {contact.type}
                   </span>
@@ -163,7 +163,7 @@ export default function Sales() {
               </div>
               
               <div className="flex flex-col md:items-end gap-2 w-full md:w-auto">
-                <span className={`text-[10px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider self-start md:self-auto border ${
+                <span className={`text-[10px] font-semibold px-2 py-1 rounded-lg uppercase tracking-wider self-start md:self-auto border ${
                   contact.status.includes('Confirmado') ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
                   contact.status.includes('Aguardando') ? 'bg-amber-500/20 text-amber-400 border-amber-500/30' :
                   'bg-blue-500/20 text-blue-400 border-blue-500/30'
