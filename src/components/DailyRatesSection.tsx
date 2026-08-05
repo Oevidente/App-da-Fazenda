@@ -939,7 +939,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
                       <button
                         onClick={() => handleEditWorker(worker)}
-                        className="text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10 transition"
+                        className="text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white p-1.5 rounded-lg hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10 transition"
                         title="Editar"
                       >
                         <Edit3 className="w-4 h-4" />
@@ -980,7 +980,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                   setEditingRoleId(null);
                   setRoleForm({ title: '', defaultRate: 100, description: '', hasHazardousDefault: false, hazardousReason: 'Insalubridade / Atividade Risco' });
                 }}
-                className="text-gray-500 dark:text-white/50 hover:text-gray-800 dark:text-white p-1 rounded-lg bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10"
+                className="text-gray-500 dark:text-white/50 hover:text-gray-800 dark:text-white p-1 rounded-lg bg-gray-50 dark:bg-white/5 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1110,7 +1110,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           onClick={() => handleEditRole(role)}
-                          className="p-1.5 text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10 rounded-lg transition"
+                          className="p-1.5 text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10 rounded-lg transition"
                           title="Editar Função"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -1157,7 +1157,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
               </div>
               <button 
                 onClick={() => setShowModal(false)}
-                className="text-gray-500 dark:text-white/50 hover:text-gray-800 dark:text-white p-1 rounded-lg bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10"
+                className="text-gray-500 dark:text-white/50 hover:text-gray-800 dark:text-white p-1 rounded-lg bg-gray-50 dark:bg-white/5 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1264,7 +1264,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                           className={`p-2 rounded-xl text-center border transition flex flex-col items-center justify-center ${
                             isSelected 
                               ? 'bg-emerald-600 text-gray-800 dark:text-white border-emerald-400 font-semibold shadow' 
-                              : 'bg-gray-100 dark:bg-black/30 text-gray-500 dark:text-white/50 border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10'
+                              : 'bg-gray-100 dark:bg-black/30 text-gray-500 dark:text-white/50 border-gray-200 dark:border-white/10 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10'
                           }`}
                         >
                           <span className="text-xs">{day.short}</span>
@@ -1327,7 +1327,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                             className={`p-3 rounded-xl border cursor-pointer transition ${
                               isSelected 
                                 ? 'bg-emerald-500/20 border-emerald-500 text-gray-800 dark:text-white font-semibold shadow' 
-                                : 'bg-gray-100 dark:bg-black/30 border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-white/70'
+                                : 'bg-gray-100 dark:bg-black/30 border-gray-200 dark:border-white/10 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10 text-gray-600 dark:text-white/70'
                             }`}
                           >
                             <div className="flex justify-between items-center">
@@ -1655,7 +1655,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
               </h3>
               <button 
                 onClick={() => setShowReceiptModal(false)}
-                className="text-gray-500 dark:text-white/50 hover:text-gray-800 dark:text-white p-1 rounded-lg bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10"
+                className="text-gray-500 dark:text-white/50 hover:text-gray-800 dark:text-white p-1 rounded-lg bg-gray-50 dark:bg-white/5 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1757,7 +1757,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
               <button
                 type="button"
                 onClick={() => setDeleteConfirmModal({ isOpen: false, type: null, id: null, title: '', description: '' })}
-                className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-semibold text-gray-700 dark:text-white/80 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10 hover:text-gray-800 dark:text-white transition"
+                className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-semibold text-gray-700 dark:text-white/80 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10 hover:text-gray-800 dark:text-white transition"
               >
                 Cancelar
               </button>

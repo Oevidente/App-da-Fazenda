@@ -116,7 +116,9 @@ body {
 .border-\[\#00843D\]\/10 { border-color: color-mix(in srgb, var(--agro-green) 10%, transparent); }
 .border-\[\#00843D\]\/20 { border-color: color-mix(in srgb, var(--agro-green) 20%, transparent); }
 .border-\[\#00843D\]\/30 { border-color: color-mix(in srgb, var(--agro-green) 30%, transparent); }
+.hover\:bg-\[\#00843D\]\/15:hover { background-color: color-mix(in srgb, var(--agro-green) 15%, transparent); }
 .hover\:bg-\[\#00843D\]\/20:hover { background-color: color-mix(in srgb, var(--agro-green) 20%, transparent); }
+.hover\:bg-\[\#00843D\]\/25:hover { background-color: color-mix(in srgb, var(--agro-green) 25%, transparent); }
 .hover\:bg-\[\#00843D\]\/95:hover { background-color: color-mix(in srgb, var(--agro-green) 95%, transparent); }
 .hover\:border-\[\#00843D\]\/40:hover { border-color: color-mix(in srgb, var(--agro-green) 40%, transparent); }
 

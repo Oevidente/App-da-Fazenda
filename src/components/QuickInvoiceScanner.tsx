@@ -400,7 +400,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
               stopCamera();
               onClose();
             }}
-            className="text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white p-2 rounded-xl bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10 transition shrink-0"
+            className="text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white p-2 rounded-xl bg-gray-50 dark:bg-white/5 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10 transition shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -416,7 +416,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
             className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'camera'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-md border border-emerald-500/30'
-                : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
             <Camera className="w-4 h-4 shrink-0" />
@@ -431,7 +431,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
             className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'upload'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-md border border-emerald-500/30'
-                : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
             <Upload className="w-4 h-4 shrink-0" />
@@ -446,7 +446,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
             className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'qr'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-md border border-emerald-500/30'
-                : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
             <QrCode className="w-4 h-4 shrink-0" />

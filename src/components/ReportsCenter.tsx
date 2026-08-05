@@ -173,7 +173,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
                   ? 'bg-red-500/20 border-red-500 text-gray-800 dark:text-white shadow-lg'
                   : includeExpenses && isFullCashBook
                   ? 'bg-gray-100 dark:bg-white/10 border-gray-200 dark:border-white/20 text-gray-800 dark:text-white'
-                  : 'bg-gray-100 dark:bg-black/20 border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/50 hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                  : 'bg-gray-100 dark:bg-black/20 border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/50 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
               }`}
             >
               <div className="shrink-0">
@@ -198,7 +198,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
                   ? 'bg-emerald-500/20 border-emerald-500 text-gray-800 dark:text-white shadow-lg'
                   : includeIncome && isFullCashBook
                   ? 'bg-gray-100 dark:bg-white/10 border-gray-200 dark:border-white/20 text-gray-800 dark:text-white'
-                  : 'bg-gray-100 dark:bg-black/20 border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/50 hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                  : 'bg-gray-100 dark:bg-black/20 border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/50 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
               }`}
             >
               <div className="shrink-0">
@@ -221,7 +221,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
               className={`p-4 rounded-2xl border text-left transition-all flex items-center gap-3 ${
                 isFullCashBook
                   ? 'bg-emerald-600/30 border-emerald-400 text-gray-800 dark:text-white shadow-lg shadow-emerald-950/40 ring-2 ring-emerald-500/40'
-                  : 'bg-gray-100 dark:bg-black/20 border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/50 hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                  : 'bg-gray-100 dark:bg-black/20 border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/50 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
               }`}
             >
               <div className="shrink-0">
@@ -371,7 +371,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
                     const isInc = inv.movementType === 'Entrada' || inv.type === 'Receita';
                     const val = Number(inv.totalAmount ?? inv.value ?? 0);
                     return (
-                      <tr key={inv.id || idx} className="hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5 transition">
+                      <tr key={inv.id || idx} className="hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5 transition">
                         <td className="py-2.5 px-4 font-mono text-gray-700 dark:text-white/80">{inv.paymentDate || inv.issueDate || inv.date}</td>
                         <td className="py-2.5 px-4 font-mono text-gray-800 dark:text-white/90">{inv.documentNumber || 'N/A'}</td>
                         <td className="py-2.5 px-4 font-medium text-gray-800 dark:text-white">{inv.partyName || inv.description}</td>

@@ -64,7 +64,7 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
               className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
                 selectedPeriod === period.key
                   ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-400/40'
-                  : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                  : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
               }`}
             >
               <span>{period.label}</span>

@@ -185,7 +185,7 @@ export default function Weather() {
               (err) => { setError('Permissão de localização negada.'); setLoading(false); }
             );
           }}
-          className="bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-[#FEF3DF]/70 hover:bg-gray-200 dark:hover:bg-gray-100 dark:bg-white/10 px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2"
+          className="bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-[#FEF3DF]/70 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10 px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2"
         >
           <MapPin className="w-3.5 h-3.5" />
           Atualizar Localização

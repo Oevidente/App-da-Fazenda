@@ -374,7 +374,7 @@ export default function Finance() {
             className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'dashboard'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
-                : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
             <BarChart3 className="w-4 h-4 shrink-0" />
@@ -386,7 +386,7 @@ export default function Finance() {
             className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'invoices'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
-                : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
             <FileText className="w-4 h-4 shrink-0" />
@@ -398,7 +398,7 @@ export default function Finance() {
             className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'daily'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
-                : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
             <Users className="w-4 h-4 shrink-0" />
@@ -410,7 +410,7 @@ export default function Finance() {
             className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'cash'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
-                : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
             <Calculator className="w-4 h-4 shrink-0" />
@@ -422,7 +422,7 @@ export default function Finance() {
             className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'reports'
                 ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
-                : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5'
+                : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
             <FileCheck className="w-4 h-4 shrink-0" />
@@ -801,7 +801,7 @@ export default function Finance() {
                 <button 
                   type="button" 
                   onClick={() => setShowAddInvoice(false)}
-                  className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-semibold text-gray-600 dark:text-white/70 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10 transition"
+                  className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-semibold text-gray-600 dark:text-white/70 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10 transition"
                 >
                   Cancelar
                 </button>
@@ -937,7 +937,7 @@ export default function Finance() {
                   </tr>
                 ) : (
                   filteredInvoices.map(invoice => (
-                    <tr key={invoice.id} className="hover:bg-gray-50 dark:hover:bg-gray-50 dark:bg-white/5 transition group">
+                    <tr key={invoice.id} className="hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5 transition group">
                       
                       {/* Movement Type Badge */}
                       <td className="py-3 px-4">
@@ -1026,7 +1026,7 @@ export default function Finance() {
               <button
                 type="button"
                 onClick={() => setDeleteConfirmModal({ isOpen: false, type: null, id: null, title: '', description: '' })}
-                className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-semibold text-gray-700 dark:text-white/80 hover:bg-gray-100 dark:hover:bg-gray-100 dark:bg-white/10 hover:text-gray-800 dark:text-white transition"
+                className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-semibold text-gray-700 dark:text-white/80 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10 hover:text-gray-800 dark:text-white transition"
               >
                 Cancelar
               </button>
