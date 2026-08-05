@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+h1, h2, h3, h4 {
+  font-family: 'Alan Sans', sans-serif;
+}
+
+@theme {
+  --color-agro-green: var(--agro-green);
+  --color-agro-dark: var(--agro-dark);
+  --color-agro-orange: var(--agro-orange);
+  --color-agro-lime: var(--agro-lime);
+  --color-agro-cream: var(--agro-cream);
+  --color-agro-gray: var(--agro-gray);
+
+  --color-brand-primary: var(--agro-green);
+  --color-brand-dark: var(--agro-dark);
+  --color-brand-accent: var(--agro-orange);
+  --color-brand-lime: var(--agro-lime);
+  --color-brand-cream: var(--agro-cream);
+  --color-brand-surface: var(--agro-gray);
+
+  /* Overriding Tailwind emerald, green, and orange colors for seamless consistency */
+  --color-emerald-500: var(--agro-green);
+  --color-emerald-600: var(--agro-green-dark);
+  --color-emerald-700: var(--agro-green-darker);
+  --color-emerald-800: var(--agro-dark);
+  --color-emerald-900: #10211b;
+  --color-emerald-400: #00a84e;
+  --color-emerald-300: var(--agro-lime);
+  --color-emerald-200: #d8f2b3;
+  --color-emerald-100: #edf8dc;
+  --color-emerald-50: #f4fbf0;
+
+  --color-green-500: var(--agro-green);
+  --color-green-600: var(--agro-green-dark);
+  --color-green-700: var(--agro-dark);
+  --color-green-400: #00a84e;
+  --color-green-300: var(--agro-lime);
+  --color-green-100: #edf8dc;
+
+  --color-orange-500: var(--agro-orange);
+  --color-orange-600: #e57822;
+  --color-orange-700: #c96215;
+  --color-orange-400: #ffa254;
+  --color-orange-300: #ffbe84;
+  --color-orange-100: #fff3e6;
+  --color-orange-50: #fff9f2;
+
+  --color-amber-500: var(--agro-orange);
+  --color-amber-600: #e57822;
+
+  --color-gray-400: var(--agro-gray-400);
+  --color-gray-500: var(--agro-gray-500);
+}
+
+:root {
+  /* High contrast brand colors for light mode (WCAG AA/AAA compliant) */
+  --agro-green: #00602B;       /* Darker green for perfect readability on white (contrast ~6.8:1) */
+  --agro-green-dark: #004D22;
+  --agro-green-darker: #003B1A;
+  --agro-dark: #0D201A;        /* Extremely dark forest green */
+  --agro-orange: #C2410C;      /* Darker, rich orange for white background (contrast ~5.0:1) */
+  --agro-lime: #166534;        /* Darker green-lime text for high readability */
+  --agro-cream: #FEF3DF;       /* Standard cream accent remains stable */
+  --agro-gray: #111827;        /* Crisp dark gray text */
+  --agro-gray-400: #555E6D;    /* Darker gray for readable secondary text */
+  --agro-gray-500: #3E4654;    /* Darker gray for readable body text */
+}
+
+.dark, .always-dark {
+  /* Original vibrant brand colors for dark mode */
+  --agro-green: #00843D;
+  --agro-green-dark: #007034;
+  --agro-green-darker: #005a2a;
+  --agro-dark: #183028;
+  --agro-orange: #FF8C2E;
+  --agro-lime: #C7E995;
+  --agro-cream: #FEF3DF;
+  --agro-gray: #F2F2F2;
+  --agro-gray-400: #9CA3AF;
+  --agro-gray-500: #6B7280;
+}
+
+body {
+  background-color: var(--agro-dark);
+  color: var(--agro-gray);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+/* Custom scrollbar for professional look */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--agro-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--agro-green);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--agro-lime);
+}
+
+/* Dynamic overrides for Tailwind JIT arbitrary color classes to guarantee contrast in light mode */
+.text-\[\#00843D\] { color: var(--agro-green); }
+.bg-\[\#00843D\] { background-color: var(--agro-green); }
+.border-\[\#00843D\] { border-color: var(--agro-green); }
+
+.bg-\[\#00843D\]\/5 { background-color: color-mix(in srgb, var(--agro-green) 5%, transparent); }
+.bg-\[\#00843D\]\/10 { background-color: color-mix(in srgb, var(--agro-green) 10%, transparent); }
+.bg-\[\#00843D\]\/20 { background-color: color-mix(in srgb, var(--agro-green) 20%, transparent); }
+.border-\[\#00843D\]\/10 { border-color: color-mix(in srgb, var(--agro-green) 10%, transparent); }
+.border-\[\#00843D\]\/20 { border-color: color-mix(in srgb, var(--agro-green) 20%, transparent); }
+.border-\[\#00843D\]\/30 { border-color: color-mix(in srgb, var(--agro-green) 30%, transparent); }
+.hover\:bg-\[\#00843D\]\/20:hover { background-color: color-mix(in srgb, var(--agro-green) 20%, transparent); }
+.hover\:bg-\[\#00843D\]\/95:hover { background-color: color-mix(in srgb, var(--agro-green) 95%, transparent); }
+.hover\:border-\[\#00843D\]\/40:hover { border-color: color-mix(in srgb, var(--agro-green) 40%, transparent); }
+
+.text-\[\#FF8C2E\] { color: var(--agro-orange); }
+.bg-\[\#FF8C2E\] { background-color: var(--agro-orange); }
+.border-\[\#FF8C2E\] { border-color: var(--agro-orange); }
+
+.bg-\[\#FF8C2E\]\/10 { background-color: color-mix(in srgb, var(--agro-orange) 10%, transparent); }
+
+.text-\[\#C7E995\] { color: var(--agro-lime); }
+.bg-\[\#C7E995\] { background-color: var(--agro-lime); }
+.border-\[\#C7E995\] { border-color: var(--agro-lime); }
+
+.bg-\[\#C7E995\]\/20 { background-color: color-mix(in srgb, var(--agro-lime) 20%, transparent); }
+.bg-\[\#C7E995\]\/30 { background-color: color-mix(in srgb, var(--agro-lime) 30%, transparent); }
+
+.text-\[\#183028\] { color: var(--agro-dark); }
+.bg-\[\#183028\] { background-color: var(--agro-dark); }
+.border-\[\#183028\] { border-color: var(--agro-dark); }
+
+.border-\[\#183028\]\/10 { border-color: color-mix(in srgb, var(--agro-dark) 10%, transparent); }
+.border-\[\#183028\]\/20 { border-color: color-mix(in srgb, var(--agro-dark) 20%, transparent); }
+.border-\[\#183028\]\/30 { border-color: color-mix(in srgb, var(--agro-dark) 30%, transparent); }
+.border-\[\#183028\]\/40 { border-color: color-mix(in srgb, var(--agro-dark) 40%, transparent); }
+

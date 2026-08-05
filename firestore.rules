@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /invoices/{invoiceId} {
+      allow read, write: if true;
+    }
+    match /financeWorkers/{workerId} {
+      allow read, write: if true;
+    }
+    match /farmRoles/{roleId} {
+      allow read, write: if true;
+    }
+    match /cashClosings/{closingId} {
+      allow read, write: if true;
+    }
+    match /animals/{animalId} {
+      allow read, write: if true;
+    }
+    match /animalHealthRecords/{recordId} {
+      allow read, write: if true;
+    }
+    match /animalAlerts/{alertId} {
+      allow read, write: if true;
+    }
+    match /salesContacts/{contactId} {
+      allow read, write: if true;
+    }
+    match /logisticsChecklist/{itemId} {
+      allow read, write: if true;
+    }
+    match /logisticsTrips/{tripId} {
+      allow read, write: if true;
+    }
+    match /crops/{cropId} {
+      allow read, write: if true;
+    }
+    match /machines/{machineId} {
+      allow read, write: if true;
+    }
+    match /toolPurchases/{purchaseId} {
+      allow read, write: if true;
+    }
+    match /notes/{noteId} {
+      allow read, write: if true;
+    }
+    match /plans/{planId} {
+      allow read, write: if true;
+    }
+  }
+}

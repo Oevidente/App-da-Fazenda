@@ -1,0 +1,4 @@
+# This file specifies files to ignore when uploading to Google Cloud.
+# Explicitly allowing dist/ to make sure build artifacts are uploaded.
+.git/
+node_modules/

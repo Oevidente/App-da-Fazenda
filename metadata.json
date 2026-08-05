@@ -1,0 +1,11 @@
+{
+  "name": "App da Fazenda",
+  "description": "Assistente virtual de gestão agrícola especializado para a Bela.",
+  "requestFramePermissions": [
+    "geolocation",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

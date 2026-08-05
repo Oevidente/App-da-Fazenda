@@ -1,0 +1,305 @@
+{
+  "entities": {
+    "Animal": {
+      "title": "Animal",
+      "description": "Registro de animal",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "species": { "type": "string" },
+        "motherId": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "species", "createdAt"]
+    },
+    "AnimalHealthRecord": {
+      "title": "AnimalHealthRecord",
+      "description": "Registro de saúde e cuidados de um animal",
+      "type": "object",
+      "properties": {
+        "animalId": { "type": "string" },
+        "disease": { "type": "string" },
+        "treatment": { "type": "string" },
+        "medications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "dosage": { "type": "string" },
+              "schedule": { "type": "string" }
+            },
+            "required": ["name", "dosage", "schedule"]
+          }
+        },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["animalId", "disease", "treatment", "resolved", "createdAt"]
+    },
+    "AnimalAlert": {
+      "title": "AnimalAlert",
+      "description": "Alerta de animais ou rebanho",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "animal": { "type": "string" },
+        "message": { "type": "string" },
+        "time": { "type": "string" },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["type", "animal", "message", "resolved", "createdAt"]
+    },
+    "SalesContact": {
+      "title": "SalesContact",
+      "description": "Contato de comprador de vendas",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "phone": { "type": "string" },
+        "status": { "type": "string" },
+        "lastContact": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "type", "phone", "status", "lastContact", "createdAt"]
+    },
+    "FarmRole": {
+      "title": "FarmRole",
+      "description": "Funções/cargos da fazenda com diária padrão e insalubridade",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "defaultRate": { "type": "number" },
+        "description": { "type": "string" },
+        "hasHazardousDefault": { "type": "boolean" },
+        "hazardousReason": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["title", "defaultRate", "createdAt"]
+    },
+    "FinanceWorker": {
+      "title": "FinanceWorker",
+      "description": "Diária de trabalhador rural com cálculo de adicionais, descontos e recibos",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "cpf": { "type": "string" },
+        "daysWorked": { "type": "number" },
+        "ratePerDay": { "type": "number" },
+        "workedDaysList": { "type": "array", "items": { "type": "string" } },
+        "overtimeHours": { "type": "number" },
+        "overtimeRate": { "type": "number" },
+        "hazardousAddition": { "type": "number" },
+        "hazardousReason": { "type": "string" },
+        "otherAdditions": { "type": "number" },
+        "advances": { "type": "number" },
+        "legalDeductions": { "type": "number" },
+        "workerSignature": { "type": "string" },
+        "employerSignature": { "type": "string" },
+        "receiptIssuedAt": { "type": "string" },
+        "paid": { "type": "boolean" },
+        "paymentDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "daysWorked", "ratePerDay", "paid", "createdAt"]
+    },
+    "LogisticsChecklist": {
+      "title": "LogisticsChecklist",
+      "description": "Item do checklist de logística",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string" },
+        "item": { "type": "string" },
+        "done": { "type": "boolean" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["tripId", "item", "done", "createdAt"]
+    },
+    "Crop": {
+      "title": "Crop",
+      "description": "Registro e planejamento de safra",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "status": { "type": "string" },
+        "progress": { "type": "number" },
+        "area": { "type": "number" },
+        "plantingDate": { "type": "string" },
+        "harvestDate": { "type": "string" },
+        "expectedYield": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "status", "progress", "createdAt"]
+    },
+    "Machine": {
+      "title": "Machine",
+      "description": "Registro de máquina ou veículo",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "status": { "type": "string" },
+        "nextMaintenance": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "status", "createdAt"]
+    },
+    "ToolPurchase": {
+      "title": "ToolPurchase",
+      "description": "Registro de ferramentas ou produtos para comprar",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "link": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "price", "status", "createdAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Registro completo de nota fiscal e recibo",
+      "type": "object",
+      "properties": {
+        "movementType": { "type": "string" },
+        "issueDate": { "type": "string" },
+        "paymentDate": { "type": "string" },
+        "documentNumber": { "type": "string" },
+        "partyName": { "type": "string" },
+        "category": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "notes": { "type": "string" },
+        "receiptUrl": { "type": "string" },
+        "description": { "type": "string" },
+        "value": { "type": "number" },
+        "type": { "type": "string" },
+        "date": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["movementType", "issueDate", "paymentDate", "documentNumber", "partyName", "category", "totalAmount", "paymentMethod", "createdAt"]
+    },
+    "CashClosing": {
+      "title": "CashClosing",
+      "description": "Registro de fechamento de caixa",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "totalIncome": { "type": "number" },
+        "totalExpense": { "type": "number" },
+        "balance": { "type": "number" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["date", "totalIncome", "totalExpense", "balance", "createdAt"]
+    },
+    "LogisticsTrip": {
+      "title": "LogisticsTrip",
+      "description": "Viagem para cidade e checklist",
+      "type": "object",
+      "properties": {
+        "destination": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["destination", "date", "createdAt"]
+    },
+    "Plan": {
+      "title": "Plan",
+      "description": "Planejamento (amanhã, semana, mês)",
+      "type": "object",
+      "properties": {
+        "module": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "done": { "type": "boolean" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["module", "date", "title", "done", "createdAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Registro de anotação da Isabela",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "autoTags": { "type": "array", "items": { "type": "string" } },
+        "links": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["title", "content", "category", "createdAt"]
+    }
+  },
+  "firestore": {
+    "notes/{noteId}": {
+      "schema": "Note",
+      "description": "Coleção de anotações de Isabela com suporte a links e tags"
+    },
+    "animals/{animalId}": {
+      "schema": "Animal",
+      "description": "Coleção de animais registrados"
+    },
+    "animalHealthRecords/{recordId}": {
+      "schema": "AnimalHealthRecord",
+      "description": "Coleção de registros de saúde animal"
+    },
+    "animalAlerts/{alertId}": {
+      "schema": "AnimalAlert",
+      "description": "Coleção de alertas de animais"
+    },
+    "salesContacts/{contactId}": {
+      "schema": "SalesContact",
+      "description": "Coleção de contatos de vendas"
+    },
+    "financeWorkers/{workerId}": {
+      "schema": "FinanceWorker",
+      "description": "Coleção de diárias financeiras"
+    },
+    "farmRoles/{roleId}": {
+      "schema": "FarmRole",
+      "description": "Coleção de funções/cargos e valores de diária da fazenda"
+    },
+    "logisticsChecklist/{itemId}": {
+      "schema": "LogisticsChecklist",
+      "description": "Coleção de itens de logística"
+    },
+    "logisticsTrips/{tripId}": {
+      "schema": "LogisticsTrip",
+      "description": "Coleção de viagens de logística"
+    },
+    "crops/{cropId}": {
+      "schema": "Crop",
+      "description": "Coleção de safras"
+    },
+    "machines/{machineId}": {
+      "schema": "Machine",
+      "description": "Coleção de máquinas e veículos"
+    },
+    "toolPurchases/{purchaseId}": {
+      "schema": "ToolPurchase",
+      "description": "Coleção de ferramentas e produtos para compra"
+    },
+    "invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Coleção de notas fiscais"
+    },
+    "cashClosings/{closingId}": {
+      "schema": "CashClosing",
+      "description": "Coleção de fechamentos de caixa"
+    },
+    "plans/{planId}": {
+      "schema": "Plan",
+      "description": "Coleção de planejamentos"
+    }
+  }
+}
