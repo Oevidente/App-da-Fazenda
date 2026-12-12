@@ -57,6 +57,7 @@ h1, h2, h3, h4 {
 
 :root {
   /* High contrast brand colors for light mode (WCAG AA/AAA compliant) */
+  --agro-page-bg: #f7f5ee;     /* Solid warm cream page background for sunlight readability */
   --agro-green: #00602B;       /* Darker green for perfect readability on white (contrast ~6.8:1) */
   --agro-green-dark: #004D22;
   --agro-green-darker: #003B1A;
@@ -64,13 +65,14 @@ h1, h2, h3, h4 {
   --agro-orange: #C2410C;      /* Darker, rich orange for white background (contrast ~5.0:1) */
   --agro-lime: #166534;        /* Darker green-lime text for high readability */
   --agro-cream: #FEF3DF;       /* Standard cream accent remains stable */
-  --agro-gray: #111827;        /* Crisp dark gray text */
-  --agro-gray-400: #555E6D;    /* Darker gray for readable secondary text */
-  --agro-gray-500: #3E4654;    /* Darker gray for readable body text */
+  --agro-gray: #14231a;        /* Crisp deep forest text */
+  --agro-gray-400: #3d4d43;    /* High contrast secondary text on light surfaces */
+  --agro-gray-500: #24332a;    /* High contrast body text on light surfaces */
 }
 
 .dark, .always-dark {
   /* Original vibrant brand colors for dark mode */
+  --agro-page-bg: #183028;
   --agro-green: #00843D;
   --agro-green-dark: #007034;
   --agro-green-darker: #005a2a;
@@ -84,9 +86,16 @@ h1, h2, h3, h4 {
 }
 
 body {
-  background-color: var(--agro-dark);
+  background-color: var(--agro-page-bg);
   color: var(--agro-gray);
+  transition: background-color 250ms ease, color 250ms ease;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
 }
 
 /* Custom scrollbar for professional look */
@@ -95,7 +104,7 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--agro-dark);
+  background: var(--agro-page-bg);
 }
 ::-webkit-scrollbar-thumb {
   background: var(--agro-green);

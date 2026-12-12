@@ -21,7 +21,13 @@ const INITIAL_TASKS: Task[] = [
   { id: '7', title: 'Ajuste de bicos de pulverização', dueDate: '2026-08-09', assignedTo: 'Carlos Lima', priority: 'Média', category: 'Maquinário', completed: true }
 ];
 
-export default function Tasks() {
+interface TasksProps {
+  activeSubOverride?: string | null;
+  onSubChange?: (subId: string) => void;
+  actionSignal?: { action: string; seq: number } | null;
+}
+
+export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: TasksProps = {}) {
   const [tasks, setTasks] = useState<Task[]>(() => {
     const saved = localStorage.getItem('agro_tasks');
     return saved ? JSON.parse(saved) : INITIAL_TASKS;
@@ -30,6 +36,27 @@ export default function Tasks() {
   const [filterCategory, setFilterCategory] = useState<string>('todos');
   const [filterPriority, setFilterPriority] = useState<string>('todos');
   const [showAddModal, setShowAddModal] = useState(false);
+
+  React.useEffect(() => {
+    if (!activeSubOverride) return;
+    if (activeSubOverride === 'all') {
+      setFilterCategory('todos');
+      setFilterPriority('todos');
+    } else if (activeSubOverride === 'urgent') {
+      setFilterCategory('todos');
+      setFilterPriority('URGENTE');
+    } else if (activeSubOverride.startsWith('cat:')) {
+      setFilterCategory(activeSubOverride.slice(4));
+      setFilterPriority('todos');
+    }
+  }, [activeSubOverride]);
+
+  React.useEffect(() => {
+    if (actionSignal?.action === 'new-task') {
+      setShowAddModal(true);
+    }
+  }, [actionSignal]);
+
   const [newTask, setNewTask] = useState<Omit<Task, 'id' | 'completed'>>({
     title: '',
     dueDate: new Date().toISOString().split('T')[0],
@@ -131,7 +158,15 @@ export default function Tasks() {
           <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
             <select
               value={filterCategory}
-              onChange={e => setFilterCategory(e.target.value)}
+              onChange={e => {
+                const val = e.target.value;
+                setFilterCategory(val);
+                if (val === 'todos') {
+                  onSubChange?.(filterPriority === 'URGENTE' ? 'urgent' : 'all');
+                } else {
+                  onSubChange?.(`cat:${val}`);
+                }
+              }}
               className="w-full sm:w-auto bg-gray-50 dark:bg-[#183028]/60 border border-gray-200 dark:border-[#00843D]/30 text-xs px-3 py-2 sm:py-1.5 rounded-xl text-gray-700 dark:text-[#FEF3DF]"
             >
               <option value="todos">Todas Categorias</option>
@@ -144,7 +179,15 @@ export default function Tasks() {
 
             <select
               value={filterPriority}
-              onChange={e => setFilterPriority(e.target.value)}
+              onChange={e => {
+                const val = e.target.value;
+                setFilterPriority(val);
+                if (val === 'URGENTE' && filterCategory === 'todos') {
+                  onSubChange?.('urgent');
+                } else if (filterCategory === 'todos') {
+                  onSubChange?.('all');
+                }
+              }}
               className="w-full sm:w-auto bg-gray-50 dark:bg-[#183028]/60 border border-gray-200 dark:border-[#00843D]/30 text-xs px-3 py-2 sm:py-1.5 rounded-xl text-gray-700 dark:text-[#FEF3DF]"
             >
               <option value="todos">Todas Prioridades</option>

@@ -5,11 +5,21 @@ import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 
 import PlanningSection from './PlanningSection';
 
-export default function Logistics() {
+interface LogisticsProps {
+  actionSignal?: { action: string; seq: number } | null;
+}
+
+export default function Logistics({ actionSignal }: LogisticsProps = {}) {
   const [trips, setTrips] = useState<any[]>([]);
   const [checklist, setChecklist] = useState<any[]>([]);
   
   const [showAddTrip, setShowAddTrip] = useState(false);
+
+  useEffect(() => {
+    if (actionSignal?.action === 'new-trip') {
+      setShowAddTrip(true);
+    }
+  }, [actionSignal]);
   const [newTrip, setNewTrip] = useState({ destination: '', date: '', time: '' });
   
   const [editingTripId, setEditingTripId] = useState<string | null>(null);
@@ -231,7 +241,7 @@ export default function Logistics() {
                   placeholder="Adicionar item..."
                   className="flex-1 bg-gray-100 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-1.5 text-sm text-gray-800 dark:text-white focus:outline-none focus:border-emerald-500 min-w-0"
                 />
-                <button type="submit" className="bg-emerald-600 border border-emerald-500 text-gray-800 dark:text-white px-3 py-1.5 rounded-lg flex items-center justify-center hover:bg-emerald-500 transition shrink-0">
+                <button type="submit" className="bg-emerald-600 border border-emerald-500 text-white px-3 py-1.5 rounded-lg flex items-center justify-center hover:bg-emerald-500 transition shrink-0">
                   <Plus className="w-4 h-4" />
                 </button>
               </form>
@@ -245,7 +255,7 @@ export default function Logistics() {
                       <button onClick={() => toggleItem(item.id)} className="shrink-0 focus:outline-none">
                         {item.done ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <Circle className="w-5 h-5 text-gray-800 dark:text-white/30 hover:text-gray-500 dark:text-white/50" />}
                       </button>
-                      <span className={`text-sm truncate ${item.done ? 'line-through text-gray-400 dark:text-white/40' : 'text-slate-100'}`}>
+                      <span className={`text-sm truncate ${item.done ? 'line-through text-gray-400 dark:text-white/40' : 'text-gray-900 dark:text-slate-100'}`}>
                         {item.item}
                       </span>
                     </div>

@@ -60,8 +60,14 @@ const PAYMENT_METHODS = [
   'Cheque',
 ];
 
-export default function Finance() {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'invoices' | 'reports' | 'cash' | 'daily'>('dashboard');
+interface FinanceProps {
+  activeTabOverride?: 'dashboard' | 'invoices' | 'reports' | 'cash' | 'daily';
+  onTabChange?: (tab: 'dashboard' | 'invoices' | 'reports' | 'cash' | 'daily') => void;
+  actionSignal?: { action: string; seq: number } | null;
+}
+
+export default function Finance({ activeTabOverride, onTabChange, actionSignal }: FinanceProps = {}) {
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'invoices' | 'reports' | 'cash' | 'daily'>(activeTabOverride || 'dashboard');
   const [workers, setWorkers] = useState<Worker[]>([]);
 
   // Invoices state
@@ -172,6 +178,35 @@ export default function Finance() {
       window.removeEventListener('tour-close-all-finance', handleCloseAll);
     };
   }, []);
+
+  useEffect(() => {
+    if (activeTabOverride) {
+      setActiveTab(activeTabOverride);
+    }
+  }, [activeTabOverride]);
+
+  useEffect(() => {
+    if (!actionSignal) return;
+    if (actionSignal.action === 'scan-invoice') {
+      setActiveTab('invoices');
+      onTabChange?.('invoices');
+      setShowScanner(true);
+      setShowAddInvoice(false);
+      setIsClosingCash(false);
+    } else if (actionSignal.action === 'new-invoice') {
+      setActiveTab('invoices');
+      onTabChange?.('invoices');
+      setNewInvoice(initialInvoiceForm);
+      setShowAddInvoice(true);
+      setShowScanner(false);
+      setScannedSuccessBanner(false);
+    } else if (actionSignal.action === 'close-cash') {
+      setActiveTab('cash');
+      onTabChange?.('cash');
+      setIsClosingCash(true);
+      setShowAddInvoice(false);
+    }
+  }, [actionSignal]);
 
   // Save new invoice to Firestore
   const handleAddInvoice = async (e: React.FormEvent) => {
@@ -370,10 +405,10 @@ export default function Finance() {
         <div className="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto">
           
           <button
-            onClick={() => setActiveTab('dashboard')}
+            onClick={() => { setActiveTab('dashboard'); onTabChange?.('dashboard'); }}
             className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'dashboard'
-                ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
+                ? 'bg-emerald-600 text-white shadow-lg border border-emerald-500/30'
                 : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
@@ -382,10 +417,10 @@ export default function Finance() {
           </button>
 
           <button
-            onClick={() => setActiveTab('invoices')}
+            onClick={() => { setActiveTab('invoices'); onTabChange?.('invoices'); }}
             className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'invoices'
-                ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
+                ? 'bg-emerald-600 text-white shadow-lg border border-emerald-500/30'
                 : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
@@ -394,10 +429,10 @@ export default function Finance() {
           </button>
 
           <button
-            onClick={() => setActiveTab('daily')}
+            onClick={() => { setActiveTab('daily'); onTabChange?.('daily'); }}
             className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'daily'
-                ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
+                ? 'bg-emerald-600 text-white shadow-lg border border-emerald-500/30'
                 : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
@@ -406,10 +441,10 @@ export default function Finance() {
           </button>
 
           <button
-            onClick={() => setActiveTab('cash')}
+            onClick={() => { setActiveTab('cash'); onTabChange?.('cash'); }}
             className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'cash'
-                ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
+                ? 'bg-emerald-600 text-white shadow-lg border border-emerald-500/30'
                 : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
@@ -418,10 +453,10 @@ export default function Finance() {
           </button>
 
           <button
-            onClick={() => setActiveTab('reports')}
+            onClick={() => { setActiveTab('reports'); onTabChange?.('reports'); }}
             className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
               activeTab === 'reports'
-                ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-lg border border-emerald-500/30'
+                ? 'bg-emerald-600 text-white shadow-lg border border-emerald-500/30'
                 : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
@@ -431,7 +466,7 @@ export default function Finance() {
 
         </div>
 
-        <p className="text-[11px] text-emerald-400 font-semibold px-3 py-1 hidden xl:block">
+        <p className="text-[11px] text-[#00602B] dark:text-emerald-400 font-semibold px-3 py-1 hidden xl:block">
           Módulo de Gestão Financeira & Relatórios Fiscais
         </p>
       </div>
@@ -544,7 +579,7 @@ export default function Finance() {
                   </span>
                 </div>
 
-                <button type="submit" className="bg-emerald-600 border border-emerald-500 hover:bg-emerald-500 text-gray-800 dark:text-white px-6 py-2.5 rounded-xl text-xs font-semibold transition">
+                <button type="submit" className="bg-emerald-600 border border-emerald-500 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-xl text-xs font-semibold transition">
                   Salvar Fechamento de Caixa
                 </button>
               </div>
@@ -575,7 +610,7 @@ export default function Finance() {
                   <p className="text-[11px] text-gray-500 dark:text-white/50 italic line-clamp-2 pt-1">{closing.notes}</p>
                 )}
 
-                <button onClick={() => requestDeleteClosing(closing)} className="absolute top-2 right-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition bg-red-500 text-gray-800 dark:text-white p-1 rounded-full shadow-lg">
+                <button onClick={() => requestDeleteClosing(closing)} className="absolute top-2 right-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition bg-red-500 text-white p-1 rounded-full shadow-lg">
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -1033,7 +1068,7 @@ export default function Finance() {
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-gray-800 dark:text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-red-900/40 border border-red-500/50"
+                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-red-900/40 border border-red-500/50"
               >
                 <Trash2 className="w-4 h-4" />
                 Sim, Excluir

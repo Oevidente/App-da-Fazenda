@@ -5,7 +5,12 @@ import { collection, onSnapshot, addDoc, updateDoc, doc, query, orderBy, limit }
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import PlanningSection from './PlanningSection';
 
-export default function Animals() {
+interface AnimalsProps {
+  activeSubOverride?: string | null;
+  onSubChange?: (subId: string) => void;
+}
+
+export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps = {}) {
   const [alerts, setAlerts] = useState<AnimalAlert[]>([]);
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [healthRecords, setHealthRecords] = useState<AnimalHealthRecord[]>([]);
@@ -74,6 +79,27 @@ export default function Animals() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!activeSubOverride) return;
+    if (activeSubOverride === 'overview') {
+      setShowAnimalForm(false);
+      setShowHealthForm(false);
+      setShowAlertForm(false);
+    } else if (activeSubOverride === 'animal-form') {
+      setShowAnimalForm(true);
+      setShowHealthForm(false);
+      setShowAlertForm(false);
+    } else if (activeSubOverride === 'health-form') {
+      setShowHealthForm(true);
+      setShowAnimalForm(false);
+      setShowAlertForm(false);
+    } else if (activeSubOverride === 'alert-form') {
+      setShowAlertForm(true);
+      setShowAnimalForm(false);
+      setShowHealthForm(false);
+    }
+  }, [activeSubOverride]);
+
   const handleAddAlert = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newAlert.animal || !newAlert.message) return;
@@ -120,13 +146,13 @@ export default function Animals() {
 
       {/* Forms Section */}
       <div className="flex flex-wrap gap-3 mb-6">
-        <button onClick={() => { setShowAnimalForm(!showAnimalForm); setShowHealthForm(false); setShowAlertForm(false); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showAnimalForm ? 'bg-emerald-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-emerald-200 dark:hover:bg-emerald-500/30'}`}>
+        <button onClick={() => { const next = !showAnimalForm; setShowAnimalForm(next); setShowHealthForm(false); setShowAlertForm(false); onSubChange?.(next ? 'animal-form' : 'overview'); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showAnimalForm ? 'bg-emerald-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-emerald-200 dark:hover:bg-emerald-500/30'}`}>
           <Baby className="w-4 h-4" /> Cadastrar Animal
         </button>
-        <button onClick={() => { setShowHealthForm(!showHealthForm); setShowAnimalForm(false); setShowAlertForm(false); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showHealthForm ? 'bg-red-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-red-200 dark:hover:bg-red-500/30'}`}>
+        <button onClick={() => { const next = !showHealthForm; setShowHealthForm(next); setShowAnimalForm(false); setShowAlertForm(false); onSubChange?.(next ? 'health-form' : 'overview'); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showHealthForm ? 'bg-red-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-red-200 dark:hover:bg-red-500/30'}`}>
           <Stethoscope className="w-4 h-4" /> Registrar Saúde
         </button>
-        <button onClick={() => { setShowAlertForm(!showAlertForm); setShowAnimalForm(false); setShowHealthForm(false); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showAlertForm ? 'bg-amber-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-amber-200 dark:hover:bg-amber-500/30'}`}>
+        <button onClick={() => { const next = !showAlertForm; setShowAlertForm(next); setShowAnimalForm(false); setShowHealthForm(false); onSubChange?.(next ? 'alert-form' : 'overview'); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showAlertForm ? 'bg-amber-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-amber-200 dark:hover:bg-amber-500/30'}`}>
           <Plus className="w-4 h-4" /> Novo Alerta
         </button>
       </div>

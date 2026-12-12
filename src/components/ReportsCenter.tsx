@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   FileCheck, 
   Download, 
@@ -41,9 +41,12 @@ const CATEGORIES = [
 
 interface ReportsCenterProps {
   invoices: Invoice[];
+  activeSubOverride?: string | null;
+  onSubChange?: (subId: string) => void;
+  actionSignal?: { action: string; seq: number } | null;
 }
 
-export default function ReportsCenter({ invoices }: ReportsCenterProps) {
+export default function ReportsCenter({ invoices, activeSubOverride, onSubChange, actionSignal }: ReportsCenterProps) {
   // Estado dos checkboxes de escopo de exportação
   const [includeExpenses, setIncludeExpenses] = useState(true);
   const [includeIncome, setIncludeIncome] = useState(true);
@@ -55,6 +58,23 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
   const [categoryFilter, setCategoryFilter] = useState('todas');
   const [farmName, setFarmName] = useState('Fazenda Boa Vista');
 
+  useEffect(() => {
+    if (!activeSubOverride) return;
+    if (activeSubOverride === 'full') {
+      setIsFullCashBook(true);
+      setIncludeIncome(true);
+      setIncludeExpenses(true);
+    } else if (activeSubOverride === 'income') {
+      setIsFullCashBook(false);
+      setIncludeIncome(true);
+      setIncludeExpenses(false);
+    } else if (activeSubOverride === 'expenses') {
+      setIsFullCashBook(false);
+      setIncludeIncome(false);
+      setIncludeExpenses(true);
+    }
+  }, [activeSubOverride]);
+
   // Ao marcar 'Balanço Completo', ativa automaticamente Despesas e Receitas
   const handleToggleFullCashBook = () => {
     const nextVal = !isFullCashBook;
@@ -62,6 +82,7 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
     if (nextVal) {
       setIncludeExpenses(true);
       setIncludeIncome(true);
+      onSubChange?.('full');
     }
   };
 
@@ -70,8 +91,11 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
     setIncludeExpenses(nextVal);
     if (!nextVal || !includeIncome) {
       setIsFullCashBook(false);
+      if (nextVal && !includeIncome) onSubChange?.('expenses');
+      else if (!nextVal && includeIncome) onSubChange?.('income');
     } else if (nextVal && includeIncome) {
       setIsFullCashBook(true);
+      onSubChange?.('full');
     }
   };
 
@@ -80,8 +104,11 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
     setIncludeIncome(nextVal);
     if (!nextVal || !includeExpenses) {
       setIsFullCashBook(false);
+      if (nextVal && !includeExpenses) onSubChange?.('income');
+      else if (!nextVal && includeExpenses) onSubChange?.('expenses');
     } else if (nextVal && includeExpenses) {
       setIsFullCashBook(true);
+      onSubChange?.('full');
     }
   };
 
@@ -134,6 +161,15 @@ export default function ReportsCenter({ invoices }: ReportsCenterProps) {
     }
     exportToCSV(invoices, reportOptions);
   };
+
+  useEffect(() => {
+    if (!actionSignal) return;
+    if (actionSignal.action === 'export-pdf') {
+      handleExportPDF();
+    } else if (actionSignal.action === 'export-csv') {
+      handleExportCSV();
+    }
+  }, [actionSignal]);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">

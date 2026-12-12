@@ -415,7 +415,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
             }}
             className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'camera'
-                ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-md border border-emerald-500/30'
+                ? 'bg-emerald-600 text-white shadow-md border border-emerald-500/30'
                 : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
@@ -430,7 +430,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
             }}
             className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'upload'
-                ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-md border border-emerald-500/30'
+                ? 'bg-emerald-600 text-white shadow-md border border-emerald-500/30'
                 : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
@@ -445,7 +445,7 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
             }}
             className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'qr'
-                ? 'bg-emerald-600 text-gray-800 dark:text-white shadow-md border border-emerald-500/30'
+                ? 'bg-emerald-600 text-white shadow-md border border-emerald-500/30'
                 : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
             }`}
           >
@@ -455,10 +455,10 @@ export default function QuickInvoiceScanner({ onScanComplete, onClose }: QuickIn
         </div>
 
         {/* Instructions banner */}
-        <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3 flex items-center gap-2.5 text-xs text-emerald-200">
-          <QrCode className="w-5 h-5 text-emerald-400 shrink-0" />
+        <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3 flex items-center gap-2.5 text-xs text-emerald-900 dark:text-emerald-200">
+          <QrCode className="w-5 h-5 text-[#00602B] dark:text-emerald-400 shrink-0" />
           <p className="text-[11px] sm:text-xs">
-            <strong className="text-gray-800 dark:text-white">Dica de Enquadramento:</strong> Aponte a câmera diretamente para o <strong className="text-emerald-300">QR CODE (código quadrado no rodapé da nota)</strong>.
+            <strong className="text-gray-800 dark:text-white">Dica de Enquadramento:</strong> Aponte a câmera diretamente para o <strong className="text-[#00602B] dark:text-emerald-300">QR CODE (código quadrado no rodapé da nota)</strong>.
           </p>
         </div>
 

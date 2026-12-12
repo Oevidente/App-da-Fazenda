@@ -25,7 +25,13 @@ import { Note, ModuleType } from '../types';
 import * as d3 from 'd3';
 import ConfirmModal from './ConfirmModal';
 
-export default function Notes() {
+interface NotesProps {
+  activeSubOverride?: string | null;
+  onSubChange?: (subId: string) => void;
+  actionSignal?: { action: string; seq: number } | null;
+}
+
+export default function Notes({ activeSubOverride, onSubChange, actionSignal }: NotesProps = {}) {
   const [notes, setNotes] = useState<Note[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -318,6 +324,25 @@ export default function Notes() {
     setIsEditing(false);
   };
 
+  useEffect(() => {
+    if (!activeSubOverride) return;
+    if (activeSubOverride === 'list') {
+      setActiveTab('list');
+      setSelectedCategory('all');
+    } else if (activeSubOverride === 'graph') {
+      setActiveTab('graph');
+    } else if (activeSubOverride.startsWith('cat:')) {
+      setActiveTab('list');
+      setSelectedCategory(activeSubOverride.slice(4));
+    }
+  }, [activeSubOverride]);
+
+  useEffect(() => {
+    if (actionSignal?.action === 'new-note') {
+      startCreate();
+    }
+  }, [actionSignal]);
+
   // 3. Parser for wiki-links [[Title]] inside Markdown text
   const renderFormattedContent = (content: string) => {
     if (!content) return null;
@@ -576,7 +601,10 @@ export default function Notes() {
         {/* Tab Navigation */}
         <div className="flex gap-1 mt-6 border-b border-gray-200 dark:border-white/10 pb-0">
           <button
-            onClick={() => setActiveTab('list')}
+            onClick={() => {
+              setActiveTab('list');
+              onSubChange?.(selectedCategory === 'all' ? 'list' : `cat:${selectedCategory}`);
+            }}
             className={`px-5 py-2.5 rounded-t-xl font-medium text-sm transition-all flex items-center gap-2 border-t border-x ${
               activeTab === 'list' 
                 ? 'bg-gray-100 dark:bg-white/10 border-gray-200 dark:border-white/10 text-emerald-400 font-semibold' 
@@ -587,7 +615,10 @@ export default function Notes() {
             Minhas Notas ({notes.length})
           </button>
           <button
-            onClick={() => setActiveTab('graph')}
+            onClick={() => {
+              setActiveTab('graph');
+              onSubChange?.('graph');
+            }}
             className={`px-5 py-2.5 rounded-t-xl font-medium text-sm transition-all flex items-center gap-2 border-t border-x ${
               activeTab === 'graph' 
                 ? 'bg-gray-100 dark:bg-white/10 border-gray-200 dark:border-white/10 text-emerald-400 font-semibold' 
@@ -624,7 +655,10 @@ export default function Notes() {
                 <label className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1.5">Categoria</label>
                 <div className="flex flex-wrap gap-1.5">
                   <button
-                    onClick={() => setSelectedCategory('all')}
+                    onClick={() => {
+                      setSelectedCategory('all');
+                      onSubChange?.('list');
+                    }}
                     className={`text-xs px-2.5 py-1.5 rounded-lg border transition-all ${
                       selectedCategory === 'all'
                         ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-semibold'
@@ -636,7 +670,10 @@ export default function Notes() {
                   {categories.map((cat) => (
                     <button
                       key={cat.id}
-                      onClick={() => setSelectedCategory(cat.id)}
+                      onClick={() => {
+                        setSelectedCategory(cat.id);
+                        onSubChange?.(`cat:${cat.id}`);
+                      }}
                       className={`text-xs px-2.5 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 ${
                         selectedCategory === cat.id
                           ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-semibold'
@@ -865,14 +902,14 @@ export default function Notes() {
                 </div>
 
                 {/* AI Option Toggle */}
-                <div className="bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-4 flex items-center justify-between gap-4">
+                <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-500/30 dark:border-emerald-500/20 rounded-xl p-4 flex items-center justify-between gap-4">
                   <div className="flex gap-3 items-start">
-                    <div className="bg-emerald-500/20 p-2 rounded-lg text-emerald-400 border border-emerald-500/30 shrink-0">
+                    <div className="bg-emerald-500/20 p-2 rounded-lg text-[#00602B] dark:text-emerald-400 border border-emerald-500/30 shrink-0">
                       <Sparkles className="w-5 h-5" />
                     </div>
                     <div>
-                      <h5 className="text-sm font-semibold text-emerald-200">Enriquecimento e Vínculos Automáticos</h5>
-                      <p className="text-xs text-emerald-300/80 mt-0.5 leading-relaxed">
+                      <h5 className="text-sm font-semibold text-emerald-950 dark:text-emerald-200">Enriquecimento e Vínculos Automáticos</h5>
+                      <p className="text-xs text-emerald-900 dark:text-emerald-300/80 mt-0.5 leading-relaxed">
                         Se ativado, nosso algoritmo local e gratuito extrairá tags adicionais e sugerirá conexões com outras notas de forma instantânea baseando-se em palavras-chave do agro.
                       </p>
                     </div>
@@ -986,8 +1023,8 @@ export default function Notes() {
 
                 {/* Links list */}
                 <div className="pt-4 border-t border-gray-200 dark:border-white/10">
-                  <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1 mb-3">
-                    <Network className="w-4 h-4 text-emerald-400" /> Notas Conectadas (Vínculos)
+                  <span className="text-xs uppercase tracking-wider text-gray-700 dark:text-slate-400 font-semibold flex items-center gap-1 mb-3">
+                    <Network className="w-4 h-4 text-[#00602B] dark:text-emerald-400" /> Notas Conectadas (Vínculos)
                   </span>
 
                   {selectedNote.links && selectedNote.links.length > 0 ? (
@@ -999,25 +1036,25 @@ export default function Notes() {
                           <div
                             key={linkId}
                             onClick={() => setSelectedNoteId(linkId)}
-                            className="bg-gray-50 dark:bg-white/5 hover:bg-emerald-100 dark:bg-white/10 border border-gray-200 dark:border-white/5 rounded-xl p-3 cursor-pointer transition-all flex items-center justify-between group"
+                            className="bg-gray-50 dark:bg-white/5 hover:bg-emerald-100 dark:hover:bg-white/10 border border-gray-200 dark:border-white/5 rounded-xl p-3 cursor-pointer transition-all flex items-center justify-between group"
                           >
                             <div className="flex flex-col gap-0.5 max-w-[80%]">
-                              <span className="font-semibold text-slate-200 text-sm group-hover:text-emerald-400 truncate transition-colors">
+                              <span className="font-semibold text-gray-900 dark:text-slate-200 text-sm group-hover:text-[#00602B] dark:group-hover:text-emerald-400 truncate transition-colors">
                                 {target.title}
                               </span>
-                              <span className="text-[10px] text-slate-400">
+                              <span className="text-[10px] text-gray-600 dark:text-slate-400">
                                 Categoria: {getCategoryLabel(target.category)}
                               </span>
                             </div>
-                            <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all" />
+                            <ChevronRight className="w-4 h-4 text-gray-600 dark:text-slate-500 group-hover:text-[#00602B] dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all" />
                           </div>
                         );
                       })}
                     </div>
                   ) : (
                     <div className="bg-gray-50 dark:bg-white/5 rounded-xl p-4 text-center border border-dashed border-gray-200 dark:border-white/5">
-                      <HelpCircle className="w-8 h-8 text-slate-600 mx-auto mb-1.5" />
-                      <p className="text-slate-400 text-xs">Ainda sem vínculos ativos. Experimente citar esta nota ou usar a IA!</p>
+                      <HelpCircle className="w-8 h-8 text-gray-500 dark:text-slate-600 mx-auto mb-1.5" />
+                      <p className="text-gray-600 dark:text-slate-400 text-xs">Ainda sem vínculos ativos. Experimente citar esta nota ou usar a IA!</p>
                     </div>
                   )}
                 </div>

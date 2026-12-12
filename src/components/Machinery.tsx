@@ -3,8 +3,14 @@ import { Tractor, Wrench, Search, FileText, CheckCircle2, Plus, X, Trash2, Link 
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 
-export default function Machinery() {
-  const [activeTab, setActiveTab] = useState<'frota' | 'ferramentas'>('frota');
+interface MachineryProps {
+  activeTabOverride?: 'frota' | 'ferramentas';
+  onTabChange?: (tab: 'frota' | 'ferramentas') => void;
+  actionSignal?: { action: string; seq: number } | null;
+}
+
+export default function Machinery({ activeTabOverride, onTabChange, actionSignal }: MachineryProps = {}) {
+  const [activeTab, setActiveTab] = useState<'frota' | 'ferramentas'>(activeTabOverride || 'frota');
   
   const [machines, setMachines] = useState<any[]>([]);
   const [showAddMachine, setShowAddMachine] = useState(false);
@@ -55,6 +61,27 @@ export default function Machinery() {
       window.removeEventListener('tour-close-all-machinery', handleCloseAll);
     };
   }, []);
+
+  useEffect(() => {
+    if (activeTabOverride) {
+      setActiveTab(activeTabOverride);
+    }
+  }, [activeTabOverride]);
+
+  useEffect(() => {
+    if (!actionSignal) return;
+    if (actionSignal.action === 'new-machine') {
+      setActiveTab('frota');
+      onTabChange?.('frota');
+      setShowAddMachine(true);
+      setShowAddPurchase(false);
+    } else if (actionSignal.action === 'new-purchase') {
+      setActiveTab('ferramentas');
+      onTabChange?.('ferramentas');
+      setShowAddPurchase(true);
+      setShowAddMachine(false);
+    }
+  }, [actionSignal]);
 
   const scheduleTask = (machineName: string, date: string) => {
     if (!date) return;
@@ -178,7 +205,7 @@ export default function Machinery() {
       {/* Tabs */}
       <div className="flex bg-gray-100 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/20 p-1 rounded-xl w-full md:w-fit">
         <button 
-          onClick={() => setActiveTab('frota')}
+          onClick={() => { setActiveTab('frota'); onTabChange?.('frota'); }}
           className={`flex-1 md:flex-none px-6 py-2 rounded-lg text-sm font-semibold transition-all ${
             activeTab === 'frota'
               ? 'bg-white dark:bg-[#183028] shadow-sm text-gray-800 dark:text-[#FEF3DF] border border-gray-200 dark:border-[#00843D]/30'
@@ -188,7 +215,7 @@ export default function Machinery() {
           Tratores & Frota
         </button>
         <button 
-          onClick={() => setActiveTab('ferramentas')}
+          onClick={() => { setActiveTab('ferramentas'); onTabChange?.('ferramentas'); }}
           className={`flex-1 md:flex-none px-6 py-2 rounded-lg text-sm font-semibold transition-all ${
             activeTab === 'ferramentas'
               ? 'bg-white dark:bg-[#183028] shadow-sm text-gray-800 dark:text-[#FEF3DF] border border-gray-200 dark:border-[#00843D]/30'

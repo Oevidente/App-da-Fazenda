@@ -19,7 +19,11 @@ interface Member {
 
 const INITIAL_TEAM: Member[] = [];
 
-export default function Team() {
+interface TeamProps {
+  actionSignal?: { action: string; seq: number } | null;
+}
+
+export default function Team({ actionSignal }: TeamProps = {}) {
   const [team, setTeam] = useState<Member[]>(() => {
     const saved = localStorage.getItem('agro_team');
     return saved ? JSON.parse(saved) : INITIAL_TEAM;
@@ -57,6 +61,12 @@ export default function Team() {
   }, []);
 
   const [showAddModal, setShowAddModal] = useState(false);
+
+  React.useEffect(() => {
+    if (actionSignal?.action === 'new-member') {
+      setShowAddModal(true);
+    }
+  }, [actionSignal]);
   const [memberToDelete, setMemberToDelete] = useState<string | null>(null);
   const [newMember, setNewMember] = useState<Omit<Member, 'id' | 'tasksCount'>>({
     name: '',

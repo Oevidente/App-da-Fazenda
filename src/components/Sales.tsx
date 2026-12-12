@@ -4,9 +4,19 @@ import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, order
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import PlanningSection from './PlanningSection';
 
-export default function Sales() {
+interface SalesProps {
+  actionSignal?: { action: string; seq: number } | null;
+}
+
+export default function Sales({ actionSignal }: SalesProps = {}) {
   const [contacts, setContacts] = useState<any[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
+
+  useEffect(() => {
+    if (actionSignal?.action === 'new-buyer') {
+      setShowAddForm(true);
+    }
+  }, [actionSignal]);
   const [newContact, setNewContact] = useState({ name: '', type: 'Atacadista', phone: '' });
 
   const [searchQuery, setSearchQuery] = useState('');

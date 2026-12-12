@@ -1263,7 +1263,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                           onClick={() => toggleWorkedDay(day.short)}
                           className={`p-2 rounded-xl text-center border transition flex flex-col items-center justify-center ${
                             isSelected 
-                              ? 'bg-emerald-600 text-gray-800 dark:text-white border-emerald-400 font-semibold shadow' 
+                              ? 'bg-emerald-600 text-white border-emerald-400 font-semibold shadow' 
                               : 'bg-gray-100 dark:bg-black/30 text-gray-500 dark:text-white/50 border-gray-200 dark:border-white/10 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10'
                           }`}
                         >
@@ -1295,15 +1295,15 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
             {/* STEP 2: DEFINIÇÃO DO VALOR BASE */}
             {activeStep === 2 && (
               <div className="space-y-4 animate-in fade-in duration-300">
-                <div className="bg-emerald-950/40 border border-emerald-500/30 p-3 rounded-2xl flex items-center justify-between gap-2 text-xs text-emerald-300">
+                <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 p-3 rounded-2xl flex items-center justify-between gap-2 text-xs text-emerald-950 dark:text-emerald-300">
                   <div className="flex items-center gap-2">
-                    <Award className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <Award className="w-4 h-4 text-[#00602B] dark:text-emerald-400 shrink-0" />
                     <span><strong>Etapa 2: Valor Base por Função.</strong> Selecione uma das funções cadastradas na fazenda com seus respectivos valores.</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowRoleManagerModal(true)}
-                    className="text-[11px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/40 px-2.5 py-1 rounded-lg shrink-0 transition"
+                    className="text-[11px] bg-emerald-600/15 dark:bg-emerald-500/20 hover:bg-emerald-600/25 dark:hover:bg-emerald-500/30 text-emerald-950 dark:text-emerald-200 border border-emerald-500/40 px-2.5 py-1 rounded-lg shrink-0 transition font-semibold"
                   >
                     + Gerenciar Funções
                   </button>
@@ -1764,7 +1764,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-gray-800 dark:text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-red-900/40 border border-red-500/50"
+                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-red-900/40 border border-red-500/50"
               >
                 <Trash2 className="w-4 h-4" />
                 Sim, Excluir

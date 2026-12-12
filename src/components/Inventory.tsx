@@ -14,14 +14,32 @@ interface InventoryItem {
 
 const INITIAL_INVENTORY: InventoryItem[] = [];
 
-export default function Inventory() {
+interface InventoryProps {
+  activeSubOverride?: string | null;
+  onSubChange?: (subId: string) => void;
+  actionSignal?: { action: string; seq: number } | null;
+}
+
+export default function Inventory({ activeSubOverride, onSubChange, actionSignal }: InventoryProps = {}) {
   const [inventory, setInventory] = useState<InventoryItem[]>(() => {
     const saved = localStorage.getItem('agro_inventory');
     return saved ? JSON.parse(saved) : INITIAL_INVENTORY;
   });
 
-  const [filterCategory, setFilterCategory] = useState<string>('todos');
+  const [filterCategory, setFilterCategory] = useState<string>(activeSubOverride || 'todos');
   const [showAddModal, setShowAddModal] = useState(false);
+
+  React.useEffect(() => {
+    if (activeSubOverride) {
+      setFilterCategory(activeSubOverride);
+    }
+  }, [activeSubOverride]);
+
+  React.useEffect(() => {
+    if (actionSignal?.action === 'new-item') {
+      setShowAddModal(true);
+    }
+  }, [actionSignal]);
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
   const [showAdjustModal, setShowAdjustModal] = useState<{ isOpen: boolean; item: InventoryItem | null; type: 'add' | 'remove' }>({
     isOpen: false,
@@ -154,7 +172,10 @@ export default function Inventory() {
           </div>
           <select
             value={filterCategory}
-            onChange={e => setFilterCategory(e.target.value)}
+            onChange={e => {
+              setFilterCategory(e.target.value);
+              onSubChange?.(e.target.value);
+            }}
             className="bg-gray-50 dark:bg-[#183028]/60 border border-gray-200 dark:border-[#00843D]/30 text-xs px-3 py-1.5 rounded-xl text-gray-700 dark:text-[#FEF3DF]"
           >
             <option value="todos">Todas Categorias</option>

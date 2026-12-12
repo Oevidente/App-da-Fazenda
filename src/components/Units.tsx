@@ -21,13 +21,23 @@ const INITIAL_UNITS: Unit[] = [
   { id: '6', name: 'Piquete Central', type: 'Outro', area: 150, responsible: 'Maria Santos', status: 'Ativo', description: 'Área de pastagem rotacionada para o rebanho.' }
 ];
 
-export default function Units() {
+interface UnitsProps {
+  actionSignal?: { action: string; seq: number } | null;
+}
+
+export default function Units({ actionSignal }: UnitsProps = {}) {
   const [units, setUnits] = useState<Unit[]>(() => {
     const saved = localStorage.getItem('agro_units');
     return saved ? JSON.parse(saved) : INITIAL_UNITS;
   });
 
   const [showAddModal, setShowAddModal] = useState(false);
+
+  React.useEffect(() => {
+    if (actionSignal?.action === 'new-unit') {
+      setShowAddModal(true);
+    }
+  }, [actionSignal]);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [unitToDeleteId, setUnitToDeleteId] = useState<string | null>(null);
   const [newUnit, setNewUnit] = useState<Omit<Unit, 'id'>>({

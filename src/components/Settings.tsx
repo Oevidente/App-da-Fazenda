@@ -5,9 +5,10 @@ import ConfirmModal from './ConfirmModal';
 interface SettingsProps {
   farmName: string;
   setFarmName: (name: string) => void;
+  actionSignal?: { action: string; seq: number } | null;
 }
 
-export default function Settings({ farmName, setFarmName }: SettingsProps) {
+export default function Settings({ farmName, setFarmName, actionSignal }: SettingsProps) {
   const [managerName, setManagerName] = useState(() => {
     return localStorage.getItem('agro_manager_name') || 'Bela de Souza';
   });
@@ -16,6 +17,12 @@ export default function Settings({ farmName, setFarmName }: SettingsProps) {
   });
   const [successMsg, setSuccessMsg] = useState('');
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+
+  useEffect(() => {
+    if (actionSignal?.action === 'reset-cache') {
+      setResetConfirmOpen(true);
+    }
+  }, [actionSignal]);
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();

@@ -16,9 +16,19 @@ interface CropCycle {
   notes: string;
 }
 
-export default function Crops() {
+interface CropsProps {
+  actionSignal?: { action: string; seq: number } | null;
+}
+
+export default function Crops({ actionSignal }: CropsProps = {}) {
   const [crops, setCrops] = useState<CropCycle[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
+
+  useEffect(() => {
+    if (actionSignal?.action === 'new-crop') {
+      setShowAddModal(true);
+    }
+  }, [actionSignal]);
   const [cropToDelete, setCropToDelete] = useState<string | null>(null);
   const [newCrop, setNewCrop] = useState<Omit<CropCycle, 'id'>>({
     name: '',
