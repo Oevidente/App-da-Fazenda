@@ -3,6 +3,8 @@ import { Tractor, Wrench, Plus, X, Trash2, Link as LinkIcon, Calendar, Edit3, Pa
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import ConfirmModal from './ConfirmModal';
+import SearchInput from './SearchInput';
+import { normalizeSearchText } from '../lib/text';
 
 interface MachineryProps {
   activeTabOverride?: 'frota' | 'ferramentas';
@@ -12,6 +14,7 @@ interface MachineryProps {
 
 export default function Machinery({ activeTabOverride, onTabChange, actionSignal }: MachineryProps = {}) {
   const [activeTab, setActiveTab] = useState<'frota' | 'ferramentas'>(activeTabOverride || 'frota');
+  const [searchQuery, setSearchQuery] = useState('');
   
   const [machines, setMachines] = useState<any[]>([]);
   const [showAddMachine, setShowAddMachine] = useState(false);
@@ -318,32 +321,49 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
     }
   };
 
+  const normalizedSearch = normalizeSearchText(searchQuery);
+  const filteredMachines = normalizedSearch
+    ? machines.filter((m) => normalizeSearchText(String(m.name || '')).includes(normalizedSearch))
+    : machines;
+  const filteredPurchases = normalizedSearch
+    ? purchases.filter((p) => normalizeSearchText(String(p.name || '')).includes(normalizedSearch))
+    : purchases;
+
   return (
     <div id="tour-machinery-content" className="space-y-6">
       <p className="text-gray-500 dark:text-[#FEF3DF]/60 text-sm">Controle de manutenção da frota e lista de compras (ferramentas e peças).</p>
 
-      {/* Tabs */}
-      <div className="flex bg-gray-100 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/20 p-1 rounded-xl w-full md:w-fit">
-        <button 
-          onClick={() => { setActiveTab('frota'); onTabChange?.('frota'); }}
-          className={`flex-1 md:flex-none px-6 py-2 rounded-lg text-sm font-semibold transition-all ${
-            activeTab === 'frota'
-              ? 'bg-white dark:bg-[#183028] shadow-sm text-gray-800 dark:text-[#FEF3DF] border border-gray-200 dark:border-[#00843D]/30'
-              : 'text-gray-500 dark:text-[#FEF3DF]/60 hover:text-[#00843D] dark:hover:text-[#C7E995]'
-          }`}
-        >
-          Tratores & Frota
-        </button>
-        <button 
-          onClick={() => { setActiveTab('ferramentas'); onTabChange?.('ferramentas'); }}
-          className={`flex-1 md:flex-none px-6 py-2 rounded-lg text-sm font-semibold transition-all ${
-            activeTab === 'ferramentas'
-              ? 'bg-white dark:bg-[#183028] shadow-sm text-gray-800 dark:text-[#FEF3DF] border border-gray-200 dark:border-[#00843D]/30'
-              : 'text-gray-500 dark:text-[#FEF3DF]/60 hover:text-[#00843D] dark:hover:text-[#C7E995]'
-          }`}
-        >
-          Lista de Compras
-        </button>
+      {/* Tabs + Search */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex bg-gray-100 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/20 p-1 rounded-xl w-full md:w-fit">
+          <button 
+            onClick={() => { setActiveTab('frota'); onTabChange?.('frota'); }}
+            className={`flex-1 md:flex-none px-6 py-2 rounded-lg text-sm font-semibold transition-all ${
+              activeTab === 'frota'
+                ? 'bg-white dark:bg-[#183028] shadow-sm text-gray-800 dark:text-[#FEF3DF] border border-gray-200 dark:border-[#00843D]/30'
+                : 'text-gray-500 dark:text-[#FEF3DF]/60 hover:text-[#00843D] dark:hover:text-[#C7E995]'
+            }`}
+          >
+            Tratores & Frota
+          </button>
+          <button 
+            onClick={() => { setActiveTab('ferramentas'); onTabChange?.('ferramentas'); }}
+            className={`flex-1 md:flex-none px-6 py-2 rounded-lg text-sm font-semibold transition-all ${
+              activeTab === 'ferramentas'
+                ? 'bg-white dark:bg-[#183028] shadow-sm text-gray-800 dark:text-[#FEF3DF] border border-gray-200 dark:border-[#00843D]/30'
+                : 'text-gray-500 dark:text-[#FEF3DF]/60 hover:text-[#00843D] dark:hover:text-[#C7E995]'
+            }`}
+          >
+            Lista de Compras
+          </button>
+        </div>
+
+        <SearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder={activeTab === 'frota' ? 'Buscar máquina por nome...' : 'Buscar item por nome...'}
+          className="w-full md:w-72"
+        />
       </div>
 
       {activeTab === 'frota' ? (
@@ -429,7 +449,20 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {machines.length === 0 ? (
               <p className="text-gray-500 dark:text-[#FEF3DF]/60 text-sm">Nenhuma máquina cadastrada.</p>
-            ) : machines.map(machine => (
+            ) : filteredMachines.length === 0 ? (
+              <div className="md:col-span-2 py-8 text-center">
+                <p className="text-sm text-gray-600 dark:text-[#FEF3DF]/75 font-medium">
+                  Nada encontrado pra '{searchQuery.trim()}'
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="mt-3 px-4 py-2 rounded-xl text-xs font-semibold bg-[#00843D]/10 text-[#00843D] dark:text-[#C7E995] hover:bg-[#00843D]/20 transition-colors"
+                >
+                  Limpar busca
+                </button>
+              </div>
+            ) : filteredMachines.map(machine => (
               <div
                 key={machine.id}
                 className="bg-gray-50 dark:bg-[#183028]/60 p-5 rounded-2xl border border-gray-100 dark:border-[#00843D]/10 hover:border-[#00843D]/30 dark:hover:border-[#00843D]/50 flex flex-col relative group transition-all"
@@ -607,7 +640,20 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
           <div className="space-y-3">
             {purchases.length === 0 ? (
               <p className="text-gray-500 dark:text-[#FEF3DF]/60 text-sm">Nenhum produto monitorado.</p>
-            ) : purchases.map(purchase => (
+            ) : filteredPurchases.length === 0 ? (
+              <div className="py-8 text-center">
+                <p className="text-sm text-gray-600 dark:text-[#FEF3DF]/75 font-medium">
+                  Nada encontrado pra '{searchQuery.trim()}'
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="mt-3 px-4 py-2 rounded-xl text-xs font-semibold bg-[#00843D]/10 text-[#00843D] dark:text-[#C7E995] hover:bg-[#00843D]/20 transition-colors"
+                >
+                  Limpar busca
+                </button>
+              </div>
+            ) : filteredPurchases.map(purchase => (
               <div
                 key={purchase.id}
                 className="bg-gray-50 dark:bg-[#183028]/60 p-4 rounded-xl border border-gray-100 dark:border-[#00843D]/10 hover:border-[#00843D]/30 dark:hover:border-[#00843D]/50 flex flex-col md:flex-row justify-between md:items-center gap-3 relative group transition-all"

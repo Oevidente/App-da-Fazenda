@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { CheckSquare, Square, Plus, Trash2, Edit3, Calendar, User, Tag, AlertCircle, Clock, Filter } from 'lucide-react';
 import { useFirestoreCollection } from '../lib/useFirestoreCollection';
+import { normalizeSearchText } from '../lib/text';
 import ConfirmModal from './ConfirmModal';
+import SearchInput from './SearchInput';
 import PlanningSection from './PlanningSection';
 
 interface Task {
@@ -38,6 +40,7 @@ export default function Tasks({ actionSignal }: TasksProps = {}) {
 
   const [filterCategory, setFilterCategory] = useState<string>('todos');
   const [filterPriority, setFilterPriority] = useState<string>('todos');
+  const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
@@ -120,10 +123,16 @@ export default function Tasks({ actionSignal }: TasksProps = {}) {
     setTaskToDelete(null);
   };
 
+  const normalizedSearch = normalizeSearchText(searchQuery);
   const filteredTasks = tasks.filter(t => {
     const catMatch = filterCategory === 'todos' || t.category === filterCategory;
     const priMatch = filterPriority === 'todos' || t.priority === filterPriority;
-    return catMatch && priMatch;
+    const searchMatch =
+      !normalizedSearch ||
+      [t.title, t.assignedTo]
+        .filter(Boolean)
+        .some((field) => normalizeSearchText(String(field)).includes(normalizedSearch));
+    return catMatch && priMatch && searchMatch;
   });
 
   const pendingCount = tasks.filter(t => !t.completed).length;
@@ -201,20 +210,43 @@ export default function Tasks({ actionSignal }: TasksProps = {}) {
           </div>
         </div>
 
-        <button
-          onClick={handleOpenCreateModal}
-          className="w-full lg:w-auto flex items-center justify-center gap-2 px-4 py-3 sm:py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
-        >
-          <Plus className="w-4 h-4" /> Nova Tarefa
-        </button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+          <SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Buscar por título ou responsável..."
+            className="w-full sm:w-64"
+          />
+          <button
+            onClick={handleOpenCreateModal}
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 sm:py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30 whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" /> Nova Tarefa
+          </button>
+        </div>
       </div>
 
       {/* Task Checklist list */}
       <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 rounded-3xl overflow-hidden shadow-sm">
         {filteredTasks.length === 0 ? (
-          <div className="p-10 text-center text-gray-400 dark:text-gray-500">
-            Nenhuma tarefa encontrada com os filtros selecionados.
-          </div>
+          normalizedSearch ? (
+            <div className="p-10 text-center">
+              <p className="text-sm text-gray-600 dark:text-[#FEF3DF]/75 font-medium">
+                Nada encontrado pra '{searchQuery.trim()}'
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="mt-3 px-4 py-2 rounded-xl text-xs font-semibold bg-[#00843D]/10 text-[#00843D] dark:text-[#C7E995] hover:bg-[#00843D]/20 transition-colors"
+              >
+                Limpar busca
+              </button>
+            </div>
+          ) : (
+            <div className="p-10 text-center text-gray-400 dark:text-gray-500">
+              Nenhuma tarefa encontrada com os filtros selecionados.
+            </div>
+          )
         ) : (
           <div className="divide-y divide-gray-50 dark:divide-[#00843D]/10">
             {filteredTasks.map((task) => (

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Building2, Plus, Trash2, Edit3, Layers, Users, CheckCircle } from 'lucide-react';
 import ConfirmModal from './ConfirmModal';
+import SearchInput from './SearchInput';
 import { useFirestoreCollection } from '../lib/useFirestoreCollection';
+import { normalizeSearchText } from '../lib/text';
 
 interface Unit {
   id: string;
@@ -23,6 +25,7 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [unitToDeleteId, setUnitToDeleteId] = useState<string | null>(null);
   const [newUnit, setNewUnit] = useState<Omit<Unit, 'id'>>({
@@ -107,6 +110,14 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
   };
 
   const totalArea = units.reduce((acc, u) => acc + Number(u.area || 0), 0);
+  const normalizedSearch = normalizeSearchText(searchQuery);
+  const filteredUnits = normalizedSearch
+    ? units.filter((u) =>
+        [u.name, u.responsible, u.description]
+          .filter(Boolean)
+          .some((field) => normalizeSearchText(String(field)).includes(normalizedSearch))
+      )
+    : units;
 
   return (
     <div className="space-y-6">
@@ -144,19 +155,41 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
       </div>
 
       {/* Header action */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-[#FEF3DF]">Lista de Setores e Instalações</h3>
-        <button
-          onClick={handleOpenAddModal}
-          className="flex items-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/90 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
-        >
-          <Plus className="w-4 h-4" /> Nova Unidade
-        </button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Buscar por nome, responsável ou descrição..."
+            className="w-full sm:w-72"
+          />
+          <button
+            onClick={handleOpenAddModal}
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/90 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30 whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" /> Nova Unidade
+          </button>
+        </div>
       </div>
 
       {/* Grid List */}
+      {normalizedSearch && filteredUnits.length === 0 ? (
+        <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 rounded-2xl p-8 text-center">
+          <p className="text-sm text-gray-600 dark:text-[#FEF3DF]/75 font-medium">
+            Nada encontrado pra '{searchQuery.trim()}'
+          </p>
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            className="mt-3 px-4 py-2 rounded-xl text-xs font-semibold bg-[#00843D]/10 text-[#00843D] dark:text-[#C7E995] hover:bg-[#00843D]/20 transition-colors"
+          >
+            Limpar busca
+          </button>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {units.map((unit) => (
+        {filteredUnits.map((unit) => (
           <div 
             key={unit.id}
             className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 hover:border-[#00843D]/30 dark:hover:border-[#00843D]/50 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
@@ -216,6 +249,7 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
           </div>
         ))}
       </div>
+      )}
 
       {/* Add / Edit Modal */}
       {showAddModal && (

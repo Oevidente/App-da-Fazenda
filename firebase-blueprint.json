@@ -331,6 +331,7 @@
         "farmName": { "type": "string" },
         "managerName": { "type": "string" },
         "farmAreaTotal": { "type": "number" },
+        "weatherLocation": { "type": "object" },
         "updatedAt": { "type": "number" }
       },
       "required": ["farmName"]

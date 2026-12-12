@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Plus, Trash2, Edit3, ShieldAlert, Filter, ShoppingCart, Archive } from 'lucide-react';
 import ConfirmModal from './ConfirmModal';
+import SearchInput from './SearchInput';
 import { useFirestoreCollection } from '../lib/useFirestoreCollection';
+import { normalizeSearchText } from '../lib/text';
 
 interface InventoryItem {
   id: string;
@@ -18,6 +20,7 @@ export default function Inventory() {
   const { items: inventory, add, update, remove } = useFirestoreCollection<InventoryItem>('inventory');
 
   const [filterCategory, setFilterCategory] = useState<string>('todos');
+  const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
@@ -117,6 +120,16 @@ export default function Inventory() {
 
   const criticalItems = inventory.filter(item => item.quantity < item.minThreshold);
   const zeroQuantityCount = inventory.filter(item => Number(item.quantity || 0) === 0).length;
+  const normalizedSearch = normalizeSearchText(searchQuery);
+  const filteredInventory = inventory.filter((item) => {
+    const categoryMatch = filterCategory === 'todos' || item.category === filterCategory;
+    const searchMatch =
+      !normalizedSearch ||
+      [item.name, item.location]
+        .filter(Boolean)
+        .some((field) => normalizeSearchText(String(field)).includes(normalizedSearch));
+    return categoryMatch && searchMatch;
+  });
 
   return (
     <div className="space-y-6">
@@ -187,16 +200,38 @@ export default function Inventory() {
           </select>
         </div>
 
-        <button
-          onClick={handleOpenAddModal}
-          className="flex items-center justify-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
-        >
-          <Plus className="w-4 h-4" /> Cadastrar Item
-        </button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Buscar por nome ou localização..."
+            className="w-full sm:w-64"
+          />
+          <button
+            onClick={handleOpenAddModal}
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30 whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" /> Cadastrar Item
+          </button>
+        </div>
       </div>
 
       {/* Table / Grid */}
       <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 rounded-3xl overflow-hidden shadow-sm">
+        {normalizedSearch && filteredInventory.length === 0 ? (
+          <div className="p-8 text-center">
+            <p className="text-sm text-gray-600 dark:text-[#FEF3DF]/75 font-medium">
+              Nada encontrado pra '{searchQuery.trim()}'
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="mt-3 px-4 py-2 rounded-xl text-xs font-semibold bg-[#00843D]/10 text-[#00843D] dark:text-[#C7E995] hover:bg-[#00843D]/20 transition-colors"
+            >
+              Limpar busca
+            </button>
+          </div>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs md:text-sm">
             <thead>
@@ -210,9 +245,7 @@ export default function Inventory() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 dark:divide-[#00843D]/10">
-              {inventory
-                .filter(i => filterCategory === 'todos' || i.category === filterCategory)
-                .map((item) => {
+              {filteredInventory.map((item) => {
                   const isCritical = item.quantity < item.minThreshold;
                   return (
                     <tr key={item.id} className="hover:bg-emerald-50 dark:hover:bg-[#00843D]/5 font-medium">
@@ -274,6 +307,7 @@ export default function Inventory() {
             </tbody>
           </table>
         </div>
+        )}
       </div>
 
       {/* Add / Edit Modal */}

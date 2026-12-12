@@ -36,6 +36,7 @@ import { collection, doc, onSnapshot, query, orderBy, limit } from 'firebase/fir
 import { db, handleFirestoreError, OperationType } from './lib/firebase';
 import { slideFill } from './lib/slideFill';
 import { migrateLocalKey } from './lib/migrateLocal';
+import { normalizeSearchText } from './lib/text';
 
 // Components
 import Overview from './components/Overview';
@@ -99,13 +100,6 @@ const BASE_MODULES: Array<{
   { id: 'notes', label: 'Anotações', icon: BookOpen },
   { id: 'settings', label: 'Configurações', icon: SettingsIcon },
 ];
-
-const normalizeSearchText = (value: string) =>
-  value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim();
 
 export default function App() {
   const [activeModule, setActiveModule] = useState<ModuleType>('overview');
@@ -1226,7 +1220,7 @@ export default function App() {
                     {farmName}
                   </p>
                   <p className="text-[11px] font-semibold text-[#264232] truncate">
-                    VerdeVale OS • Beta v1.0.15
+                    VerdeVale OS • Beta v1.0.16
                   </p>
                 </div>
               </button>

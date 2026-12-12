@@ -1,7 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { Settings as SettingsIcon, Building2, User, RefreshCw, CheckCircle2, Layers } from 'lucide-react';
-import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import {
+  Settings as SettingsIcon,
+  Building2,
+  User,
+  RefreshCw,
+  CheckCircle2,
+  Layers,
+  MapPin,
+  Search,
+  Loader2,
+  X,
+} from 'lucide-react';
+import { deleteField, doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import {
+  CitySearchResult,
+  WeatherLocation,
+  getCachedWeatherLocation,
+  isValidWeatherLocation,
+  searchCity,
+  setCachedWeatherLocation,
+} from '../lib/weather';
 import ConfirmModal from './ConfirmModal';
 
 interface SettingsProps {
@@ -17,6 +36,15 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
   const [farmAreaTotal, setFarmAreaTotal] = useState(() => {
     return localStorage.getItem('agro_farm_area_total') || '1248';
   });
+  const [weatherLocation, setWeatherLocation] = useState<WeatherLocation | null>(() =>
+    getCachedWeatherLocation()
+  );
+  const [cityQuery, setCityQuery] = useState('');
+  const [cityResults, setCityResults] = useState<CitySearchResult[]>([]);
+  const [searchingCities, setSearchingCities] = useState(false);
+  const [citySearchError, setCitySearchError] = useState<string | null>(null);
+  const [hasSearchedCity, setHasSearchedCity] = useState(false);
+
   const [successMsg, setSuccessMsg] = useState('');
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
@@ -45,6 +73,10 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
           setFarmAreaTotal(areaStr);
           localStorage.setItem('agro_farm_area_total', areaStr);
         }
+        if (isValidWeatherLocation(data.weatherLocation)) {
+          setWeatherLocation(data.weatherLocation);
+          setCachedWeatherLocation(data.weatherLocation);
+        }
       },
       (error) => {
         handleFirestoreError(error, OperationType.GET, 'settings/farm');
@@ -53,6 +85,41 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
 
     return () => unsubscribe();
   }, [setFarmName]);
+
+  const runCitySearch = async () => {
+    const trimmed = cityQuery.trim();
+    if (trimmed.length < 2) {
+      setCityResults([]);
+      setHasSearchedCity(false);
+      return;
+    }
+    setSearchingCities(true);
+    setCitySearchError(null);
+    try {
+      const results = await searchCity(trimmed);
+      setCityResults(results);
+      setHasSearchedCity(true);
+    } catch {
+      setCitySearchError('Erro ao buscar cidades. Tente novamente.');
+      setCityResults([]);
+      setHasSearchedCity(true);
+    } finally {
+      setSearchingCities(false);
+    }
+  };
+
+  const handleSelectCity = (city: CitySearchResult) => {
+    const chosen: WeatherLocation = {
+      name: city.displayName,
+      lat: city.lat,
+      lon: city.lon,
+    };
+    setWeatherLocation(chosen);
+    setCityQuery('');
+    setCityResults([]);
+    setHasSearchedCity(false);
+    setCitySearchError(null);
+  };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +134,8 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
           farmName: trimmedFarmName,
           managerName: trimmedManager,
           farmAreaTotal: numericArea,
-          updatedAt: Date.now()
+          weatherLocation: weatherLocation ? weatherLocation : deleteField(),
+          updatedAt: Date.now(),
         },
         { merge: true }
       );
@@ -76,8 +144,8 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
       localStorage.setItem('agro_farm_name', trimmedFarmName);
       localStorage.setItem('agro_manager_name', trimmedManager);
       localStorage.setItem('agro_farm_area_total', String(numericArea));
+      setCachedWeatherLocation(weatherLocation);
 
-      // Dispatch custom event to notify other parts
       window.dispatchEvent(new Event('agro_settings_changed'));
 
       setSuccessMsg('Configurações salvas com sucesso!');
@@ -109,8 +177,12 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
           <SettingsIcon className="w-6 h-6 text-[#00843D] dark:text-[#C7E995]" />
         </div>
         <div>
-          <h3 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">Configurações da Fazenda</h3>
-          <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60">Customize as preferências do painel administrativo</p>
+          <h3 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">
+            Configurações da Fazenda
+          </h3>
+          <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60">
+            Customize as preferências do painel administrativo
+          </p>
         </div>
       </div>
 
@@ -132,7 +204,7 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
               type="text"
               required
               value={farmName}
-              onChange={e => setFarmName(e.target.value)}
+              onChange={(e) => setFarmName(e.target.value)}
               className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D] text-gray-800 dark:text-[#FEF3DF]"
             />
           </div>
@@ -145,7 +217,7 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
               type="text"
               required
               value={managerName}
-              onChange={e => setManagerName(e.target.value)}
+              onChange={(e) => setManagerName(e.target.value)}
               className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D] text-gray-800 dark:text-[#FEF3DF]"
             />
           </div>
@@ -159,9 +231,98 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
               required
               min="0"
               value={farmAreaTotal}
-              onChange={e => setFarmAreaTotal(e.target.value)}
+              onChange={(e) => setFarmAreaTotal(e.target.value)}
               className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D] text-gray-800 dark:text-[#FEF3DF]"
             />
+          </div>
+
+          {/* Cidade da propriedade */}
+          <div className="space-y-2.5 pt-2 border-t border-gray-100 dark:border-[#00843D]/10">
+            <label className="block text-xs font-semibold uppercase text-gray-500 dark:text-[#FEF3DF]/70 flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5" /> Cidade da propriedade
+            </label>
+
+            <div className="flex items-center justify-between gap-2 bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm">
+              <span className="text-gray-800 dark:text-[#FEF3DF] font-medium truncate">
+                {weatherLocation ? weatherLocation.name : 'Nenhuma cidade definida'}
+              </span>
+              {weatherLocation && (
+                <button
+                  type="button"
+                  onClick={() => setWeatherLocation(null)}
+                  title="Remover cidade salva"
+                  aria-label="Remover cidade salva"
+                  className="text-xs text-red-500 hover:text-red-600 font-semibold flex items-center gap-1 shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" /> Remover
+                </button>
+              )}
+            </div>
+
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-[#FEF3DF]/45 pointer-events-none" />
+                <input
+                  type="text"
+                  value={cityQuery}
+                  onChange={(e) => setCityQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      runCitySearch();
+                    }
+                  }}
+                  placeholder="Buscar cidade da propriedade..."
+                  aria-label="Buscar cidade da propriedade"
+                  className="w-full pl-10 pr-3 py-2.5 bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl text-sm focus:outline-none focus:border-[#00843D] text-gray-800 dark:text-[#FEF3DF]"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={runCitySearch}
+                disabled={searchingCities || cityQuery.trim().length < 2}
+                className="px-4 py-2.5 bg-gray-100 dark:bg-white/10 hover:bg-[#00843D]/15 disabled:opacity-50 text-gray-700 dark:text-[#FEF3DF] font-semibold rounded-xl text-sm border border-gray-200 dark:border-[#00843D]/30 transition-colors flex items-center gap-1.5"
+              >
+                {searchingCities ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Buscar'}
+              </button>
+            </div>
+
+            {citySearchError && (
+              <p className="text-xs text-red-600 dark:text-red-400">{citySearchError}</p>
+            )}
+
+            {cityResults.length > 0 && (
+              <div className="border border-gray-200 dark:border-[#00843D]/30 rounded-xl overflow-hidden divide-y divide-gray-100 dark:divide-[#00843D]/15 bg-gray-50 dark:bg-black/20">
+                {cityResults.map((city) => (
+                  <button
+                    key={city.id}
+                    type="button"
+                    onClick={() => handleSelectCity(city)}
+                    className="w-full px-3.5 py-2 text-left hover:bg-[#00843D]/10 dark:hover:bg-[#00843D]/20 transition-colors flex items-center justify-between gap-2 text-sm"
+                  >
+                    <span className="font-medium text-gray-800 dark:text-[#FEF3DF] flex items-center gap-2">
+                      <MapPin className="w-3.5 h-3.5 text-[#00843D] dark:text-[#C7E995] shrink-0" />
+                      {city.displayName}
+                    </span>
+                    {city.country && (
+                      <span className="text-xs text-gray-500 dark:text-[#FEF3DF]/55 shrink-0">
+                        {city.country}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {!searchingCities && hasSearchedCity && cityResults.length === 0 && !citySearchError && (
+              <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60">
+                Nenhuma cidade encontrada para “{cityQuery}”.
+              </p>
+            )}
+
+            <p className="text-[11px] text-gray-500 dark:text-[#FEF3DF]/55">
+              Define a localização padrão usada na Visão Geral e no módulo Clima.
+            </p>
           </div>
         </div>
 

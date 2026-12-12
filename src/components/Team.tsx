@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Users, Plus, Trash2, Edit3, Phone, Briefcase, Mail, Clock, MapPin, UserCheck } from 'lucide-react';
 import ConfirmModal from './ConfirmModal';
+import SearchInput from './SearchInput';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { FarmRole } from '../types';
 import { useFirestoreCollection } from '../lib/useFirestoreCollection';
+import { normalizeSearchText } from '../lib/text';
 
 interface Member {
   id: string;
@@ -36,6 +38,7 @@ export default function Team({ actionSignal }: TeamProps = {}) {
   const [selectedRoleOption, setSelectedRoleOption] = useState<string>('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [memberToDelete, setMemberToDelete] = useState<string | null>(null);
   const [newMember, setNewMember] = useState<Omit<Member, 'id'>>({
     name: '',
@@ -163,6 +166,15 @@ export default function Team({ actionSignal }: TeamProps = {}) {
     ).length;
   };
 
+  const normalizedSearch = normalizeSearchText(searchQuery);
+  const filteredTeam = normalizedSearch
+    ? team.filter((m) =>
+        [m.name, m.role]
+          .filter(Boolean)
+          .some((field) => normalizeSearchText(String(field)).includes(normalizedSearch))
+      )
+    : team;
+
   return (
     <div className="space-y-6">
       {/* Top statistics banners */}
@@ -202,19 +214,41 @@ export default function Team({ actionSignal }: TeamProps = {}) {
         </div>
       </div>
 
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-[#FEF3DF]">Lista de Colaboradores e Especialistas</h3>
-        <button
-          onClick={handleOpenAddModal}
-          className="flex items-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
-        >
-          <Plus className="w-4 h-4" /> Adicionar Integrante
-        </button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Buscar por nome ou cargo..."
+            className="w-full sm:w-64"
+          />
+          <button
+            onClick={handleOpenAddModal}
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30 whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" /> Adicionar Integrante
+          </button>
+        </div>
       </div>
 
       {/* Team Cards Grid */}
+      {normalizedSearch && filteredTeam.length === 0 ? (
+        <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 rounded-3xl p-8 text-center">
+          <p className="text-sm text-gray-600 dark:text-[#FEF3DF]/75 font-medium">
+            Nada encontrado pra '{searchQuery.trim()}'
+          </p>
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            className="mt-3 px-4 py-2 rounded-xl text-xs font-semibold bg-[#00843D]/10 text-[#00843D] dark:text-[#C7E995] hover:bg-[#00843D]/20 transition-colors"
+          >
+            Limpar busca
+          </button>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {team.map((member) => {
+        {filteredTeam.map((member) => {
           const activeTasksCount = getActiveTasksCount(member.name);
           return (
             <div 
@@ -291,6 +325,7 @@ export default function Team({ actionSignal }: TeamProps = {}) {
           );
         })}
       </div>
+      )}
 
       {/* Add / Edit Modal */}
       {showAddModal && (

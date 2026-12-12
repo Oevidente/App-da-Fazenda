@@ -19,6 +19,16 @@ import { collection, doc, onSnapshot, query, where, orderBy, limit } from 'fireb
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { AnimatedNumber } from '../lib/AnimatedNumber';
 import { calculatePeriodComparison, parseInvoiceDateToMs } from '../lib/financialCalculations';
+import {
+  WEATHER_LOCATION_EVENT,
+  WeatherLocation,
+  decodeWMO,
+  fetchWeather,
+  getCachedWeatherLocation,
+  getConditionLabel,
+  isValidWeatherLocation,
+  setCachedWeatherLocation,
+} from '../lib/weather';
 import { Invoice } from '../types';
 
 interface OverviewProps {
@@ -92,14 +102,14 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
     };
   }, [barsReady]);
 
-  // Weather states
-  const [weatherData, setWeatherData] = useState<any>({
-    temp: 28,
-    condition: 'Parcial nublado',
-    humidity: 65,
-    windSpeed: 12,
-    location: 'São Gabriel - RS'
-  });
+  // Weather states (null until loaded from saved farm location or GPS — never hardcoded)
+  const [weatherData, setWeatherData] = useState<{
+    temp: number;
+    condition: string;
+    humidity: number;
+    windSpeed: number;
+    location: string;
+  } | null>(null);
 
   useEffect(() => {
     // Sync farm settings cache fallback
@@ -147,6 +157,58 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
       }
     );
 
+    let activeWeatherRequest = 0;
+    let lastWeatherCoords: { lat: number; lon: number } | null = null;
+    let initialWeatherStarted = false;
+
+    const loadWeatherCoords = async (lat: number, lon: number, locationLabel: string) => {
+      const reqId = ++activeWeatherRequest;
+      lastWeatherCoords = { lat, lon };
+      try {
+        const data = await fetchWeather(lat, lon);
+        if (reqId !== activeWeatherRequest) return;
+        setWeatherData({
+          temp: Math.round(data.current.temperature_2m ?? 0),
+          condition: getConditionLabel(decodeWMO(data.current.weather_code)),
+          humidity: Math.round(data.current.relative_humidity_2m ?? 0),
+          windSpeed: Math.round(data.current.wind_speed_10m ?? 0),
+          location: locationLabel,
+        });
+      } catch {
+        // Keep null or prior state on transient network failure
+      }
+    };
+
+    const tryGpsFallbackWeather = () => {
+      if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          loadWeatherCoords(latitude, longitude, 'Sua localização');
+        },
+        () => {
+          // Leave weatherData null so card prompts "Defina o local no Clima"
+        }
+      );
+    };
+
+    const cachedLoc = getCachedWeatherLocation();
+    if (cachedLoc) {
+      initialWeatherStarted = true;
+      loadWeatherCoords(cachedLoc.lat, cachedLoc.lon, cachedLoc.name);
+    }
+
+    const handleWeatherLocationEvent = () => {
+      const nextLoc = getCachedWeatherLocation();
+      if (nextLoc) {
+        initialWeatherStarted = true;
+        loadWeatherCoords(nextLoc.lat, nextLoc.lon, nextLoc.name);
+      }
+    };
+    window.addEventListener(WEATHER_LOCATION_EVENT, handleWeatherLocationEvent);
+
     const unsubSettings = onSnapshot(
       doc(db, 'settings', 'farm'),
       (snap) => {
@@ -157,10 +219,41 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
             setFarmAreaTotal(areaStr);
             localStorage.setItem('agro_farm_area_total', areaStr);
           }
+          if (isValidWeatherLocation(data.weatherLocation)) {
+            const remoteLoc: WeatherLocation = data.weatherLocation;
+            const prevCached = getCachedWeatherLocation();
+            if (
+              !prevCached ||
+              prevCached.lat !== remoteLoc.lat ||
+              prevCached.lon !== remoteLoc.lon ||
+              prevCached.name !== remoteLoc.name
+            ) {
+              setCachedWeatherLocation(remoteLoc);
+            }
+            if (
+              !initialWeatherStarted ||
+              !lastWeatherCoords ||
+              lastWeatherCoords.lat !== remoteLoc.lat ||
+              lastWeatherCoords.lon !== remoteLoc.lon
+            ) {
+              initialWeatherStarted = true;
+              loadWeatherCoords(remoteLoc.lat, remoteLoc.lon, remoteLoc.name);
+            }
+            return;
+          }
+        }
+
+        if (!initialWeatherStarted) {
+          initialWeatherStarted = true;
+          tryGpsFallbackWeather();
         }
       },
       (error) => {
         handleFirestoreError(error, OperationType.GET, 'settings/farm');
+        if (!initialWeatherStarted) {
+          initialWeatherStarted = true;
+          tryGpsFallbackWeather();
+        }
       }
     );
 
@@ -291,27 +384,8 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
       setMonthlyFinancials(series);
     }, () => {});
 
-    // Try finding real GPS weather
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=auto`);
-          const data = await res.json();
-          if (data && data.current) {
-            setWeatherData({
-              temp: Math.round(data.current.temperature_2m ?? 0),
-              condition: 'Tempo Real',
-              humidity: Math.round(data.current.relative_humidity_2m ?? 0),
-              windSpeed: Math.round(data.current.wind_speed_10m ?? 0),
-              location: 'Sua Localização'
-            });
-          }
-        } catch (e) {}
-      }, () => {});
-    }
-
     return () => {
+      activeWeatherRequest += 1;
       unsubTasks();
       unsubCrops();
       unsubUnits();
@@ -323,6 +397,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
       unsubMachinery();
       unsubInvoices();
       window.removeEventListener('agro_settings_changed', updateSettingsData);
+      window.removeEventListener(WEATHER_LOCATION_EVENT, handleWeatherLocationEvent);
     };
   }, []);
 
@@ -508,12 +583,28 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
             </div>
           </div>
           <div className="w-full">
-            <h4 className="text-xl md:text-2xl font-extrabold tracking-tight text-[#183028]">
-              <AnimatedNumber value={Number(weatherData.temp) || 0} suffix="°C" />
-            </h4>
-            <p className="text-[11px] text-[#183028] mt-1 font-bold uppercase truncate">
-              {weatherData.condition}
-            </p>
+            {weatherData ? (
+              <>
+                <h4 className="text-xl md:text-2xl font-extrabold tracking-tight text-[#183028]">
+                  <AnimatedNumber value={weatherData.temp} suffix="°C" />
+                </h4>
+                <p className="text-[11px] text-[#183028] mt-1 font-bold uppercase truncate">
+                  {weatherData.condition} • {weatherData.humidity}% u.r.
+                </p>
+                <p className="text-[10px] text-[#183028]/75 font-semibold truncate">
+                  {weatherData.location}
+                </p>
+              </>
+            ) : (
+              <>
+                <h4 className="text-xl md:text-2xl font-extrabold tracking-tight text-[#183028]">
+                  --°C
+                </h4>
+                <p className="text-[11px] text-[#183028] mt-1 font-bold leading-snug">
+                  Defina o local no Clima
+                </p>
+              </>
+            )}
           </div>
         </button>
 
