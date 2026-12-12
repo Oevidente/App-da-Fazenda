@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, Calendar, CheckSquare, Plus, Car, X, Trash2, Edit3, CheckCircle2, Circle } from 'lucide-react';
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
-
 import PlanningSection from './PlanningSection';
+import ConfirmModal from './ConfirmModal';
 
 interface LogisticsProps {
   actionSignal?: { action: string; seq: number } | null;
@@ -26,6 +26,19 @@ export default function Logistics({ actionSignal }: LogisticsProps = {}) {
   const [editTripData, setEditTripData] = useState({ destination: '', date: '', time: '' });
 
   const [newItemTexts, setNewItemTexts] = useState<Record<string, string>>({});
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    type: 'trip' | 'item' | null;
+    id: string | null;
+    title: string;
+    description: string;
+  }>({
+    isOpen: false,
+    type: null,
+    id: null,
+    title: '',
+    description: ''
+  });
 
   useEffect(() => {
     const handleOpenTrip = () => {
@@ -95,16 +108,53 @@ export default function Logistics({ actionSignal }: LogisticsProps = {}) {
     }
   };
 
-  const handleDeleteTrip = async (id: string) => {
+  const requestDeleteTrip = (trip: any) => {
+    const itemsCount = checklist.filter(item => item.tripId === trip.id).length;
+    setDeleteConfirm({
+      isOpen: true,
+      type: 'trip',
+      id: trip.id,
+      title: 'Excluir Viagem',
+      description: itemsCount > 0
+        ? `Tem certeza que deseja excluir a viagem para "${trip.destination}"? Todos os ${itemsCount} item(ns) do checklist desta viagem também serão excluídos.`
+        : `Tem certeza que deseja excluir a viagem para "${trip.destination}"? Esta ação não poderá ser desfeita.`
+    });
+  };
+
+  const requestDeleteItem = (item: any) => {
+    setDeleteConfirm({
+      isOpen: true,
+      type: 'item',
+      id: item.id,
+      title: 'Excluir Item do Checklist',
+      description: `Tem certeza que deseja excluir o item "${item.item}" do checklist?`
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteConfirm.id || !deleteConfirm.type) return;
     try {
-      await deleteDoc(doc(db, 'logisticsTrips', id));
-      // Also delete associated checklist items
-      const itemsToDelete = checklist.filter(item => item.tripId === id);
-      for (const item of itemsToDelete) {
-        await deleteDoc(doc(db, 'logisticsChecklist', item.id));
+      if (deleteConfirm.type === 'trip') {
+        const tripId = deleteConfirm.id;
+        await deleteDoc(doc(db, 'logisticsTrips', tripId));
+        const itemsToDelete = checklist.filter(item => item.tripId === tripId);
+        for (const item of itemsToDelete) {
+          await deleteDoc(doc(db, 'logisticsChecklist', item.id));
+        }
+        if (editingTripId === tripId) {
+          setEditingTripId(null);
+        }
+      } else if (deleteConfirm.type === 'item') {
+        await deleteDoc(doc(db, 'logisticsChecklist', deleteConfirm.id));
       }
     } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `logisticsTrips/${id}`);
+      handleFirestoreError(
+        error,
+        OperationType.DELETE,
+        `${deleteConfirm.type === 'trip' ? 'logisticsTrips' : 'logisticsChecklist'}/${deleteConfirm.id}`
+      );
+    } finally {
+      setDeleteConfirm({ isOpen: false, type: null, id: null, title: '', description: '' });
     }
   };
 
@@ -134,14 +184,6 @@ export default function Logistics({ actionSignal }: LogisticsProps = {}) {
       }
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, `logisticsChecklist/${id}`);
-    }
-  };
-
-  const handleDeleteItem = async (id: string) => {
-    try {
-      await deleteDoc(doc(db, 'logisticsChecklist', id));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `logisticsChecklist/${id}`);
     }
   };
 
@@ -201,7 +243,7 @@ export default function Logistics({ actionSignal }: LogisticsProps = {}) {
               </form>
             ) : (
               <>
-                <div className="flex justify-between items-start mb-6">
+                <div className="flex justify-between items-start mb-4">
                   <div>
                     <h3 className="text-xl font-semibold text-gray-800 dark:text-white flex items-center gap-2">
                       <MapPin className="w-5 h-5 text-blue-400" />
@@ -216,12 +258,26 @@ export default function Logistics({ actionSignal }: LogisticsProps = {}) {
                   </div>
                 </div>
                 
-                <div className="opacity-100 md:opacity-0 md:group-hover:opacity-100 transition absolute top-4 right-16 flex items-center gap-1">
-                  <button onClick={() => startEditingTrip(trip)} className="text-blue-400 hover:bg-blue-400/20 p-2 rounded-lg transition-colors">
-                    <Edit3 className="w-4 h-4" />
+                <div className="flex items-center justify-end gap-2 mb-4">
+                  <button
+                    type="button"
+                    onClick={() => startEditingTrip(trip)}
+                    title="Editar viagem"
+                    aria-label={`Editar viagem para ${trip.destination}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 transition-colors"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Editar</span>
                   </button>
-                  <button onClick={() => handleDeleteTrip(trip.id)} className="text-red-400 hover:bg-red-400/20 p-2 rounded-lg transition-colors">
-                    <Trash2 className="w-4 h-4" />
+                  <button
+                    type="button"
+                    onClick={() => requestDeleteTrip(trip)}
+                    title="Excluir viagem"
+                    aria-label={`Excluir viagem para ${trip.destination}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Excluir</span>
                   </button>
                 </div>
               </>
@@ -259,8 +315,15 @@ export default function Logistics({ actionSignal }: LogisticsProps = {}) {
                         {item.item}
                       </span>
                     </div>
-                    <button onClick={() => handleDeleteItem(item.id)} className="opacity-100 md:opacity-0 md:group-hover/item:opacity-100 text-red-400 hover:bg-red-400/20 p-1 rounded-md transition-all shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => requestDeleteItem(item)}
+                      title="Excluir item"
+                      aria-label={`Excluir item ${item.item}`}
+                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-red-500 dark:text-red-400 hover:bg-red-500/15 rounded-md transition-all shrink-0"
+                    >
                       <Trash2 className="w-3.5 h-3.5" />
+                      <span>Excluir</span>
                     </button>
                   </div>
                 ))}
@@ -274,6 +337,15 @@ export default function Logistics({ actionSignal }: LogisticsProps = {}) {
       <div className="mt-8">
         <PlanningSection moduleName="logistics" />
       </div>
+
+      <ConfirmModal
+        isOpen={deleteConfirm.isOpen}
+        title={deleteConfirm.title}
+        description={deleteConfirm.description}
+        confirmText="Sim, Excluir"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteConfirm({ isOpen: false, type: null, id: null, title: '', description: '' })}
+      />
     </div>
   );
 }

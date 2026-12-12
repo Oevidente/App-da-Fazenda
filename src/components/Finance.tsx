@@ -26,15 +26,17 @@ import {
   ArrowUpCircle,
   Download,
   BarChart3,
-  FileCheck
+  FileCheck,
+  Edit3
 } from 'lucide-react';
 import { Worker, Invoice, CashClosing } from '../types';
-import { collection, onSnapshot, addDoc, deleteDoc, doc, query, orderBy, limit } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy, limit } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import DailyRatesSection from './DailyRatesSection';
 import QuickInvoiceScanner, { ScannedInvoiceData } from './QuickInvoiceScanner';
 import FinanceDashboard from './FinanceDashboard';
 import ReportsCenter from './ReportsCenter';
+import ConfirmModal from './ConfirmModal';
 
 const CATEGORIES = [
   'Ração & Nutrição',
@@ -73,6 +75,8 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
   // Invoices state
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [showAddInvoice, setShowAddInvoice] = useState(false);
+  const [editingInvoiceId, setEditingInvoiceId] = useState<string | null>(null);
+  const [invoiceFormError, setInvoiceFormError] = useState<string | null>(null);
   const [showScanner, setShowScanner] = useState(false);
   const [scannedSuccessBanner, setScannedSuccessBanner] = useState(false);
   const [previewReceiptImage, setPreviewReceiptImage] = useState<string | null>(null);
@@ -102,6 +106,7 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
   // Cash Closings state
   const [closings, setClosings] = useState<CashClosing[]>([]);
   const [isClosingCash, setIsClosingCash] = useState(false);
+  const [editingClosingId, setEditingClosingId] = useState<string | null>(null);
   const [newClosing, setNewClosing] = useState({ 
     date: todayStr, 
     totalIncome: 0, 
@@ -113,21 +118,33 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
     const handleOpenWorkers = () => {
       setActiveTab('daily');
       setIsClosingCash(false);
+      setEditingClosingId(null);
       setShowAddInvoice(false);
+      setEditingInvoiceId(null);
     };
     const handleOpenCash = () => {
       setActiveTab('cash');
+      setEditingClosingId(null);
+      setNewClosing({ date: todayStr, totalIncome: 0, totalExpense: 0, notes: '' });
       setIsClosingCash(true);
       setShowAddInvoice(false);
+      setEditingInvoiceId(null);
     };
     const handleOpenInvoices = () => {
       setActiveTab('invoices');
+      setEditingInvoiceId(null);
+      setInvoiceFormError(null);
+      setNewInvoice(initialInvoiceForm);
       setShowAddInvoice(true);
       setIsClosingCash(false);
+      setEditingClosingId(null);
     };
     const handleCloseAll = () => {
       setIsClosingCash(false);
+      setEditingClosingId(null);
       setShowAddInvoice(false);
+      setEditingInvoiceId(null);
+      setInvoiceFormError(null);
     };
 
     window.addEventListener('tour-open-finance-workers', handleOpenWorkers);
@@ -157,6 +174,8 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
           paymentMethod: data.paymentMethod || 'Pix',
           notes: data.notes || data.description || '',
           receiptUrl: data.receiptUrl || '',
+          workerPaymentId: data.workerPaymentId || undefined,
+          animalId: data.animalId || undefined,
           createdAt: data.createdAt || Date.now(),
         } as Invoice;
       });
@@ -192,10 +211,14 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
       onTabChange?.('invoices');
       setShowScanner(true);
       setShowAddInvoice(false);
+      setEditingInvoiceId(null);
       setIsClosingCash(false);
+      setEditingClosingId(null);
     } else if (actionSignal.action === 'new-invoice') {
       setActiveTab('invoices');
       onTabChange?.('invoices');
+      setEditingInvoiceId(null);
+      setInvoiceFormError(null);
       setNewInvoice(initialInvoiceForm);
       setShowAddInvoice(true);
       setShowScanner(false);
@@ -203,49 +226,90 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
     } else if (actionSignal.action === 'close-cash') {
       setActiveTab('cash');
       onTabChange?.('cash');
+      setEditingClosingId(null);
+      setNewClosing({ date: todayStr, totalIncome: 0, totalExpense: 0, notes: '' });
       setIsClosingCash(true);
       setShowAddInvoice(false);
+      setEditingInvoiceId(null);
     }
   }, [actionSignal]);
 
-  // Save new invoice to Firestore
-  const handleAddInvoice = async (e: React.FormEvent) => {
+  const resetInvoiceForm = () => {
+    setEditingInvoiceId(null);
+    setInvoiceFormError(null);
+    setNewInvoice(initialInvoiceForm);
+    setShowAddInvoice(false);
+    setScannedSuccessBanner(false);
+  };
+
+  const startEditInvoice = (invoice: Invoice) => {
+    if (invoice.workerPaymentId || !invoice.id) return;
+    setEditingInvoiceId(invoice.id);
+    setInvoiceFormError(null);
+    setScannedSuccessBanner(false);
+    setNewInvoice({
+      movementType: invoice.movementType || 'Saída',
+      issueDate: invoice.issueDate || todayStr,
+      paymentDate: invoice.paymentDate || todayStr,
+      documentNumber: invoice.documentNumber === 'N/A' ? '' : (invoice.documentNumber || ''),
+      partyName: invoice.partyName || '',
+      category: invoice.category || 'Outras Entradas/Saídas',
+      totalAmount: Number(invoice.totalAmount || 0),
+      paymentMethod: invoice.paymentMethod || 'Pix',
+      notes: invoice.notes || '',
+      receiptUrl: invoice.receiptUrl || '',
+    });
+    setShowAddInvoice(true);
+  };
+
+  // Save new or edited invoice to Firestore
+  const handleSaveInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newInvoice.partyName || !newInvoice.partyName.trim()) {
-      alert('Por favor, informe o Fornecedor ou Cliente da Nota Fiscal.');
+      setInvoiceFormError('Por favor, informe o Fornecedor ou Cliente da Nota Fiscal.');
       return;
     }
     if (!newInvoice.totalAmount || Number(newInvoice.totalAmount) <= 0) {
-      alert('Por favor, informe um Valor Total válido em R$.');
+      setInvoiceFormError('Por favor, informe um Valor Total válido em R$.');
       return;
     }
 
-    try {
-      await addDoc(collection(db, 'invoices'), {
-        movementType: newInvoice.movementType,
-        issueDate: newInvoice.issueDate,
-        paymentDate: newInvoice.paymentDate,
-        documentNumber: newInvoice.documentNumber || 'N/A',
-        partyName: newInvoice.partyName.trim(),
-        category: newInvoice.category,
-        totalAmount: Number(newInvoice.totalAmount),
-        paymentMethod: newInvoice.paymentMethod,
-        notes: newInvoice.notes || '',
-        
-        // Mantidos para compatibilidade retroativa
-        description: `${newInvoice.partyName} - ${newInvoice.documentNumber}`,
-        value: Number(newInvoice.totalAmount),
-        type: newInvoice.movementType === 'Entrada' ? 'Receita' : 'Despesa',
-        date: newInvoice.paymentDate,
-        createdAt: Date.now()
-      });
+    setInvoiceFormError(null);
+    const docNum = (newInvoice.documentNumber || '').trim() || 'N/A';
+    const party = newInvoice.partyName.trim();
+    const amount = Number(newInvoice.totalAmount);
 
-      // Reset form and close box
-      setNewInvoice(initialInvoiceForm);
-      setShowAddInvoice(false);
-      setScannedSuccessBanner(false);
+    const payload = {
+      movementType: newInvoice.movementType,
+      issueDate: newInvoice.issueDate,
+      paymentDate: newInvoice.paymentDate,
+      documentNumber: docNum,
+      partyName: party,
+      category: newInvoice.category,
+      totalAmount: amount,
+      paymentMethod: newInvoice.paymentMethod,
+      notes: newInvoice.notes || '',
+
+      // Mantidos para compatibilidade retroativa
+      description: `${party} - ${docNum}`,
+      value: amount,
+      type: newInvoice.movementType === 'Entrada' ? 'Receita' : 'Despesa',
+      date: newInvoice.paymentDate,
+    };
+
+    try {
+      if (editingInvoiceId) {
+        await updateDoc(doc(db, 'invoices', editingInvoiceId), payload);
+      } else {
+        await addDoc(collection(db, 'invoices'), {
+          ...payload,
+          createdAt: Date.now()
+        });
+      }
+
+      resetInvoiceForm();
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, 'invoices');
+      handleFirestoreError(error, editingInvoiceId ? OperationType.UPDATE : OperationType.CREATE, editingInvoiceId ? `invoices/${editingInvoiceId}` : 'invoices');
     }
   };
 
@@ -265,10 +329,11 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
   });
 
   const requestDeleteInvoice = (invoice: Invoice) => {
+    if (invoice.workerPaymentId || !invoice.id) return;
     setDeleteConfirmModal({
       isOpen: true,
       type: 'invoice',
-      id: invoice.id || null,
+      id: invoice.id,
       title: 'Excluir Nota Fiscal / Recibo',
       description: `Tem certeza que deseja excluir o lançamento de "${invoice.partyName}" (Doc: ${invoice.documentNumber}) no valor de R$ ${Number(invoice.totalAmount || 0).toFixed(2)}? Esta ação não poderá ser desfeita.`
     });
@@ -289,8 +354,14 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
     try {
       if (deleteConfirmModal.type === 'invoice') {
         await deleteDoc(doc(db, 'invoices', deleteConfirmModal.id));
+        if (editingInvoiceId === deleteConfirmModal.id) {
+          resetInvoiceForm();
+        }
       } else if (deleteConfirmModal.type === 'closing') {
         await deleteDoc(doc(db, 'cashClosings', deleteConfirmModal.id));
+        if (editingClosingId === deleteConfirmModal.id) {
+          resetClosingForm();
+        }
       }
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, `${deleteConfirmModal.type === 'invoice' ? 'invoices' : 'cashClosings'}/${deleteConfirmModal.id}`);
@@ -301,6 +372,8 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
 
   // Handler for quick scanner completion
   const handleScanComplete = (scannedData: ScannedInvoiceData) => {
+    setEditingInvoiceId(null);
+    setInvoiceFormError(null);
     setNewInvoice({
       movementType: scannedData.movementType,
       issueDate: scannedData.issueDate,
@@ -318,23 +391,47 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
     setScannedSuccessBanner(true);
   };
 
+  const resetClosingForm = () => {
+    setEditingClosingId(null);
+    setIsClosingCash(false);
+    setNewClosing({ date: todayStr, totalIncome: 0, totalExpense: 0, notes: '' });
+  };
+
+  const startEditClosing = (closing: CashClosing) => {
+    if (!closing.id) return;
+    setEditingClosingId(closing.id);
+    setNewClosing({
+      date: closing.date || todayStr,
+      totalIncome: Number(closing.totalIncome || 0),
+      totalExpense: Number(closing.totalExpense || 0),
+      notes: closing.notes || '',
+    });
+    setIsClosingCash(true);
+  };
+
   // Cash Closing Save
   const handleCloseCash = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const balance = Number(newClosing.totalIncome) - Number(newClosing.totalExpense);
-      await addDoc(collection(db, 'cashClosings'), {
+      const payload = {
         date: newClosing.date,
         totalIncome: Number(newClosing.totalIncome),
         totalExpense: Number(newClosing.totalExpense),
         balance,
         notes: newClosing.notes || '',
-        createdAt: Date.now()
-      });
-      setIsClosingCash(false);
-      setNewClosing({ date: todayStr, totalIncome: 0, totalExpense: 0, notes: '' });
+      };
+      if (editingClosingId) {
+        await updateDoc(doc(db, 'cashClosings', editingClosingId), payload);
+      } else {
+        await addDoc(collection(db, 'cashClosings'), {
+          ...payload,
+          createdAt: Date.now()
+        });
+      }
+      resetClosingForm();
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, 'cashClosings');
+      handleFirestoreError(error, editingClosingId ? OperationType.UPDATE : OperationType.CREATE, editingClosingId ? `cashClosings/${editingClosingId}` : 'cashClosings');
     }
   };
 
@@ -498,7 +595,15 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
               <p className="text-xs text-gray-500 dark:text-white/60 mt-0.5">Acompanhamento e apuração física e bancária do caixa diário da fazenda.</p>
             </div>
             <button 
-              onClick={() => setIsClosingCash(!isClosingCash)} 
+              onClick={() => {
+                if (isClosingCash) {
+                  resetClosingForm();
+                } else {
+                  setEditingClosingId(null);
+                  setNewClosing({ date: todayStr, totalIncome: 0, totalExpense: 0, notes: '' });
+                  setIsClosingCash(true);
+                }
+              }} 
               className="text-xs text-emerald-400 font-semibold border border-emerald-500/30 px-4 py-2.5 rounded-xl hover:bg-emerald-500/10 transition flex items-center gap-1.5"
             >
               {isClosingCash ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -511,7 +616,7 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
               
               <div className="flex justify-between items-center flex-wrap gap-2">
                 <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Coins className="w-4 h-4" /> Novo Lançamento de Caixa
+                  <Coins className="w-4 h-4" /> {editingClosingId ? 'Editar Fechamento de Caixa' : 'Novo Lançamento de Caixa'}
                 </span>
                 
                 <button
@@ -571,7 +676,7 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
                 />
               </div>
 
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <div className="text-xs">
                   <span className="text-gray-500 dark:text-white/60">Saldo Líquido: </span>
                   <span className={`font-mono font-semibold ${newClosing.totalIncome - newClosing.totalExpense >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
@@ -579,9 +684,18 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
                   </span>
                 </div>
 
-                <button type="submit" className="bg-emerald-600 border border-emerald-500 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-xl text-xs font-semibold transition">
-                  Salvar Fechamento de Caixa
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={resetClosingForm}
+                    className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-semibold text-gray-600 dark:text-white/70 hover:bg-gray-200/50 dark:hover:bg-white/10 transition"
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" className="bg-emerald-600 border border-emerald-500 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-xl text-xs font-semibold transition">
+                    {editingClosingId ? 'Salvar alterações' : 'Salvar Fechamento de Caixa'}
+                  </button>
+                </div>
               </div>
             </form>
           )}
@@ -610,9 +724,28 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
                   <p className="text-[11px] text-gray-500 dark:text-white/50 italic line-clamp-2 pt-1">{closing.notes}</p>
                 )}
 
-                <button onClick={() => requestDeleteClosing(closing)} className="absolute top-2 right-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition bg-red-500 text-white p-1 rounded-full shadow-lg">
-                  <X className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-200 dark:border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => startEditClosing(closing)}
+                    title="Editar fechamento de caixa"
+                    aria-label={`Editar fechamento do dia ${closing.date}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 transition"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Editar</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => requestDeleteClosing(closing)}
+                    title="Excluir fechamento de caixa"
+                    aria-label={`Excluir fechamento do dia ${closing.date}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Excluir</span>
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -647,9 +780,15 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
 
               <button 
                 onClick={() => {
-                  setNewInvoice(initialInvoiceForm);
-                  setShowAddInvoice(!showAddInvoice);
-                  setScannedSuccessBanner(false);
+                  if (showAddInvoice) {
+                    resetInvoiceForm();
+                  } else {
+                    setEditingInvoiceId(null);
+                    setInvoiceFormError(null);
+                    setNewInvoice(initialInvoiceForm);
+                    setShowAddInvoice(true);
+                    setScannedSuccessBanner(false);
+                  }
                 }} 
                 className="text-xs text-gray-800 dark:text-white font-semibold bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/20 px-4 py-2 rounded-xl hover:bg-white/20 transition flex items-center gap-1.5"
               >
@@ -698,7 +837,7 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
 
           {/* Add / Edit Invoice Form */}
           {showAddInvoice && (
-            <form id="tour-finance-invoice-form" onSubmit={handleAddInvoice} className="bg-gray-50 dark:bg-black/40 p-5 rounded-2xl border border-emerald-500/30 space-y-4 animate-in fade-in duration-300">
+            <form id="tour-finance-invoice-form" onSubmit={handleSaveInvoice} className="bg-gray-50 dark:bg-black/40 p-5 rounded-2xl border border-emerald-500/30 space-y-4 animate-in fade-in duration-300">
               
               {scannedSuccessBanner && (
                 <div className="p-3 bg-emerald-500/20 border border-emerald-500/40 rounded-xl flex items-center gap-2 text-emerald-300 text-xs font-semibold">
@@ -707,9 +846,15 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
                 </div>
               )}
 
+              {invoiceFormError && (
+                <div className="p-3 bg-red-500/15 border border-red-500/40 rounded-xl text-red-600 dark:text-red-300 text-xs font-semibold">
+                  {invoiceFormError}
+                </div>
+              )}
+
               <div className="flex items-center justify-between border-b border-gray-200 dark:border-white/10 pb-2">
                 <span className="text-xs font-semibold text-gray-800 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-                  <Receipt className="w-4 h-4 text-emerald-400" /> Formatos & Dados da Nota Fiscal
+                  <Receipt className="w-4 h-4 text-emerald-400" /> {editingInvoiceId ? 'Editar Nota Fiscal' : 'Formatos & Dados da Nota Fiscal'}
                 </span>
                 <span className="text-[11px] text-gray-500 dark:text-white/50">Campos obrigatórios (*)</span>
               </div>
@@ -835,13 +980,13 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
               <div className="flex justify-end gap-3 pt-2">
                 <button 
                   type="button" 
-                  onClick={() => setShowAddInvoice(false)}
+                  onClick={resetInvoiceForm}
                   className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-semibold text-gray-600 dark:text-white/70 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10 transition"
                 >
                   Cancelar
                 </button>
-                <button type="submit" className="bg-emerald-600 border border-emerald-500 hover:bg-emerald-500 text-gray-800 dark:text-white px-6 py-2.5 rounded-xl text-xs font-semibold transition shadow-lg">
-                  Salvar Nota Fiscal
+                <button type="submit" className="bg-emerald-600 border border-emerald-500 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-xl text-xs font-semibold transition shadow-lg">
+                  {editingInvoiceId ? 'Salvar alterações' : 'Salvar Nota Fiscal'}
                 </button>
               </div>
             </form>
@@ -928,7 +1073,7 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
                     </p>
                   )}
 
-                  <div className="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-white/10 text-[11px] text-gray-500 dark:text-white/60">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-200 dark:border-white/10 text-[11px] text-gray-500 dark:text-white/60">
                     <div className="flex items-center gap-2">
                       <span className="bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 px-2 py-0.5 rounded-md text-[10px]">
                         {invoice.category}
@@ -936,13 +1081,34 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
                       <span className="text-emerald-400 font-mono">{invoice.paymentMethod}</span>
                     </div>
 
-                    <button 
-                      onClick={() => requestDeleteInvoice(invoice)} 
-                      className="p-1 text-red-400 hover:bg-red-400/20 rounded-lg transition"
-                      title="Excluir nota"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {invoice.workerPaymentId ? (
+                      <span className="text-[11px] text-amber-600 dark:text-amber-300/90 font-medium">
+                        Lançamento gerado pelas Diárias Rurais. Altere pela tela de Diárias.
+                      </span>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => startEditInvoice(invoice)}
+                          title="Editar nota"
+                          aria-label={`Editar nota ${invoice.partyName}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 transition"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Editar</span>
+                        </button>
+                        <button 
+                          type="button"
+                          onClick={() => requestDeleteInvoice(invoice)} 
+                          title="Excluir nota"
+                          aria-label={`Excluir nota ${invoice.partyName}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 transition"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Excluir</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))
@@ -1022,13 +1188,34 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
 
                       {/* Actions */}
                       <td className="py-3 px-4 text-center">
-                        <button 
-                          onClick={() => requestDeleteInvoice(invoice)} 
-                          className="text-red-400 hover:bg-red-400/20 p-1.5 rounded-lg transition"
-                          title="Excluir nota"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {invoice.workerPaymentId ? (
+                          <span className="inline-block max-w-[200px] text-[11px] leading-snug text-amber-600 dark:text-amber-300/90 font-medium">
+                            Lançamento gerado pelas Diárias Rurais. Altere pela tela de Diárias.
+                          </span>
+                        ) : (
+                          <div className="inline-flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => startEditInvoice(invoice)}
+                              title="Editar nota"
+                              aria-label={`Editar nota ${invoice.partyName}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 transition"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                              <span>Editar</span>
+                            </button>
+                            <button 
+                              type="button"
+                              onClick={() => requestDeleteInvoice(invoice)} 
+                              title="Excluir nota"
+                              aria-label={`Excluir nota ${invoice.partyName}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 transition"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Excluir</span>
+                            </button>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -1039,44 +1226,14 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
         </div>
       )}
 
-      {/* Modal de Confirmação de Exclusão (In-App) */}
-      {deleteConfirmModal.isOpen && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-slate-900 border border-red-500/40 rounded-3xl max-w-md w-full p-6 text-gray-800 dark:text-white shadow-2xl space-y-5">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-red-500/20 text-red-400 rounded-2xl border border-red-500/30 shrink-0">
-                <Trash2 className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-white">{deleteConfirmModal.title}</h3>
-                <p className="text-xs text-gray-500 dark:text-white/60">Confirmação de Exclusão</p>
-              </div>
-            </div>
-
-            <p className="text-sm text-gray-700 dark:text-white/80 bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/10 p-4 rounded-2xl leading-relaxed">
-              {deleteConfirmModal.description}
-            </p>
-
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-gray-200 dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => setDeleteConfirmModal({ isOpen: false, type: null, id: null, title: '', description: '' })}
-                className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-semibold text-gray-700 dark:text-white/80 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10 hover:text-gray-800 dark:text-white transition"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-red-900/40 border border-red-500/50"
-              >
-                <Trash2 className="w-4 h-4" />
-                Sim, Excluir
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={deleteConfirmModal.isOpen}
+        title={deleteConfirmModal.title}
+        description={deleteConfirmModal.description}
+        confirmText="Sim, Excluir"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteConfirmModal({ isOpen: false, type: null, id: null, title: '', description: '' })}
+      />
 
     </div>
   );

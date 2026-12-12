@@ -1302,7 +1302,7 @@ export default function App() {
                     {farmName}
                   </p>
                   <p className="text-[11px] font-semibold text-[#264232] truncate">
-                    VerdeVale OS • Beta v1.0.11
+                    VerdeVale OS • Beta v1.0.12
                   </p>
                 </div>
               </button>

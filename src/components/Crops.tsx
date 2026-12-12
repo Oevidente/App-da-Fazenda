@@ -1,8 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Sprout, Calendar, TrendingUp, DollarSign, Layers, Plus, Trash2, ArrowRight, Gauge, Droplets, Leaf } from 'lucide-react';
-import { collection, onSnapshot, addDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
+import { Sprout, Calendar, TrendingUp, DollarSign, Layers, Plus, Trash2, ArrowRight, Gauge, Droplets, Leaf, Edit3 } from 'lucide-react';
+import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import ConfirmModal from './ConfirmModal';
+
+const CROP_STAGES: CropCycle['stage'][] = [
+  'Preparo de Solo',
+  'Plantio',
+  'Emergência',
+  'Desenvolvimento',
+  'Floração',
+  'Colheita',
+  'Finalizado',
+];
 
 interface CropCycle {
   id: string;
@@ -23,14 +33,10 @@ interface CropsProps {
 export default function Crops({ actionSignal }: CropsProps = {}) {
   const [crops, setCrops] = useState<CropCycle[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
-
-  useEffect(() => {
-    if (actionSignal?.action === 'new-crop') {
-      setShowAddModal(true);
-    }
-  }, [actionSignal]);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [cropToDelete, setCropToDelete] = useState<string | null>(null);
-  const [newCrop, setNewCrop] = useState<Omit<CropCycle, 'id'>>({
+
+  const emptyCropForm: Omit<CropCycle, 'id'> = {
     name: '',
     cropType: 'Soja',
     area: 0,
@@ -39,7 +45,20 @@ export default function Crops({ actionSignal }: CropsProps = {}) {
     expectedYield: 0,
     startDate: new Date().toISOString().split('T')[0],
     notes: ''
-  });
+  };
+
+  const [newCrop, setNewCrop] = useState<Omit<CropCycle, 'id'>>(emptyCropForm);
+
+  useEffect(() => {
+    if (actionSignal?.action === 'new-crop') {
+      setEditingId(null);
+      setNewCrop({
+        ...emptyCropForm,
+        startDate: new Date().toISOString().split('T')[0]
+      });
+      setShowAddModal(true);
+    }
+  }, [actionSignal]);
 
   useEffect(() => {
     const q = query(collection(db, 'crops'), orderBy('createdAt', 'desc'));
@@ -66,37 +85,79 @@ export default function Crops({ actionSignal }: CropsProps = {}) {
     return () => unsubscribe();
   }, []);
 
-  const handleAddCrop = async (e: React.FormEvent) => {
+  const resetCropModal = () => {
+    setEditingId(null);
+    setNewCrop({
+      name: '',
+      cropType: 'Soja',
+      area: 0,
+      stage: 'Plantio',
+      soilMoisture: 70,
+      expectedYield: 0,
+      startDate: new Date().toISOString().split('T')[0],
+      notes: ''
+    });
+    setShowAddModal(false);
+  };
+
+  const startEditCrop = (crop: CropCycle) => {
+    setEditingId(crop.id);
+    setNewCrop({
+      name: crop.name,
+      cropType: crop.cropType,
+      area: crop.area,
+      stage: crop.stage,
+      soilMoisture: crop.soilMoisture,
+      expectedYield: crop.expectedYield,
+      startDate: crop.startDate,
+      notes: crop.notes || ''
+    });
+    setShowAddModal(true);
+  };
+
+  const handleSaveCrop = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCrop.name.trim()) return;
 
-    try {
-      await addDoc(collection(db, 'crops'), {
-        name: newCrop.name,
-        cropType: newCrop.cropType,
-        area: Number(newCrop.area),
-        stage: newCrop.stage,
-        soilMoisture: Number(newCrop.soilMoisture),
-        expectedYield: Number(newCrop.expectedYield),
-        startDate: newCrop.startDate,
-        notes: newCrop.notes,
-        status: newCrop.stage, // compatibility field
-        createdAt: Date.now()
-      });
+    const payload = {
+      name: newCrop.name.trim(),
+      cropType: newCrop.cropType,
+      area: Number(newCrop.area),
+      stage: newCrop.stage,
+      soilMoisture: Number(newCrop.soilMoisture),
+      expectedYield: Number(newCrop.expectedYield),
+      startDate: newCrop.startDate,
+      notes: newCrop.notes,
+      status: newCrop.stage,
+    };
 
-      setNewCrop({
-        name: '',
-        cropType: 'Soja',
-        area: 0,
-        stage: 'Plantio',
-        soilMoisture: 70,
-        expectedYield: 0,
-        startDate: new Date().toISOString().split('T')[0],
-        notes: ''
-      });
-      setShowAddModal(false);
+    try {
+      if (editingId) {
+        await updateDoc(doc(db, 'crops', editingId), payload);
+      } else {
+        await addDoc(collection(db, 'crops'), {
+          ...payload,
+          createdAt: Date.now()
+        });
+      }
+
+      resetCropModal();
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, 'crops');
+      handleFirestoreError(error, editingId ? OperationType.UPDATE : OperationType.CREATE, editingId ? `crops/${editingId}` : 'crops');
+    }
+  };
+
+  const handleAdvanceStage = async (crop: CropCycle) => {
+    const currentIndex = CROP_STAGES.indexOf(crop.stage);
+    if (currentIndex === -1 || currentIndex >= CROP_STAGES.length - 1) return;
+    const nextStage = CROP_STAGES[currentIndex + 1];
+    try {
+      await updateDoc(doc(db, 'crops', crop.id), {
+        stage: nextStage,
+        status: nextStage
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `crops/${crop.id}`);
     }
   };
 
@@ -164,7 +225,20 @@ export default function Crops({ actionSignal }: CropsProps = {}) {
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-[#FEF3DF]">Ciclos de Cultivo e Monitoramento</h3>
         <button
-          onClick={() => setShowAddModal(true)}
+          onClick={() => {
+            setEditingId(null);
+            setNewCrop({
+              name: '',
+              cropType: 'Soja',
+              area: 0,
+              stage: 'Plantio',
+              soilMoisture: 70,
+              expectedYield: 0,
+              startDate: new Date().toISOString().split('T')[0],
+              notes: ''
+            });
+            setShowAddModal(true);
+          }}
           className="flex items-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/90 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
         >
           <Plus className="w-4 h-4" /> Novo Ciclo
@@ -224,13 +298,39 @@ export default function Crops({ actionSignal }: CropsProps = {}) {
                 </div>
               </div>
 
-              {/* Delete Button */}
-              <div className="flex justify-end">
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {crop.stage !== 'Finalizado' && (
+                  <button
+                    type="button"
+                    onClick={() => handleAdvanceStage(crop)}
+                    title="Avançar para a próxima fase"
+                    aria-label={`Avançar fase de ${crop.name}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-[#C7E995] border border-emerald-500/30 rounded-xl text-xs font-semibold transition-all"
+                  >
+                    <ArrowRight className="w-3.5 h-3.5" />
+                    <span>Avançar fase</span>
+                  </button>
+                )}
                 <button
-                  onClick={() => handleDeleteCrop(crop.id)}
-                  className="p-2 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 rounded-xl transition-all"
+                  type="button"
+                  onClick={() => startEditCrop(crop)}
+                  title="Editar lavoura"
+                  aria-label={`Editar ${crop.name}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-xl text-xs font-semibold transition-all"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Editar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteCrop(crop.id)}
+                  title="Excluir lavoura"
+                  aria-label={`Excluir ${crop.name}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 rounded-xl text-xs font-semibold transition-all"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Excluir</span>
                 </button>
               </div>
             </div>
@@ -247,8 +347,10 @@ export default function Crops({ actionSignal }: CropsProps = {}) {
       {showAddModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/40 rounded-3xl p-6 max-w-md w-full shadow-2xl text-gray-800 dark:text-[#FEF3DF]">
-            <h3 className="text-xl font-semibold mb-4">Novo Ciclo de Lavouras</h3>
-            <form onSubmit={handleAddCrop} className="space-y-4">
+            <h3 className="text-xl font-semibold mb-4">
+              {editingId ? 'Editar Ciclo de Lavoura' : 'Novo Ciclo de Lavouras'}
+            </h3>
+            <form onSubmit={handleSaveCrop} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold uppercase mb-1">Identificação do Talhão / Nome *</label>
                 <input
@@ -362,7 +464,7 @@ export default function Crops({ actionSignal }: CropsProps = {}) {
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
+                  onClick={resetCropModal}
                   className="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-emerald-100 dark:hover:bg-emerald-500/10 transition-all"
                 >
                   Cancelar
@@ -371,7 +473,7 @@ export default function Crops({ actionSignal }: CropsProps = {}) {
                   type="submit"
                   className="px-5 py-2.5 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md"
                 >
-                  Salvar Safra
+                  {editingId ? 'Salvar alterações' : 'Salvar Safra'}
                 </button>
               </div>
             </form>

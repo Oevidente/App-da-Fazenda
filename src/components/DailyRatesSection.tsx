@@ -25,6 +25,7 @@ import {
 import { Worker, FarmRole } from '../types';
 import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, where, getDocs } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import ConfirmModal from './ConfirmModal';
 
 // Initial default roles to seed if database is empty
 const INITIAL_DEFAULT_ROLES: Omit<FarmRole, 'id'>[] = [
@@ -1735,44 +1736,14 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
         </div>
       )}
 
-      {/* Modal de Confirmação de Exclusão (In-App) */}
-      {deleteConfirmModal.isOpen && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-slate-900 border border-red-500/40 rounded-3xl max-w-md w-full p-6 text-gray-800 dark:text-white shadow-2xl space-y-5">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-red-500/20 text-red-400 rounded-2xl border border-red-500/30 shrink-0">
-                <Trash2 className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-white">{deleteConfirmModal.title}</h3>
-                <p className="text-xs text-gray-500 dark:text-white/60">Confirmação de Exclusão</p>
-              </div>
-            </div>
-
-            <p className="text-sm text-gray-700 dark:text-white/80 bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/10 p-4 rounded-2xl leading-relaxed">
-              {deleteConfirmModal.description}
-            </p>
-
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-gray-200 dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => setDeleteConfirmModal({ isOpen: false, type: null, id: null, title: '', description: '' })}
-                className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/20 text-xs font-semibold text-gray-700 dark:text-white/80 hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/10 hover:text-gray-800 dark:text-white transition"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-red-900/40 border border-red-500/50"
-              >
-                <Trash2 className="w-4 h-4" />
-                Sim, Excluir
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={deleteConfirmModal.isOpen}
+        title={deleteConfirmModal.title}
+        description={deleteConfirmModal.description}
+        confirmText="Sim, Excluir"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteConfirmModal({ isOpen: false, type: null, id: null, title: '', description: '' })}
+      />
     </div>
   );
 }

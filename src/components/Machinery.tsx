@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Tractor, Wrench, Search, FileText, CheckCircle2, Plus, X, Trash2, Link as LinkIcon, Calendar } from 'lucide-react';
+import { Tractor, Wrench, Search, FileText, CheckCircle2, Plus, X, Trash2, Link as LinkIcon, Calendar, Edit3 } from 'lucide-react';
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import ConfirmModal from './ConfirmModal';
 
 interface MachineryProps {
   activeTabOverride?: 'frota' | 'ferramentas';
@@ -14,6 +15,7 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
   
   const [machines, setMachines] = useState<any[]>([]);
   const [showAddMachine, setShowAddMachine] = useState(false);
+  const [editingMachineId, setEditingMachineId] = useState<string | null>(null);
   const [newMachine, setNewMachine] = useState({ name: '', status: 'OK', nextMaintenance: '' });
   
   const [scheduleMachineId, setScheduleMachineId] = useState<string | null>(null);
@@ -21,22 +23,43 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
 
   const [purchases, setPurchases] = useState<any[]>([]);
   const [showAddPurchase, setShowAddPurchase] = useState(false);
+  const [editingPurchaseId, setEditingPurchaseId] = useState<string | null>(null);
   const [newPurchase, setNewPurchase] = useState({ name: '', price: 0, link: '', status: 'Monitorando' });
+
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    type: 'machine' | 'purchase' | null;
+    id: string | null;
+    title: string;
+    description: string;
+  }>({
+    isOpen: false,
+    type: null,
+    id: null,
+    title: '',
+    description: ''
+  });
 
   useEffect(() => {
     const handleOpenFleet = () => {
       setActiveTab('frota');
+      setEditingMachineId(null);
+      setNewMachine({ name: '', status: 'OK', nextMaintenance: '' });
       setShowAddMachine(true);
       setShowAddPurchase(false);
     };
     const handleOpenTools = () => {
       setActiveTab('ferramentas');
+      setEditingPurchaseId(null);
+      setNewPurchase({ name: '', price: 0, link: '', status: 'Monitorando' });
       setShowAddPurchase(true);
       setShowAddMachine(false);
     };
     const handleCloseAll = () => {
       setShowAddMachine(false);
       setShowAddPurchase(false);
+      setEditingMachineId(null);
+      setEditingPurchaseId(null);
     };
 
     window.addEventListener('tour-open-machinery-fleet', handleOpenFleet);
@@ -73,11 +96,15 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
     if (actionSignal.action === 'new-machine') {
       setActiveTab('frota');
       onTabChange?.('frota');
+      setEditingMachineId(null);
+      setNewMachine({ name: '', status: 'OK', nextMaintenance: '' });
       setShowAddMachine(true);
       setShowAddPurchase(false);
     } else if (actionSignal.action === 'new-purchase') {
       setActiveTab('ferramentas');
       onTabChange?.('ferramentas');
+      setEditingPurchaseId(null);
+      setNewPurchase({ name: '', price: 0, link: '', status: 'Monitorando' });
       setShowAddPurchase(true);
       setShowAddMachine(false);
     }
@@ -118,32 +145,72 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
     }
   };
 
-  const handleAddMachine = async (e: React.FormEvent) => {
+  const toInputDate = (val: string) => {
+    if (!val) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+    const parts = val.split('/');
+    if (parts.length === 3) {
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+    return '';
+  };
+
+  const toDisplayDate = (val: string) => {
+    if (!val) return '';
+    const parts = val.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return val;
+  };
+
+  const resetMachineForm = () => {
+    setEditingMachineId(null);
+    setNewMachine({ name: '', status: 'OK', nextMaintenance: '' });
+    setShowAddMachine(false);
+  };
+
+  const startEditMachine = (machine: any) => {
+    setEditingMachineId(machine.id);
+    setNewMachine({
+      name: machine.name || '',
+      status: machine.status || 'OK',
+      nextMaintenance: toInputDate(machine.nextMaintenance || '')
+    });
+    setShowAddMachine(true);
+  };
+
+  const handleSaveMachine = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMachine.name) return;
+    if (!newMachine.name.trim()) return;
     try {
-      let maintenanceDisplay = newMachine.nextMaintenance;
-      if (newMachine.nextMaintenance) {
-        const parts = newMachine.nextMaintenance.split('-');
-        if (parts.length === 3) {
-          maintenanceDisplay = `${parts[2]}/${parts[1]}/${parts[0]}`;
+      const maintenanceDisplay = newMachine.nextMaintenance ? toDisplayDate(newMachine.nextMaintenance) : '';
+
+      if (editingMachineId) {
+        const previousMachine = machines.find(m => m.id === editingMachineId);
+        await updateDoc(doc(db, 'machines', editingMachineId), {
+          name: newMachine.name.trim(),
+          status: newMachine.status,
+          nextMaintenance: maintenanceDisplay
+        });
+        if (newMachine.nextMaintenance && maintenanceDisplay !== (previousMachine?.nextMaintenance || '')) {
+          scheduleTask(newMachine.name.trim(), newMachine.nextMaintenance);
+        }
+      } else {
+        await addDoc(collection(db, 'machines'), {
+          name: newMachine.name.trim(),
+          status: newMachine.status,
+          nextMaintenance: maintenanceDisplay,
+          createdAt: Date.now()
+        });
+        if (newMachine.nextMaintenance) {
+          scheduleTask(newMachine.name.trim(), newMachine.nextMaintenance);
         }
       }
 
-      await addDoc(collection(db, 'machines'), {
-        ...newMachine,
-        nextMaintenance: maintenanceDisplay,
-        createdAt: Date.now()
-      });
-      
-      if (newMachine.nextMaintenance) {
-        scheduleTask(newMachine.name, newMachine.nextMaintenance);
-      }
-      
-      setNewMachine({ name: '', status: 'OK', nextMaintenance: '' });
-      setShowAddMachine(false);
+      resetMachineForm();
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, 'machines');
+      handleFirestoreError(error, editingMachineId ? OperationType.UPDATE : OperationType.CREATE, editingMachineId ? `machines/${editingMachineId}` : 'machines');
     }
   };
 
@@ -151,8 +218,7 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
     e.preventDefault();
     if (!scheduleDate) return;
     try {
-      const parts = scheduleDate.split('-');
-      const maintenanceDisplay = `${parts[2]}/${parts[1]}/${parts[0]}`;
+      const maintenanceDisplay = toDisplayDate(scheduleDate);
       
       await updateDoc(doc(db, 'machines', machine.id), {
         nextMaintenance: maintenanceDisplay
@@ -166,35 +232,82 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
     }
   };
 
-  const handleDeleteMachine = async (id: string) => {
-    try {
-      await deleteDoc(doc(db, 'machines', id));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `machines/${id}`);
-    }
+  const requestDeleteMachine = (machine: any) => {
+    setDeleteConfirm({
+      isOpen: true,
+      type: 'machine',
+      id: machine.id,
+      title: 'Excluir Máquina',
+      description: `Tem certeza que deseja excluir "${machine.name}" da frota? Esta ação não poderá ser desfeita.`
+    });
   };
 
-  const handleAddPurchase = async (e: React.FormEvent) => {
+  const resetPurchaseForm = () => {
+    setEditingPurchaseId(null);
+    setNewPurchase({ name: '', price: 0, link: '', status: 'Monitorando' });
+    setShowAddPurchase(false);
+  };
+
+  const startEditPurchase = (purchase: any) => {
+    setEditingPurchaseId(purchase.id);
+    setNewPurchase({
+      name: purchase.name || '',
+      price: Number(purchase.price || 0),
+      link: purchase.link || '',
+      status: purchase.status || 'Monitorando'
+    });
+    setShowAddPurchase(true);
+  };
+
+  const handleSavePurchase = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPurchase.name) return;
+    if (!newPurchase.name.trim()) return;
     try {
-      await addDoc(collection(db, 'toolPurchases'), {
-        ...newPurchase,
+      const payload = {
+        name: newPurchase.name.trim(),
         price: Number(newPurchase.price),
-        createdAt: Date.now()
-      });
-      setNewPurchase({ name: '', price: 0, link: '', status: 'Monitorando' });
-      setShowAddPurchase(false);
+        link: newPurchase.link.trim(),
+        status: newPurchase.status
+      };
+      if (editingPurchaseId) {
+        await updateDoc(doc(db, 'toolPurchases', editingPurchaseId), payload);
+      } else {
+        await addDoc(collection(db, 'toolPurchases'), {
+          ...payload,
+          createdAt: Date.now()
+        });
+      }
+      resetPurchaseForm();
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, 'toolPurchases');
+      handleFirestoreError(error, editingPurchaseId ? OperationType.UPDATE : OperationType.CREATE, editingPurchaseId ? `toolPurchases/${editingPurchaseId}` : 'toolPurchases');
     }
   };
 
-  const handleDeletePurchase = async (id: string) => {
+  const requestDeletePurchase = (purchase: any) => {
+    setDeleteConfirm({
+      isOpen: true,
+      type: 'purchase',
+      id: purchase.id,
+      title: 'Excluir Produto',
+      description: `Tem certeza que deseja excluir "${purchase.name}" da lista de compras? Esta ação não poderá ser desfeita.`
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteConfirm.id || !deleteConfirm.type) return;
+    const collectionName = deleteConfirm.type === 'machine' ? 'machines' : 'toolPurchases';
     try {
-      await deleteDoc(doc(db, 'toolPurchases', id));
+      await deleteDoc(doc(db, collectionName, deleteConfirm.id));
+      if (deleteConfirm.type === 'machine' && editingMachineId === deleteConfirm.id) {
+        resetMachineForm();
+      }
+      if (deleteConfirm.type === 'purchase' && editingPurchaseId === deleteConfirm.id) {
+        resetPurchaseForm();
+      }
     } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `toolPurchases/${id}`);
+      handleFirestoreError(error, OperationType.DELETE, `${collectionName}/${deleteConfirm.id}`);
+    } finally {
+      setDeleteConfirm({ isOpen: false, type: null, id: null, title: '', description: '' });
     }
   };
 
@@ -233,7 +346,15 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
               <Tractor className="w-5 h-5 text-[#00843D] dark:text-[#C7E995]" /> Máquinas
             </h3>
             <button
-              onClick={() => setShowAddMachine(!showAddMachine)}
+              onClick={() => {
+                if (showAddMachine) {
+                  resetMachineForm();
+                } else {
+                  setEditingMachineId(null);
+                  setNewMachine({ name: '', status: 'OK', nextMaintenance: '' });
+                  setShowAddMachine(true);
+                }
+              }}
               className="text-xs text-[#00843D] dark:text-[#C7E995] font-semibold border border-[#00843D]/30 dark:border-[#C7E995]/30 px-3 py-1 rounded-full hover:bg-[#00843D]/10 dark:hover:bg-[#C7E995]/10 transition flex items-center gap-1"
             >
               {showAddMachine ? <X className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
@@ -242,7 +363,10 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
           </div>
 
           {showAddMachine && (
-            <form id="tour-machinery-machine-form" onSubmit={handleAddMachine} className="mb-6 bg-gray-50 dark:bg-[#183028]/50 p-4 rounded-xl border border-gray-200 dark:border-[#00843D]/20 space-y-3">
+            <form id="tour-machinery-machine-form" onSubmit={handleSaveMachine} className="mb-6 bg-gray-50 dark:bg-[#183028]/50 p-4 rounded-xl border border-gray-200 dark:border-[#00843D]/20 space-y-3">
+              <h4 className="text-sm font-semibold text-gray-800 dark:text-[#FEF3DF]">
+                {editingMachineId ? 'Editar Máquina' : 'Nova Máquina'}
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
                   <label className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium mb-1 block">Nome/Modelo</label>
@@ -277,12 +401,21 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
                   />
                 </div>
               </div>
-              <button
-                type="submit"
-                className="w-full md:w-auto bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] px-4 py-2 rounded-lg text-sm font-medium transition border border-[#C7E995]/30 shadow-md"
-              >
-                Adicionar Máquina
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="submit"
+                  className="w-full md:w-auto bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] px-4 py-2 rounded-lg text-sm font-medium transition border border-[#C7E995]/30 shadow-md"
+                >
+                  {editingMachineId ? 'Salvar alterações' : 'Adicionar Máquina'}
+                </button>
+                <button
+                  type="button"
+                  onClick={resetMachineForm}
+                  className="w-full md:w-auto px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-[#FEF3DF]/70 border border-gray-200 dark:border-[#00843D]/30 hover:bg-gray-100 dark:hover:bg-[#183028] transition"
+                >
+                  Cancelar
+                </button>
+              </div>
             </form>
           )}
 
@@ -339,20 +472,36 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
                     </div>
                   </form>
                 ) : (
-                  <button 
-                    onClick={() => setScheduleMachineId(machine.id)}
-                    className="mt-4 w-full py-2 bg-white dark:bg-[#183028] border border-gray-200 dark:border-[#00843D]/30 text-[#00843D] dark:text-[#C7E995] rounded-xl text-sm font-semibold hover:bg-emerald-50 dark:hover:bg-[#00843D]/10 transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Calendar className="w-4 h-4" /> Agendar Manutenção
-                  </button>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <button 
+                      type="button"
+                      onClick={() => setScheduleMachineId(machine.id)}
+                      className="flex-1 py-2 px-3 bg-white dark:bg-[#183028] border border-gray-200 dark:border-[#00843D]/30 text-[#00843D] dark:text-[#C7E995] rounded-xl text-sm font-semibold hover:bg-emerald-50 dark:hover:bg-[#00843D]/10 transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Calendar className="w-4 h-4" /> Agendar Manutenção
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => startEditMachine(machine)}
+                      title="Editar máquina"
+                      aria-label={`Editar ${machine.name}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-xl text-xs font-semibold transition"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Editar</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => requestDeleteMachine(machine)}
+                      title="Excluir máquina"
+                      aria-label={`Excluir ${machine.name}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 rounded-xl text-xs font-semibold transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Excluir</span>
+                    </button>
+                  </div>
                 )}
-
-                <button
-                  onClick={() => handleDeleteMachine(machine.id)}
-                  className="absolute top-2 right-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition text-red-400 hover:bg-red-400/20 p-1.5 rounded-lg"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
               </div>
             ))}
           </div>
@@ -364,7 +513,15 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
               <Wrench className="w-5 h-5 text-[#00843D] dark:text-[#C7E995]" /> Produtos & Preços
             </h3>
             <button
-              onClick={() => setShowAddPurchase(!showAddPurchase)}
+              onClick={() => {
+                if (showAddPurchase) {
+                  resetPurchaseForm();
+                } else {
+                  setEditingPurchaseId(null);
+                  setNewPurchase({ name: '', price: 0, link: '', status: 'Monitorando' });
+                  setShowAddPurchase(true);
+                }
+              }}
               className="text-xs text-[#00843D] dark:text-[#C7E995] font-semibold border border-[#00843D]/30 dark:border-[#C7E995]/30 px-3 py-1 rounded-full hover:bg-[#00843D]/10 dark:hover:bg-[#C7E995]/10 transition flex items-center gap-1"
             >
               {showAddPurchase ? <X className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
@@ -373,7 +530,10 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
           </div>
           
           {showAddPurchase && (
-            <form id="tour-machinery-purchase-form" onSubmit={handleAddPurchase} className="mb-6 bg-gray-50 dark:bg-[#183028]/50 p-4 rounded-xl border border-gray-200 dark:border-[#00843D]/20 space-y-3">
+            <form id="tour-machinery-purchase-form" onSubmit={handleSavePurchase} className="mb-6 bg-gray-50 dark:bg-[#183028]/50 p-4 rounded-xl border border-gray-200 dark:border-[#00843D]/20 space-y-3">
+              <h4 className="text-sm font-semibold text-gray-800 dark:text-[#FEF3DF]">
+                {editingPurchaseId ? 'Editar Produto' : 'Novo Produto'}
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium mb-1 block">Produto</label>
@@ -419,12 +579,21 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
                   />
                 </div>
               </div>
-              <button
-                type="submit"
-                className="w-full md:w-auto bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] px-4 py-2 rounded-lg text-sm font-medium transition border border-[#C7E995]/30 shadow-md"
-              >
-                Salvar Produto
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="submit"
+                  className="w-full md:w-auto bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] px-4 py-2 rounded-lg text-sm font-medium transition border border-[#C7E995]/30 shadow-md"
+                >
+                  {editingPurchaseId ? 'Salvar alterações' : 'Salvar Produto'}
+                </button>
+                <button
+                  type="button"
+                  onClick={resetPurchaseForm}
+                  className="w-full md:w-auto px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-[#FEF3DF]/70 border border-gray-200 dark:border-[#00843D]/30 hover:bg-gray-100 dark:hover:bg-[#183028] transition"
+                >
+                  Cancelar
+                </button>
+              </div>
             </form>
           )}
 
@@ -449,20 +618,45 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
                     </a>
                   )}
                 </div>
-                <div className="text-left md:text-right flex items-center md:block gap-4">
+                <div className="text-left md:text-right flex flex-wrap items-center gap-3">
                   <p className="font-bold text-lg text-[#00843D] dark:text-[#C7E995]">R$ {Number(purchase.price).toFixed(2)}</p>
-                  <button
-                    onClick={() => handleDeletePurchase(purchase.id)}
-                    className="md:hidden lg:block md:absolute top-2 right-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition text-red-400 hover:bg-red-400/20 p-1.5 rounded-lg"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => startEditPurchase(purchase)}
+                      title="Editar produto"
+                      aria-label={`Editar ${purchase.name}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-lg text-xs font-semibold transition"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Editar</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => requestDeletePurchase(purchase)}
+                      title="Excluir produto"
+                      aria-label={`Excluir ${purchase.name}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 rounded-lg text-xs font-semibold transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Excluir</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={deleteConfirm.isOpen}
+        title={deleteConfirm.title}
+        description={deleteConfirm.description}
+        confirmText="Sim, Excluir"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteConfirm({ isOpen: false, type: null, id: null, title: '', description: '' })}
+      />
     </div>
   );
 }

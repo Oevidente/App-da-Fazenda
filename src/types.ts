@@ -37,6 +37,7 @@ export interface Task {
 export interface AnimalAlert {
   id: string;
   type: 'feeding' | 'maternity' | 'safety' | 'health';
+  animalId?: string;
   animal: string;
   message: string;
   time: string;
@@ -48,6 +49,14 @@ export interface Animal {
   name: string;
   species: string;
   motherId?: string;
+  sex?: 'Macho' | 'Fêmea';
+  birthDate?: string;
+  notes?: string;
+  status?: 'Ativo' | 'Vendido' | 'Morto' | 'Arquivado';
+  statusDate?: string;
+  statusNote?: string;
+  saleValue?: number;
+  buyerName?: string;
   createdAt?: number;
 }
 
@@ -120,6 +129,7 @@ export interface Invoice {
   notes?: string;                   // Observações e resumo dos itens
   receiptUrl?: string;              // Foto do comprovante / NF (base64 ou URL)
   workerPaymentId?: string;         // ID do lançamento da diária rural vinculada
+  animalId?: string;                // ID do animal vendido vinculado à entrada
   
   // Compatibilidade com registros legados
   description?: string;

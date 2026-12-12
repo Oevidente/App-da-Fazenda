@@ -143,6 +143,9 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
     const unsubAnimals = onSnapshot(collection(db, 'animals'), (snapshot) => {
       const herdAnimals = snapshot.docs.filter(doc => {
         const data = doc.data();
+        if (data.status && data.status !== 'Ativo') {
+          return false;
+        }
         const speciesStr = (data.species || '').toLowerCase();
         const nameStr = (data.name || '').toLowerCase();
         const terms = ['vaca', 'boi', 'bezerro', 'gado', 'bovino', 'bovina'];

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, X, Trash2, CheckCircle2, Circle, Calendar as CalendarIcon, Clock, ChevronLeft, ChevronRight, Edit3 } from 'lucide-react';
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, where, orderBy } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import ConfirmModal from './ConfirmModal';
 
 interface Plan {
   id: string;
@@ -19,6 +20,7 @@ export default function PlanningSection({ moduleName }: { moduleName: string }) 
   const [showAdd, setShowAdd] = useState(false);
   const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
   const [editPlanData, setEditPlanData] = useState({ title: '', description: '', date: '', time: '' });
+  const [planToDelete, setPlanToDelete] = useState<Plan | null>(null);
   const [viewMode, setViewMode] = useState<'day' | 'week' | 'month'>('day');
   
   const getTodayStr = () => {
@@ -80,11 +82,16 @@ export default function PlanningSection({ moduleName }: { moduleName: string }) 
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const confirmDeletePlan = async () => {
+    if (!planToDelete?.id) return;
     try {
-      await deleteDoc(doc(db, 'plans', id));
+      await deleteDoc(doc(db, 'plans', planToDelete.id));
+      if (editingPlanId === planToDelete.id) {
+        setEditingPlanId(null);
+      }
+      setPlanToDelete(null);
     } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `plans/${id}`);
+      handleFirestoreError(error, OperationType.DELETE, `plans/${planToDelete.id}`);
     }
   };
 
@@ -344,12 +351,26 @@ export default function PlanningSection({ moduleName }: { moduleName: string }) 
                         )}
                       </div>
                       
-                      <div className="opacity-100 md:opacity-0 md:group-hover:opacity-100 transition absolute top-4 right-4 md:static flex items-center gap-1">
-                        <button onClick={() => startEditing(plan)} className="text-blue-400 hover:bg-blue-400/20 p-2 rounded-lg transition-colors">
-                          <Edit3 className="w-4 h-4" />
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => startEditing(plan)}
+                          title="Editar agendamento"
+                          aria-label={`Editar ${plan.title}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 transition-colors"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Editar</span>
                         </button>
-                        <button onClick={() => handleDelete(plan.id)} className="text-red-400 hover:bg-red-400/20 p-2 rounded-lg transition-colors">
-                          <Trash2 className="w-4 h-4" />
+                        <button
+                          type="button"
+                          onClick={() => setPlanToDelete(plan)}
+                          title="Excluir agendamento"
+                          aria-label={`Excluir ${plan.title}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Excluir</span>
                         </button>
                       </div>
                     </div>
@@ -361,6 +382,15 @@ export default function PlanningSection({ moduleName }: { moduleName: string }) 
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={planToDelete !== null}
+        title="Excluir Agendamento"
+        description={planToDelete ? `Tem certeza que deseja excluir "${planToDelete.title}" da agenda? Esta ação não poderá ser desfeita.` : ''}
+        confirmText="Sim, Excluir"
+        onConfirm={confirmDeletePlan}
+        onCancel={() => setPlanToDelete(null)}
+      />
     </div>
   );
 }
