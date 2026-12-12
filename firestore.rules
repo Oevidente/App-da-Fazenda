@@ -25,6 +25,9 @@ service cloud.firestore {
     match /salesContacts/{contactId} {
       allow read, write: if true;
     }
+    match /sales/{saleId} {
+      allow read, write: if true;
+    }
     match /logisticsChecklist/{itemId} {
       allow read, write: if true;
     }

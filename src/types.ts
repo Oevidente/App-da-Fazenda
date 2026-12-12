@@ -149,3 +149,36 @@ export interface CashClosing {
   notes?: string;
   createdAt: number;
 }
+
+export type SaleProduct = 'Soja' | 'Milho' | 'Algodão' | 'Leite' | 'Gado' | 'Outro';
+export type SaleUnit = 'sc' | 'kg' | 'ton' | 'L' | 'cab';
+
+export interface Sale {
+  id?: string;
+  date: string;
+  buyerId?: string;
+  buyerName: string;
+  product: SaleProduct;
+  description: string;
+  quantity: number;
+  unit: SaleUnit;
+  unitPrice: number;
+  total: number;
+  paymentMethod: Invoice['paymentMethod'];
+  status: 'Pendente' | 'Recebido';
+  receivedDate?: string;
+  invoiceId?: string;
+  createdAt: number;
+}
+
+export interface SalesContact {
+  id?: string;
+  name: string;
+  type: string;
+  phone: string;
+  status: string;
+  lastContact?: string;
+  lastContactAt?: number;
+  createdAt: number;
+}
+

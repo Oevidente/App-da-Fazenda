@@ -61,9 +61,32 @@
         "phone": { "type": "string" },
         "status": { "type": "string" },
         "lastContact": { "type": "string" },
+        "lastContactAt": { "type": "number" },
         "createdAt": { "type": "number" }
       },
-      "required": ["name", "type", "phone", "status", "lastContact", "createdAt"]
+      "required": ["name", "type", "phone", "status", "createdAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Registro de venda da propriedade vinculado a comprador e financeiro",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "buyerName": { "type": "string" },
+        "product": { "type": "string" },
+        "description": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "unitPrice": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "status": { "type": "string" },
+        "receivedDate": { "type": "string" },
+        "invoiceId": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["date", "buyerName", "product", "quantity", "unit", "unitPrice", "total", "paymentMethod", "status", "createdAt"]
     },
     "FarmRole": {
       "title": "FarmRole",
@@ -333,6 +356,10 @@
     "salesContacts/{contactId}": {
       "schema": "SalesContact",
       "description": "Coleção de contatos de vendas"
+    },
+    "sales/{saleId}": {
+      "schema": "Sale",
+      "description": "Coleção de vendas da propriedade"
     },
     "financeWorkers/{workerId}": {
       "schema": "FinanceWorker",
