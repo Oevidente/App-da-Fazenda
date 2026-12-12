@@ -65,14 +65,16 @@ interface FinanceProps {
   onTabChange?: (tab: 'dashboard' | 'invoices' | 'cash' | 'daily') => void;
   onNavigateToReports?: () => void;
   actionSignal?: { action: string; seq: number } | null;
+  farmName?: string;
 }
 
-export default function Finance({ activeTabOverride, onTabChange, onNavigateToReports, actionSignal }: FinanceProps = {}) {
+export default function Finance({ activeTabOverride, onTabChange, onNavigateToReports, actionSignal, farmName }: FinanceProps = {}) {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'invoices' | 'cash' | 'daily'>(activeTabOverride || 'dashboard');
   const [workers, setWorkers] = useState<Worker[]>([]);
 
   // Invoices state
   const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [reachedInvoiceLimit, setReachedInvoiceLimit] = useState(false);
   const [showAddInvoice, setShowAddInvoice] = useState(false);
   const [editingInvoiceId, setEditingInvoiceId] = useState<string | null>(null);
   const [invoiceFormError, setInvoiceFormError] = useState<string | null>(null);
@@ -157,8 +159,9 @@ export default function Finance({ activeTabOverride, onTabChange, onNavigateToRe
       setWorkers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Worker[]);
     }, (error) => handleFirestoreError(error, OperationType.LIST, 'financeWorkers'));
 
-    const qInvoices = query(collection(db, 'invoices'), orderBy('createdAt', 'desc'), limit(100));
+    const qInvoices = query(collection(db, 'invoices'), orderBy('createdAt', 'desc'), limit(500));
     const unsubInvoices = onSnapshot(qInvoices, (snapshot) => {
+      setReachedInvoiceLimit(snapshot.docs.length >= 500);
       const docs = snapshot.docs.map(doc => {
         const data = doc.data();
         return {
@@ -562,7 +565,7 @@ export default function Finance({ activeTabOverride, onTabChange, onNavigateToRe
 
       {/* 3. Daily Rates Tab */}
       {activeTab === 'daily' && (
-        <DailyRatesSection workers={workers} />
+        <DailyRatesSection workers={workers} farmName={farmName} />
       )}
 
       {/* 4. Cash Closing Tab */}
@@ -1015,6 +1018,21 @@ export default function Finance({ activeTabOverride, onTabChange, onNavigateToRe
               </select>
             </div>
           </div>
+
+          {reachedInvoiceLimit && (
+            <div className="bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 px-4 py-3 rounded-2xl text-xs font-medium flex flex-wrap items-center justify-between gap-2">
+              <span>Exibindo os 500 lançamentos mais recentes.</span>
+              {onNavigateToReports && (
+                <button
+                  type="button"
+                  onClick={onNavigateToReports}
+                  className="text-xs font-semibold underline hover:no-underline text-emerald-700 dark:text-emerald-300"
+                >
+                  Consultar histórico completo em Relatórios
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Invoices List - Mobile Cards View */}
           <div className="block sm:hidden space-y-3">

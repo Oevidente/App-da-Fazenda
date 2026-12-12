@@ -75,9 +75,11 @@ const DAYS_OF_WEEK = [
 
 interface DailyRatesSectionProps {
   workers: Worker[];
+  farmName?: string;
 }
 
-export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
+export default function DailyRatesSection({ workers, farmName }: DailyRatesSectionProps) {
+  const resolvedFarmName = farmName?.trim() || localStorage.getItem('agro_farm_name')?.trim() || 'Fazenda Principal';
   // Roles list from Firestore
   const [farmRoles, setFarmRoles] = useState<FarmRole[]>([]);
   const [showRoleManagerModal, setShowRoleManagerModal] = useState<boolean>(false);
@@ -592,7 +594,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
     const w = selectedWorkerForReceipt;
     const calc = getWorkerCalculations(w);
     const text = `=== RECIBO DE PAGAMENTO DE DIÁRIA RURAL ===\n` +
-      `Fazenda / Empregador: App da Fazenda\n` +
+      `Fazenda / Empregador: ${resolvedFarmName}\n` +
       `Trabalhador: ${w.name} ${w.cpf ? `(CPF: ${w.cpf})` : ''}\n` +
       `Função: ${w.role || 'Trabalhador Rural'}\n` +
       `-------------------------------------------\n` +
@@ -639,7 +641,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
             <div className="grid grid-cols-2 gap-4 text-sm font-sans">
               <div>
-                <strong>Empregador / Fazenda:</strong> Fazenda Principal
+                <strong>Empregador / Fazenda:</strong> {resolvedFarmName}
               </div>
               <div>
                 <strong>Data de Emissão:</strong> {new Date().toLocaleDateString('pt-BR')}
@@ -735,7 +737,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
             </table>
 
             <p className="text-xs text-slate-700 italic">
-              Recebi da Fazenda a quantia de R$ {getWorkerCalculations(selectedWorkerForReceipt).net.toFixed(2)} referente ao pagamento do período trabalhado acima discriminado, dando plena e geral quitação.
+              Recebi de {resolvedFarmName} a quantia de R$ {getWorkerCalculations(selectedWorkerForReceipt).net.toFixed(2)} referente ao pagamento do período trabalhado acima discriminado, dando plena e geral quitação.
             </p>
 
             <div className="pt-16 grid grid-cols-2 gap-8 text-center text-xs font-sans">
@@ -744,7 +746,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                 <p className="text-slate-600">Assinatura do Trabalhador</p>
               </div>
               <div className="border-t border-slate-900 pt-2">
-                <p className="font-semibold">Administração da Fazenda</p>
+                <p className="font-semibold">Administração — {resolvedFarmName}</p>
                 <p className="text-slate-600">Assinatura do Empregador / Gerente</p>
               </div>
             </div>
@@ -1596,7 +1598,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                 <div className="bg-white text-slate-900 p-5 rounded-2xl space-y-4 font-sans text-xs border border-slate-300 shadow">
                   <div className="text-center border-b border-slate-300 pb-3">
                     <h4 className="font-semibold text-base uppercase">Recibo de Diária Rural</h4>
-                    <p className="text-[10px] text-slate-500">Fazenda Principal — Comprovante de Quitação</p>
+                    <p className="text-[10px] text-slate-500">{resolvedFarmName} — Comprovante de Quitação</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
@@ -1690,7 +1692,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
             <div className="bg-white text-slate-900 p-6 rounded-2xl space-y-4 font-sans border border-slate-300">
               <div className="text-center border-b border-slate-300 pb-3">
                 <h4 className="font-semibold text-lg uppercase tracking-wider">Recibo de Diária Rural</h4>
-                <p className="text-xs text-slate-500">Fazenda Principal — Comprovante de Quitação</p>
+                <p className="text-xs text-slate-500">{resolvedFarmName} — Comprovante de Quitação</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
@@ -1733,7 +1735,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                   <p className="text-slate-500 text-[10px]">Trabalhador</p>
                 </div>
                 <div className="border-t border-slate-800 pt-1">
-                  <p className="font-semibold">Administração Fazenda</p>
+                  <p className="font-semibold">Administração — {resolvedFarmName}</p>
                   <p className="text-slate-500 text-[10px]">Empregador</p>
                 </div>
               </div>

@@ -71,7 +71,7 @@ export function exportToCSV(invoices: Invoice[], options: ReportExportOptions): 
   const sep = ';'; // Separador padrão de CSV para Excel em Português
 
   // Cabeçalho da Empresa / Fazenda
-  const farmTitle = options.farmName || 'App da Fazenda - Gestão Agrícola';
+  const farmTitle = options.farmName?.trim() || 'App da Fazenda - Gestão Agrícola';
   const reportTypeStr = options.isFullCashBook
     ? 'LIVRO CAIXA COMPLETO'
     : `${options.includeIncome ? 'RECEITAS ' : ''}${options.includeExpenses ? 'DESPESAS' : ''}`.trim();
@@ -169,7 +169,7 @@ export function exportToPDF(invoices: Invoice[], options: ReportExportOptions): 
     format: 'a4',
   });
 
-  const farmTitle = options.farmName || 'APP DA FAZENDA - GESTÃO AGRÍCOLA';
+  const farmTitle = options.farmName?.trim() || 'APP DA FAZENDA - GESTÃO AGRÍCOLA';
   const reportTypeStr = options.isFullCashBook
     ? 'LIVRO CAIXA DO PRODUTOR RURAL (BALANÇO COMPLETO)'
     : `DEMONSTRATIVO FISCAL DE ${options.includeIncome ? 'RECEITAS ' : ''}${options.includeExpenses ? 'E DESPESAS' : ''}`.trim();
@@ -324,3 +324,128 @@ export function exportToPDF(invoices: Invoice[], options: ReportExportOptions): 
   // Baixa o arquivo PDF
   doc.save(`Livro_Caixa_${options.isFullCashBook ? 'Completo' : 'Relatorio'}_${new Date().toISOString().split('T')[0]}.pdf`);
 }
+
+export interface TableExportOptions {
+  titulo: string;
+  subtitulo?: string;
+  farmName?: string;
+  colunas: string[];
+  linhas: Array<Array<string | number>>;
+  fileName?: string;
+}
+
+function slugifyFileName(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '') || 'Relatorio';
+}
+
+function escapeCsvCell(value: string | number): string {
+  const str = String(value ?? '');
+  return `"${str.replace(/"/g, '""')}"`;
+}
+
+export function exportTableCSV(options: TableExportOptions): void {
+  const sep = ';';
+  const farmTitle = options.farmName?.trim() || 'App da Fazenda - Gestão Agrícola';
+  let csvContent = '\uFEFF';
+
+  csvContent += `${escapeCsvCell(farmTitle)}${sep}${escapeCsvCell(options.titulo)}\n`;
+  csvContent += `${escapeCsvCell('Gerado em:')}${sep}${escapeCsvCell(`${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`)}\n`;
+  if (options.subtitulo?.trim()) {
+    csvContent += `${escapeCsvCell('Resumo:')}${sep}${escapeCsvCell(options.subtitulo.trim())}\n`;
+  }
+  csvContent += '\n';
+
+  csvContent += options.colunas.map((col) => escapeCsvCell(col)).join(sep) + '\n';
+
+  options.linhas.forEach((row) => {
+    csvContent += row.map((cell) => escapeCsvCell(cell)).join(sep) + '\n';
+  });
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const today = new Date().toISOString().split('T')[0];
+  const fileName = options.fileName || `${slugifyFileName(options.titulo)}_${today}.csv`;
+  link.setAttribute('href', url);
+  link.setAttribute('download', fileName);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+export function exportTablePDF(options: TableExportOptions): void {
+  const doc = new jsPDF({
+    orientation: 'landscape',
+    unit: 'mm',
+    format: 'a4',
+  });
+
+  const farmTitle = options.farmName?.trim() || 'APP DA FAZENDA - GESTÃO AGRÍCOLA';
+  const generatedAt = `${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`;
+
+  // Cabeçalho Principal
+  doc.setFillColor(15, 42, 28);
+  doc.rect(0, 0, 297, 24, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.text(farmTitle, 14, 11);
+
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text(options.titulo, 14, 18);
+
+  doc.setFontSize(8);
+  doc.text(`Emissão: ${generatedAt}`, 220, 11);
+  doc.text(`Total: ${options.linhas.length} registro(s)`, 220, 18);
+
+  let startY = 30;
+  if (options.subtitulo?.trim()) {
+    doc.setTextColor(40, 40, 40);
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'bold');
+    doc.text(options.subtitulo.trim(), 14, 30);
+    startY = 35;
+  }
+
+  autoTable(doc, {
+    startY,
+    head: [options.colunas],
+    body: options.linhas.map((row) => row.map((cell) => String(cell ?? ''))),
+    theme: 'grid',
+    styles: {
+      fontSize: 8,
+      cellPadding: 2.5,
+      overflow: 'linebreak',
+    },
+    headStyles: {
+      fillColor: [30, 70, 50],
+      textColor: [255, 255, 255],
+      fontStyle: 'bold',
+    },
+    alternateRowStyles: {
+      fillColor: [246, 249, 247],
+    },
+    didDrawPage: (data) => {
+      const pageCount = (doc as any).internal.getNumberOfPages();
+      doc.setFontSize(7);
+      doc.setTextColor(120, 120, 120);
+      doc.text(
+        `${farmTitle} — ${options.titulo} | Página ${data.pageNumber} de ${pageCount}`,
+        14,
+        202
+      );
+    },
+  });
+
+  const today = new Date().toISOString().split('T')[0];
+  const fileName = options.fileName || `${slugifyFileName(options.titulo)}_${today}.pdf`;
+  doc.save(fileName);
+}
+

@@ -32,7 +32,7 @@ import {
   Network
 } from 'lucide-react';
 import { ModuleType, Invoice } from './types';
-import { collection, doc, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './lib/firebase';
 import { slideFill } from './lib/slideFill';
 import { migrateLocalKey } from './lib/migrateLocal';
@@ -53,7 +53,7 @@ import Weather from './components/Weather';
 import Inventory from './components/Inventory';
 import Team from './components/Team';
 import Settings from './components/Settings';
-import ReportsCenter from './components/ReportsCenter';
+import ReportsCenter, { ReportType } from './components/ReportsCenter';
 import { AgriLogoSymbol } from './components/AgriLogoSymbol';
 
 interface ModuleSubsection {
@@ -263,41 +263,7 @@ export default function App() {
   activeSubRef.current = activeSub;
 
   const [invoices, setInvoices] = useState<Invoice[]>([]);
-
-  useEffect(() => {
-    if (activeModule !== 'reports') return;
-
-    const qInvoices = query(collection(db, 'invoices'), orderBy('createdAt', 'desc'), limit(100));
-    const unsubscribe = onSnapshot(
-      qInvoices,
-      (snapshot) => {
-        const docs = snapshot.docs.map((doc) => {
-          const data = doc.data();
-          const todayStr = new Date().toISOString().split('T')[0];
-          return {
-            id: doc.id,
-            movementType: data.movementType || (data.type === 'Receita' ? 'Entrada' : 'Saída'),
-            issueDate: data.issueDate || data.date || todayStr,
-            paymentDate: data.paymentDate || data.date || todayStr,
-            documentNumber: data.documentNumber || 'N/A',
-            partyName: data.partyName || data.description || 'Não especificado',
-            category: data.category || 'Outras Entradas/Saídas',
-            totalAmount: Number(data.totalAmount ?? data.value ?? 0),
-            paymentMethod: data.paymentMethod || 'Pix',
-            notes: data.notes || data.description || '',
-            receiptUrl: data.receiptUrl || '',
-            createdAt: data.createdAt || Date.now(),
-          } as Invoice;
-        });
-        setInvoices(docs);
-      },
-      () => {
-        console.warn('Silent fallback for reports database fetch');
-      }
-    );
-
-    return () => unsubscribe();
-  }, [activeModule]);
+  const [reportsType, setReportsType] = useState<ReportType>('financeiro');
 
   // Build real module definitions with existing subsections, actions, and real Firestore badges
   const modules: ModuleDef[] = useMemo(() => {
@@ -401,26 +367,29 @@ export default function App() {
         id: 'reports',
         label: 'Relatórios',
         icon: FileText,
-        subsections: [
-          {
-            id: 'full',
-            label: 'Balanço Completo',
-            icon: FileCheck,
-            badge: invoices.length > 0 ? invoices.length : undefined,
-          },
-          {
-            id: 'income',
-            label: 'Apenas Receitas',
-            icon: TrendingUp,
-            badge: incomeCount > 0 ? incomeCount : undefined,
-          },
-          {
-            id: 'expenses',
-            label: 'Apenas Despesas',
-            icon: TrendingDown,
-            badge: expenseCount > 0 ? expenseCount : undefined,
-          },
-        ],
+        subsections:
+          reportsType === 'financeiro'
+            ? [
+                {
+                  id: 'full',
+                  label: 'Balanço Completo',
+                  icon: FileCheck,
+                  badge: invoices.length > 0 ? invoices.length : undefined,
+                },
+                {
+                  id: 'income',
+                  label: 'Apenas Receitas',
+                  icon: TrendingUp,
+                  badge: incomeCount > 0 ? incomeCount : undefined,
+                },
+                {
+                  id: 'expenses',
+                  label: 'Apenas Despesas',
+                  icon: TrendingDown,
+                  badge: expenseCount > 0 ? expenseCount : undefined,
+                },
+              ]
+            : [],
         actions: [],
       },
       {
@@ -455,7 +424,7 @@ export default function App() {
         actions: [],
       },
     ];
-  }, [invoices]);
+  }, [invoices, reportsType]);
 
   const currentModule = modules.find((m) => m.id === activeModule) ?? modules[0];
   const normalizedQuery = normalizeSearchText(moduleSearch);
@@ -576,6 +545,9 @@ export default function App() {
     if (moduleId !== activeModule) {
       triggerModuleTransition(clickedEl);
       setActionSignal(null);
+      if (moduleId !== 'reports') {
+        setReportsType('financeiro');
+      }
       setActiveModule(moduleId);
       setActiveSub(defaultSub);
       if (isBelowLg && !isMobile) {
@@ -685,7 +657,7 @@ export default function App() {
     }
 
     prevSubContextRef.current = { module: activeModule, sub: activeSub };
-  }, [activeModule, activeSub, effectiveExpanded, normalizedQuery]);
+  }, [activeModule, activeSub, effectiveExpanded, normalizedQuery, reportsType]);
 
   // Keep indicators aligned on resize and scroll
   useEffect(() => {
@@ -775,6 +747,9 @@ export default function App() {
   const handleExternalSetActiveModule = (nextModule: ModuleType) => {
     const targetDef = modules.find((m) => m.id === nextModule);
     setActionSignal(null);
+    if (nextModule !== 'reports') {
+      setReportsType('financeiro');
+    }
     setActiveModule(nextModule);
     setActiveSub(targetDef?.subsections[0]?.id ?? null);
   };
@@ -1220,7 +1195,7 @@ export default function App() {
                     {farmName}
                   </p>
                   <p className="text-[11px] font-semibold text-[#264232] truncate">
-                    VerdeVale OS • Beta v1.0.16
+                    VerdeVale OS • Beta v1.0.17
                   </p>
                 </div>
               </button>
@@ -1293,12 +1268,15 @@ export default function App() {
                 onTabChange={(tab) => setActiveSub(tab)}
                 onNavigateToReports={() => handleExternalSetActiveModule('reports')}
                 actionSignal={actionSignal}
+                farmName={farmName}
               />
             )}
             {activeModule === 'sales' && <Sales actionSignal={actionSignal} />}
             {activeModule === 'reports' && (
               <ReportsCenter
-                invoices={invoices}
+                farmName={farmName}
+                onInvoicesLoaded={setInvoices}
+                onReportTypeChange={setReportsType}
                 activeSubOverride={activeSub}
                 onSubChange={setActiveSub}
                 actionSignal={actionSignal}
