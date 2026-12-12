@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, Calendar, CheckSquare, Plus, Car, X, Trash2, Edit3, CheckCircle2, Circle } from 'lucide-react';
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
-import PlanningSection from './PlanningSection';
 import ConfirmModal from './ConfirmModal';
 
 interface LogisticsProps {
@@ -331,11 +330,6 @@ export default function Logistics({ actionSignal }: LogisticsProps = {}) {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Planning Section for Logistics */}
-      <div className="mt-8">
-        <PlanningSection moduleName="logistics" />
       </div>
 
       <ConfirmModal

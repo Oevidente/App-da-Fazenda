@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Sprout, 
   PawPrint, 
@@ -7,28 +7,47 @@ import {
   Clock, 
   Calendar, 
   AlertTriangle, 
-  TrendingDown, 
   ArrowRight, 
   Sun, 
-  CloudRain, 
   DollarSign, 
   CheckCircle2, 
-  Info,
   Layers,
-  Thermometer,
   ShieldCheck,
-  Zap,
-  Activity,
   HeartPulse
 } from 'lucide-react';
-import { collection, doc, onSnapshot, query, where, orderBy } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, where, orderBy, limit } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { AnimatedNumber } from '../lib/AnimatedNumber';
-import { parseInvoiceDateToMs } from '../lib/financialCalculations';
+import { calculatePeriodComparison, parseInvoiceDateToMs } from '../lib/financialCalculations';
+import { Invoice } from '../types';
 
 interface OverviewProps {
   setActiveModule: (module: any) => void;
   farmName: string;
+}
+
+interface MonthlyPoint {
+  year: number;
+  monthIndex: number;
+  month: string;
+  revenues: number;
+  expenses: number;
+}
+
+function buildLastSixMonthsBuckets(): MonthlyPoint[] {
+  const now = new Date();
+  return Array.from({ length: 6 }, (_, idx) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (5 - idx), 1);
+    const rawShort = d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+    const label = rawShort ? rawShort.charAt(0).toUpperCase() + rawShort.slice(1) : '';
+    return {
+      year: d.getFullYear(),
+      monthIndex: d.getMonth(),
+      month: label,
+      revenues: 0,
+      expenses: 0,
+    };
+  });
 }
 
 export default function Overview({ setActiveModule, farmName }: OverviewProps) {
@@ -38,17 +57,12 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
   const [animalCount, setAnimalCount] = useState(0);
   const [activeTreatmentsCount, setActiveTreatmentsCount] = useState(0);
   const [crops, setCrops] = useState<any[]>([]);
+  const [invoicesList, setInvoicesList] = useState<Invoice[]>([]);
   const [totalRevenues, setTotalRevenues] = useState(0);
   const [totalExpenses, setTotalExpenses] = useState(0);
-  const [monthlyFinancials, setMonthlyFinancials] = useState<
-    { month: string; revenues: number; expenses: number }[]
-  >([
-    { month: 'Jan', revenues: 0, expenses: 0 },
-    { month: 'Fev', revenues: 0, expenses: 0 },
-    { month: 'Mar', revenues: 0, expenses: 0 },
-    { month: 'Abr', revenues: 0, expenses: 0 },
-    { month: 'Mai', revenues: 0, expenses: 0 },
-  ]);
+  const [monthlyFinancials, setMonthlyFinancials] = useState<MonthlyPoint[]>(() =>
+    buildLastSixMonthsBuckets()
+  );
   const [activeMachinery, setActiveMachinery] = useState<any[]>([]);
   const [recentActivities, setRecentActivities] = useState<any[]>([]);
   const [unitsAreaTotal, setUnitsAreaTotal] = useState(0);
@@ -180,16 +194,37 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
       updateHealthStats();
     }, () => {});
 
+    let animalAlertsList: any[] = [];
+    let lowStockAlertsList: any[] = [];
+    const syncCombinedAlerts = () => {
+      setUrgentTasks([...animalAlertsList, ...lowStockAlertsList]);
+    };
+
     const qAlerts = query(collection(db, 'animalAlerts'), where('resolved', '==', false));
     const unsubAlerts = onSnapshot(qAlerts, (snapshot) => {
-      const alerts = snapshot.docs.map(doc => ({
-        id: doc.id,
-        title: `${doc.data().animal} - ${doc.data().message}`,
-        type: doc.data().type || 'health',
-        time: doc.data().time || 'Agora'
+      animalAlertsList = snapshot.docs.map(docSnap => ({
+        id: `animal-${docSnap.id}`,
+        title: `${docSnap.data().animal} - ${docSnap.data().message}`,
+        type: docSnap.data().type || 'health',
+        time: docSnap.data().time || 'Agora'
       }));
-      setUrgentTasks(alerts);
+      syncCombinedAlerts();
     }, () => {});
+
+    const unsubInventory = onSnapshot(query(collection(db, 'inventory'), limit(300)), (snapshot) => {
+      lowStockAlertsList = snapshot.docs
+        .map(docSnap => ({ id: docSnap.id, ...(docSnap.data() as any) }))
+        .filter(item => Number(item.quantity || 0) < Number(item.minThreshold || 0))
+        .map(item => ({
+          id: `inv-${item.id}`,
+          title: `Estoque baixo: ${item.name} (${item.quantity ?? 0} ${item.unit || ''} • mín. ${item.minThreshold ?? 0})`,
+          type: 'inventory',
+          time: item.location || 'Estoque'
+        }));
+      syncCombinedAlerts();
+    }, (error) => {
+      handleFirestoreError(error, OperationType.LIST, 'inventory');
+    });
 
     const unsubMachinery = onSnapshot(collection(db, 'machinery'), (snapshot) => {
       const items = snapshot.docs.map(doc => ({
@@ -202,8 +237,8 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
     const unsubInvoices = onSnapshot(collection(db, 'invoices'), (snapshot) => {
       let revs = 0;
       let exps = 0;
-      const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai'];
-      const series = monthNames.map((month) => ({ month, revenues: 0, expenses: 0 }));
+      const series = buildLastSixMonthsBuckets();
+      const parsedInvoices: Invoice[] = [];
 
       snapshot.docs.forEach(d => {
         const data = d.data();
@@ -215,23 +250,42 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
           exps += amt;
         }
 
-        const dateStr = data.paymentDate || data.issueDate || data.date || '';
+        const issueDate = data.issueDate || data.date || '';
+        const paymentDate = data.paymentDate || data.date || '';
+        parsedInvoices.push({
+          id: d.id,
+          movementType: isRev ? 'Entrada' : 'Saída',
+          issueDate,
+          paymentDate,
+          documentNumber: data.documentNumber || 'N/A',
+          partyName: data.partyName || data.description || '',
+          category: data.category || 'Outras Entradas/Saídas',
+          totalAmount: amt,
+          paymentMethod: data.paymentMethod || 'Pix',
+          createdAt: typeof data.createdAt === 'number' ? data.createdAt : 0,
+        });
+
+        const dateStr = paymentDate || issueDate;
         const ms = dateStr
           ? parseInvoiceDateToMs(dateStr)
           : typeof data.createdAt === 'number'
             ? data.createdAt
             : 0;
         if (ms > 0) {
-          const monthIdx = new Date(ms).getMonth();
-          if (monthIdx >= 0 && monthIdx < 5) {
+          const dt = new Date(ms);
+          const bucket = series.find(
+            (b) => b.year === dt.getFullYear() && b.monthIndex === dt.getMonth()
+          );
+          if (bucket) {
             if (isRev) {
-              series[monthIdx].revenues += amt;
+              bucket.revenues += amt;
             } else {
-              series[monthIdx].expenses += amt;
+              bucket.expenses += amt;
             }
           }
         }
       });
+      setInvoicesList(parsedInvoices);
       setTotalRevenues(revs);
       setTotalExpenses(exps);
       setMonthlyFinancials(series);
@@ -242,14 +296,14 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
       navigator.geolocation.getCurrentPosition(async (position) => {
         try {
           const { latitude, longitude } = position.coords;
-          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&timezone=auto`);
+          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=auto`);
           const data = await res.json();
-          if (data && data.current_weather) {
+          if (data && data.current) {
             setWeatherData({
-              temp: Math.round(data.current_weather.temperature),
+              temp: Math.round(data.current.temperature_2m ?? 0),
               condition: 'Tempo Real',
-              humidity: 64,
-              windSpeed: Math.round(data.current_weather.windspeed),
+              humidity: Math.round(data.current.relative_humidity_2m ?? 0),
+              windSpeed: Math.round(data.current.wind_speed_10m ?? 0),
               location: 'Sua Localização'
             });
           }
@@ -265,6 +319,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
       unsubAnimals();
       unsubHealth();
       unsubAlerts();
+      unsubInventory();
       unsubMachinery();
       unsubInvoices();
       window.removeEventListener('agro_settings_changed', updateSettingsData);
@@ -294,6 +349,34 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
   const maxMonthlySeriesValue = Math.max(
     0,
     ...monthlyFinancials.flatMap((m) => [m.revenues, m.expenses])
+  );
+
+  const financialChartPaths = useMemo(() => {
+    const count = monthlyFinancials.length;
+    const maxVal = maxMonthlySeriesValue > 0 ? maxMonthlySeriesValue : 1;
+    const buildSeries = (getter: (m: MonthlyPoint) => number) => {
+      const points = monthlyFinancials.map((m, idx) => {
+        const x = count > 1 ? Number(((idx / (count - 1)) * 100).toFixed(2)) : 50;
+        const val = getter(m);
+        const y = Number((92 - (val / maxVal) * 80).toFixed(2));
+        return { x, y };
+      });
+      const linePath = points
+        .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`)
+        .join(' ');
+      const areaPath = `${linePath} L ${points[points.length - 1]?.x ?? 100} 100 L ${points[0]?.x ?? 0} 100 Z`;
+      return { points, linePath, areaPath };
+    };
+
+    return {
+      revenues: buildSeries((m) => m.revenues),
+      expenses: buildSeries((m) => m.expenses),
+    };
+  }, [monthlyFinancials, maxMonthlySeriesValue]);
+
+  const periodComparison = useMemo(
+    () => calculatePeriodComparison(invoicesList, '1m'),
+    [invoicesList]
   );
 
   const cardSurfaceClass =
@@ -923,7 +1006,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
           </div>
 
           <button 
-            onClick={() => setActiveModule('inventory')}
+            onClick={() => setActiveModule('animals')}
             className="min-h-[48px] w-full text-sm font-bold text-[#00843D] dark:text-[#C7E995] flex items-center gap-1.5 hover:underline pt-2 mt-2 border-t border-gray-100 dark:border-[#00843D]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7E995] rounded-xl"
           >
             Ver todos os alertas <ArrowRight className="w-4 h-4" />
@@ -934,19 +1017,19 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
         <div className={`${cardSurfaceClass} flex flex-col justify-between min-h-[390px]`}>
           <div>
             <div className="flex justify-between items-center mb-3">
-              <h4 className="font-bold text-sm uppercase tracking-wider text-gray-700 dark:text-[#FEF3DF]">Financeiro do Mês</h4>
+              <h4 className="font-bold text-sm uppercase tracking-wider text-gray-700 dark:text-[#FEF3DF]">Financeiro (6 meses)</h4>
               <div className="flex gap-2.5 text-[10px] font-bold uppercase">
                 <span className="flex items-center gap-1 text-[#00843D] dark:text-[#C7E995]"><span className="w-2 h-2 bg-[#00843D] dark:bg-[#C7E995] rounded-full" /> Receitas</span>
                 <span className="flex items-center gap-1 text-[#FF8C2E]"><span className="w-2 h-2 bg-[#FF8C2E] rounded-full" /> Despesas</span>
               </div>
             </div>
 
-            {/* Professional Interactive Line/Area SVG chart */}
+            {/* Interactive Line/Area SVG chart computed from real 6-month series */}
             <div className="h-36 flex flex-col justify-end py-2 relative mt-1">
-              {totalRevenues === 0 && totalExpenses === 0 ? (
+              {maxMonthlySeriesValue === 0 ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
                   <TrendingUp className="w-8 h-8 text-gray-400 dark:text-[#C7E995]/50 mb-2" />
-                  <p className="text-xs text-gray-600 dark:text-[#FEF3DF]/90 font-semibold">Sem movimentações financeiras no período.</p>
+                  <p className="text-xs text-gray-600 dark:text-[#FEF3DF]/90 font-semibold">Sem movimentações financeiras nos últimos 6 meses.</p>
                 </div>
               ) : (
                 <>
@@ -960,14 +1043,6 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
 
                   {/* Graphic container */}
                   <svg className="w-full h-full relative z-10 overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    {/* Receitas Area & Line */}
-                    <path d="M 0 70 Q 25 55, 50 35 T 100 20 L 100 100 L 0 100 Z" fill="url(#receitasGrad)" opacity="0.25" />
-                    <path d="M 0 70 Q 25 55, 50 35 T 100 20" fill="none" stroke="#00843D" strokeWidth="2.5" strokeLinecap="round" />
-
-                    {/* Despesas Area & Line */}
-                    <path d="M 0 85 Q 25 78, 50 60 T 100 50 L 100 100 L 0 100 Z" fill="url(#despesasGrad)" opacity="0.2" />
-                    <path d="M 0 85 Q 25 78, 50 60 T 100 50" fill="none" stroke="#FF8C2E" strokeWidth="2.5" strokeLinecap="round" />
-
                     {/* Gradients declaration */}
                     <defs>
                       <linearGradient id="receitasGrad" x1="0" y1="0" x2="0" y2="1">
@@ -979,27 +1054,33 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
                         <stop offset="100%" stopColor="#FF8C2E" stopOpacity="0" />
                       </linearGradient>
                     </defs>
+
+                    {/* Receitas Area & Line */}
+                    <path d={financialChartPaths.revenues.areaPath} fill="url(#receitasGrad)" opacity="0.25" />
+                    <path d={financialChartPaths.revenues.linePath} fill="none" stroke="#00843D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+
+                    {/* Despesas Area & Line */}
+                    <path d={financialChartPaths.expenses.areaPath} fill="url(#despesasGrad)" opacity="0.2" />
+                    <path d={financialChartPaths.expenses.linePath} fill="none" stroke="#FF8C2E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </>
               )}
 
               {/* X Axis months */}
               <div className="flex justify-between items-center text-[11px] font-bold text-gray-600 dark:text-[#FEF3DF]/90 mt-2 px-1">
-                <span>Jan</span>
-                <span>Fev</span>
-                <span>Mar</span>
-                <span>Abr</span>
-                <span>Mai</span>
+                {monthlyFinancials.map((m) => (
+                  <span key={`axis-${m.year}-${m.monthIndex}`}>{m.month}</span>
+                ))}
               </div>
             </div>
 
-            {/* Compact Jan–Mai Heatmap from real monthly series */}
+            {/* Compact 6-Month Heatmap from real monthly series */}
             <div className="mt-3 pt-3 border-t border-gray-100 dark:border-[#00843D]/20">
-              <div className="grid grid-cols-[64px_repeat(5,minmax(0,1fr))] gap-1.5 items-center">
+              <div className="grid grid-cols-[64px_repeat(6,minmax(0,1fr))] gap-1.5 items-center">
                 <span className="text-[10px] font-bold uppercase text-gray-600 dark:text-[#C7E995]">Mês</span>
                 {monthlyFinancials.map((m) => (
                   <span
-                    key={m.month}
+                    key={`hm-${m.year}-${m.monthIndex}`}
                     className="text-[10px] font-bold text-center text-gray-700 dark:text-[#FEF3DF]"
                   >
                     {m.month}
@@ -1022,7 +1103,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
 
                   return (
                     <div
-                      key={`rec-${m.month}`}
+                      key={`rec-${m.year}-${m.monthIndex}`}
                       title={`${m.month} • Receitas: ${formattedVal}`}
                       aria-label={`${m.month} Receitas: ${formattedVal}`}
                       style={cellStyle}
@@ -1051,7 +1132,7 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
 
                   return (
                     <div
-                      key={`desp-${m.month}`}
+                      key={`desp-${m.year}-${m.monthIndex}`}
                       title={`${m.month} • Despesas: ${formattedVal}`}
                       aria-label={`${m.month} Despesas: ${formattedVal}`}
                       style={cellStyle}
@@ -1090,7 +1171,12 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
                     maximumFractionDigits={2}
                   />
                 </p>
-                {totalRevenues > 0 && <span className="text-[11px] text-green-700 dark:text-[#C7E995] font-semibold">+8,3% vs anterior</span>}
+                {periodComparison.previousIncome > 0 && (
+                  <span className={`text-[11px] font-semibold ${periodComparison.incomeGrowthPercent >= 0 ? 'text-green-700 dark:text-[#C7E995]' : 'text-[#FF8C2E]'}`}>
+                    {periodComparison.incomeGrowthPercent > 0 ? '+' : ''}
+                    {periodComparison.incomeGrowthPercent.toFixed(1).replace('.', ',')}% vs mês anterior
+                  </span>
+                )}
               </div>
               <div>
                 <p className="text-[11px] text-gray-600 dark:text-[#FEF3DF]/90 uppercase font-bold">Despesas Totais</p>
@@ -1102,7 +1188,12 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
                     maximumFractionDigits={2}
                   />
                 </p>
-                {totalExpenses > 0 && <span className="text-[11px] text-green-700 dark:text-[#C7E995] font-semibold">+5,7% vs anterior</span>}
+                {periodComparison.previousExpense > 0 && (
+                  <span className="text-[11px] text-gray-600 dark:text-[#FEF3DF]/80 font-semibold">
+                    {periodComparison.expenseGrowthPercent > 0 ? '+' : ''}
+                    {periodComparison.expenseGrowthPercent.toFixed(1).replace('.', ',')}% vs mês anterior
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -1115,80 +1206,6 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
           </button>
         </div>
 
-      </div>
-
-      {/* Row 3: Indicadores de Produtividade */}
-      <div>
-        <h4 className="text-sm font-bold uppercase text-gray-700 dark:text-[#FEF3DF] mb-4 tracking-wider">Indicadores de Produtividade</h4>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          
-          {/* Card 1 */}
-          <div className="bg-white dark:bg-[#183028] border border-[#14231a]/15 dark:border-[#00843D]/35 rounded-2xl p-4 shadow-sm dark:shadow-[0_8px_24px_-8px_rgba(0,132,61,0.24),inset_0_1px_0_rgba(199,233,149,0.1)] flex items-center gap-3">
-            <div className="p-3 bg-[#00843D]/15 rounded-xl text-[#00843D] dark:text-[#C7E995] shrink-0">
-              <Sprout className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-[11px] text-gray-600 dark:text-[#FEF3DF]/90 font-bold uppercase leading-tight">Produtividade Soja</p>
-              <h5 className="text-xl font-extrabold text-gray-900 dark:text-[#FEF3DF]">
-                <AnimatedNumber value={62} suffix=" sc/ha" />
-              </h5>
-              <span className="text-[11px] text-green-700 dark:text-[#C7E995] font-semibold">+5,2% vs safra anterior</span>
-            </div>
-          </div>
-
-          {/* Card 2 */}
-          <div className="bg-white dark:bg-[#183028] border border-[#14231a]/15 dark:border-[#00843D]/35 rounded-2xl p-4 shadow-sm dark:shadow-[0_8px_24px_-8px_rgba(0,132,61,0.24),inset_0_1px_0_rgba(199,233,149,0.1)] flex items-center gap-3">
-            <div className="p-3 bg-[#FF8C2E]/15 rounded-xl text-[#FF8C2E] shrink-0">
-              <Sprout className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-[11px] text-gray-600 dark:text-[#FEF3DF]/90 font-bold uppercase leading-tight">Produtividade Milho</p>
-              <h5 className="text-xl font-extrabold text-gray-900 dark:text-[#FEF3DF]">
-                <AnimatedNumber value={118} suffix=" sc/ha" />
-              </h5>
-              <span className="text-[11px] text-green-700 dark:text-[#C7E995] font-semibold">+3,1% vs safra anterior</span>
-            </div>
-          </div>
-
-          {/* Card 3 */}
-          <div className="bg-white dark:bg-[#183028] border border-[#14231a]/15 dark:border-[#00843D]/35 rounded-2xl p-4 shadow-sm dark:shadow-[0_8px_24px_-8px_rgba(0,132,61,0.24),inset_0_1px_0_rgba(199,233,149,0.1)] flex items-center gap-3">
-            <div className="p-3 bg-purple-100 dark:bg-purple-950/40 rounded-xl text-purple-600 dark:text-purple-300 shrink-0">
-              <PawPrint className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-[11px] text-gray-600 dark:text-[#FEF3DF]/90 font-bold uppercase leading-tight">Taxa de Lotação</p>
-              <h5 className="text-xl font-extrabold text-gray-900 dark:text-[#FEF3DF]">
-                <AnimatedNumber
-                  value={2.8}
-                  suffix=" UA/ha"
-                  minimumFractionDigits={1}
-                  maximumFractionDigits={1}
-                />
-              </h5>
-              <span className="text-[11px] text-green-700 dark:text-[#C7E995] font-semibold">+2,3% vs mês anterior</span>
-            </div>
-          </div>
-
-          {/* Card 4 */}
-          <div className="bg-white dark:bg-[#183028] border border-[#14231a]/15 dark:border-[#00843D]/35 rounded-2xl p-4 shadow-sm dark:shadow-[0_8px_24px_-8px_rgba(0,132,61,0.24),inset_0_1px_0_rgba(199,233,149,0.1)] flex items-center gap-3">
-            <div className="p-3 bg-blue-100 dark:bg-blue-950/40 rounded-xl text-blue-500 dark:text-blue-300 shrink-0">
-              <HeartPulse className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-[11px] text-gray-600 dark:text-[#FEF3DF]/90 font-bold uppercase leading-tight">Conversão Alimentar</p>
-              <h5 className="text-xl font-extrabold text-gray-900 dark:text-[#FEF3DF]">
-                <AnimatedNumber
-                  value={6.2}
-                  suffix=" kg/kg"
-                  minimumFractionDigits={1}
-                  maximumFractionDigits={1}
-                />
-              </h5>
-              <span className="text-[11px] text-green-700 dark:text-[#C7E995] font-semibold">-1,2% vs mês anterior</span>
-            </div>
-          </div>
-
-        </div>
       </div>
 
     </div>

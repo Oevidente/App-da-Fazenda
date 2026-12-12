@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Tractor, Wrench, Search, FileText, CheckCircle2, Plus, X, Trash2, Link as LinkIcon, Calendar, Edit3 } from 'lucide-react';
+import { Tractor, Wrench, Plus, X, Trash2, Link as LinkIcon, Calendar, Edit3, PackagePlus } from 'lucide-react';
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import ConfirmModal from './ConfirmModal';
@@ -39,6 +39,7 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
     title: '',
     description: ''
   });
+  const [purchaseToStock, setPurchaseToStock] = useState<any | null>(null);
 
   useEffect(() => {
     const handleOpenFleet = () => {
@@ -293,9 +294,33 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
     }
   };
 
+  const handleConfirmSendToStock = async () => {
+    if (!purchaseToStock?.id) return;
+    const target = purchaseToStock;
+    try {
+      await addDoc(collection(db, 'inventory'), {
+        name: String(target.name || '').trim(),
+        category: 'Outros',
+        quantity: 1,
+        unit: 'unidades',
+        minThreshold: 0,
+        location: 'Almoxarifado',
+        createdAt: Date.now()
+      });
+      await deleteDoc(doc(db, 'toolPurchases', target.id));
+      if (editingPurchaseId === target.id) {
+        resetPurchaseForm();
+      }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `toolPurchases/${target.id}`);
+    } finally {
+      setPurchaseToStock(null);
+    }
+  };
+
   return (
     <div id="tour-machinery-content" className="space-y-6">
-      <p className="text-gray-500 dark:text-[#FEF3DF]/60 text-sm">Controle de manutenção da frota e compras (ferramentas e peças).</p>
+      <p className="text-gray-500 dark:text-[#FEF3DF]/60 text-sm">Controle de manutenção da frota e lista de compras (ferramentas e peças).</p>
 
       {/* Tabs */}
       <div className="flex bg-gray-100 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/20 p-1 rounded-xl w-full md:w-fit">
@@ -317,7 +342,7 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
               : 'text-gray-500 dark:text-[#FEF3DF]/60 hover:text-[#00843D] dark:hover:text-[#C7E995]'
           }`}
         >
-          Ferramentas & Compras
+          Lista de Compras
         </button>
       </div>
 
@@ -602,7 +627,17 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
                 </div>
                 <div className="text-left md:text-right flex flex-wrap items-center gap-3">
                   <p className="font-bold text-lg text-[#00843D] dark:text-[#C7E995]">R$ {Number(purchase.price).toFixed(2)}</p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPurchaseToStock(purchase)}
+                      title="Marcar como comprado e enviar para o Estoque"
+                      aria-label={`Marcar ${purchase.name} como comprado e enviar para o Estoque`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#00843D]/10 hover:bg-[#00843D]/20 text-[#006830] dark:text-[#C7E995] border border-[#00843D]/30 rounded-lg text-xs font-semibold transition"
+                    >
+                      <PackagePlus className="w-3.5 h-3.5" />
+                      <span>Marcar como comprado → enviar pro Estoque</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => startEditPurchase(purchase)}
@@ -638,6 +673,20 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
         confirmText="Sim, Excluir"
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteConfirm({ isOpen: false, type: null, id: null, title: '', description: '' })}
+      />
+
+      <ConfirmModal
+        isOpen={purchaseToStock !== null}
+        title="Enviar para o Estoque"
+        description={
+          purchaseToStock
+            ? `Marcar "${purchaseToStock.name}" como comprado? Um item com quantidade 1 será adicionado ao Estoque e removido da Lista de Compras.`
+            : ''
+        }
+        confirmText="Sim, Enviar pro Estoque"
+        isDanger={false}
+        onConfirm={handleConfirmSendToStock}
+        onCancel={() => setPurchaseToStock(null)}
       />
     </div>
   );

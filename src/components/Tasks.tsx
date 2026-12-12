@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckSquare, Square, Plus, Trash2, Edit3, Calendar, User, Tag, AlertCircle, Clock, Filter } from 'lucide-react';
 import { useFirestoreCollection } from '../lib/useFirestoreCollection';
 import ConfirmModal from './ConfirmModal';
+import PlanningSection from './PlanningSection';
 
 interface Task {
   id: string;
@@ -15,8 +16,6 @@ interface Task {
 }
 
 interface TasksProps {
-  activeSubOverride?: string | null;
-  onSubChange?: (subId: string) => void;
   actionSignal?: { action: string; seq: number } | null;
 }
 
@@ -34,7 +33,7 @@ const isOverdue = (value: string, completed: boolean) => {
   return !Number.isNaN(parsed.getTime()) && parsed < new Date();
 };
 
-export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: TasksProps = {}) {
+export default function Tasks({ actionSignal }: TasksProps = {}) {
   const { items: tasks, add, update, remove } = useFirestoreCollection<Task>('tasks');
 
   const [filterCategory, setFilterCategory] = useState<string>('todos');
@@ -61,20 +60,6 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
       category: 'Geral'
     });
   };
-
-  React.useEffect(() => {
-    if (!activeSubOverride) return;
-    if (activeSubOverride === 'all') {
-      setFilterCategory('todos');
-      setFilterPriority('todos');
-    } else if (activeSubOverride === 'urgent') {
-      setFilterCategory('todos');
-      setFilterPriority('URGENTE');
-    } else if (activeSubOverride.startsWith('cat:')) {
-      setFilterCategory(activeSubOverride.slice(4));
-      setFilterPriority('todos');
-    }
-  }, [activeSubOverride]);
 
   React.useEffect(() => {
     if (actionSignal?.action === 'new-task') {
@@ -191,15 +176,7 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
           <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
             <select
               value={filterCategory}
-              onChange={e => {
-                const val = e.target.value;
-                setFilterCategory(val);
-                if (val === 'todos') {
-                  onSubChange?.(filterPriority === 'URGENTE' ? 'urgent' : 'all');
-                } else {
-                  onSubChange?.(`cat:${val}`);
-                }
-              }}
+              onChange={e => setFilterCategory(e.target.value)}
               className="w-full sm:w-auto bg-gray-50 dark:bg-[#183028]/60 border border-gray-200 dark:border-[#00843D]/30 text-xs px-3 py-2 sm:py-1.5 rounded-xl text-gray-700 dark:text-[#FEF3DF]"
             >
               <option value="todos">Todas Categorias</option>
@@ -212,15 +189,7 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
 
             <select
               value={filterPriority}
-              onChange={e => {
-                const val = e.target.value;
-                setFilterPriority(val);
-                if (val === 'URGENTE' && filterCategory === 'todos') {
-                  onSubChange?.('urgent');
-                } else if (filterCategory === 'todos') {
-                  onSubChange?.('all');
-                }
-              }}
+              onChange={e => setFilterPriority(e.target.value)}
               className="w-full sm:w-auto bg-gray-50 dark:bg-[#183028]/60 border border-gray-200 dark:border-[#00843D]/30 text-xs px-3 py-2 sm:py-1.5 rounded-xl text-gray-700 dark:text-[#FEF3DF]"
             >
               <option value="todos">Todas Prioridades</option>
@@ -423,6 +392,11 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
           </div>
         </div>
       )}
+
+      <section className="space-y-3 pt-2">
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-[#FEF3DF]">Agenda</h3>
+        <PlanningSection moduleName="tasks" />
+      </section>
 
       <ConfirmModal
         isOpen={taskToDelete !== null}

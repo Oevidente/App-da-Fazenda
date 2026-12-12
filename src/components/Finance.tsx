@@ -26,7 +26,6 @@ import {
   ArrowUpCircle,
   Download,
   BarChart3,
-  FileCheck,
   Edit3
 } from 'lucide-react';
 import { Worker, Invoice, CashClosing } from '../types';
@@ -35,7 +34,6 @@ import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import DailyRatesSection from './DailyRatesSection';
 import QuickInvoiceScanner, { ScannedInvoiceData } from './QuickInvoiceScanner';
 import FinanceDashboard from './FinanceDashboard';
-import ReportsCenter from './ReportsCenter';
 import ConfirmModal from './ConfirmModal';
 
 const CATEGORIES = [
@@ -63,13 +61,14 @@ const PAYMENT_METHODS = [
 ];
 
 interface FinanceProps {
-  activeTabOverride?: 'dashboard' | 'invoices' | 'reports' | 'cash' | 'daily';
-  onTabChange?: (tab: 'dashboard' | 'invoices' | 'reports' | 'cash' | 'daily') => void;
+  activeTabOverride?: 'dashboard' | 'invoices' | 'cash' | 'daily';
+  onTabChange?: (tab: 'dashboard' | 'invoices' | 'cash' | 'daily') => void;
+  onNavigateToReports?: () => void;
   actionSignal?: { action: string; seq: number } | null;
 }
 
-export default function Finance({ activeTabOverride, onTabChange, actionSignal }: FinanceProps = {}) {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'invoices' | 'reports' | 'cash' | 'daily'>(activeTabOverride || 'dashboard');
+export default function Finance({ activeTabOverride, onTabChange, onNavigateToReports, actionSignal }: FinanceProps = {}) {
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'invoices' | 'cash' | 'daily'>(activeTabOverride || 'dashboard');
   const [workers, setWorkers] = useState<Worker[]>([]);
 
   // Invoices state
@@ -549,33 +548,16 @@ export default function Finance({ activeTabOverride, onTabChange, actionSignal }
             Fechamento de Caixa
           </button>
 
-          <button
-            onClick={() => { setActiveTab('reports'); onTabChange?.('reports'); }}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 whitespace-nowrap ${
-              activeTab === 'reports'
-                ? 'bg-emerald-600 text-white shadow-lg border border-emerald-500/30'
-                : 'text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
-            }`}
-          >
-            <FileCheck className="w-4 h-4 shrink-0" />
-            Central de Relatórios
-          </button>
-
         </div>
 
         <p className="text-[11px] text-[#00602B] dark:text-emerald-400 font-semibold px-3 py-1 hidden xl:block">
-          Módulo de Gestão Financeira & Relatórios Fiscais
+          Módulo de Gestão Financeira & Notas Fiscais
         </p>
       </div>
 
       {/* 1. Dashboard Tab */}
       {activeTab === 'dashboard' && (
-        <FinanceDashboard invoices={invoices} />
-      )}
-
-      {/* 2. Central de Relatórios Tab */}
-      {activeTab === 'reports' && (
-        <ReportsCenter invoices={invoices} />
+        <FinanceDashboard invoices={invoices} onNavigateToReports={onNavigateToReports} />
       )}
 
       {/* 3. Daily Rates Tab */}

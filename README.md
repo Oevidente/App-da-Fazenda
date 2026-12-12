@@ -18,7 +18,7 @@ O objetivo do sistema é centralizar todas as operações do agronegócio em uma
 - 🐄 **Animais & Rebanho**: Controle zootécnico completo (vacinação, engorda, nascimentos, pesagem e manejos sanitários).
 - 🚜 **Máquinas & Frotas**: Gestão de tratores e implementos, histórico de manutenções, consumo de combustível e custos operacionais.
 - 📦 **Estoque & Insumos**: Controle de sementes, fertilizantes, defensivos, rações e ferramentas com alertas de estoque mínimo.
-- 💰 **Financeiro & Scanner de NFs**: Controle de caixa, fluxo de contas a pagar/receber, categorias de receita/despesa e leitor inteligente de notas fiscais/comprovantes via IA.
+- 💰 **Financeiro & Scanner de NFs**: Controle de caixa, fluxo de contas a pagar/receber, categorias de receita/despesa e leitor local de notas fiscais (QR Code NFC-e com jsQR e consulta de CNPJ via BrasilAPI).
 - 👷 **Diárias & Mão de Obra**: Gestão de diárias de trabalhadores rurais, controle de prestadores de serviço, histórico de pagamentos e presenças.
 - 📝 **Tarefas & Equipe**: Distribuição de atividades diárias no campo e acompanhamento de status por colaboradores.
 - 🌾 **Vendas & Comercialização**: Registro de contratos de venda de safras, animais ou derivados, integrando cotações e histórico de compradores.
@@ -31,9 +31,9 @@ O objetivo do sistema é centralizar todas as operações do agronegócio em uma
 ## 🛠️ Tecnologias Utilizadas
 
 - **Frontend**: [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Vite](https://vitejs.dev/)
-- **Estilização & Animações**: [Tailwind CSS](https://tailwindcss.com/), [Motion (Framer Motion)](https://motion.dev/), [Lucide React](https://lucide.dev/) (ícones)
-- **Visualização de Dados**: [Recharts](https://recharts.org/) & [D3.js](https://d3js.org/)
-- **Inteligência Artificial & Leitura de Documentos**: [@google/genai](https://www.npmjs.com/package/@google/genai) (Google Gemini API) & [jsQR](https://github.com/cozmo/jsQR)
+- **Estilização & Ícones**: [Tailwind CSS](https://tailwindcss.com/), [Lucide React](https://lucide.dev/)
+- **Visualização de Dados**: [D3.js](https://d3js.org/)
+- **Leitura Local de Documentos**: [jsQR](https://github.com/cozmo/jsQR) & [BrasilAPI](https://brasilapi.com.br/)
 - **Geração de Documentos**: [jsPDF](https://github.com/parallax/jsPDF) & [jsPDF-AutoTable](https://github.com/simonbengtsson/jsPDF-AutoTable)
 - **Backend & Banco de Dados**: Node.js (Express), [Firebase Firestore](https://firebase.google.com/)
 
@@ -58,13 +58,7 @@ O objetivo do sistema é centralizar todas as operações do agronegócio em uma
    npm install
    ```
 
-3. **Configurar as Variáveis de Ambiente**:
-   Crie ou edite o arquivo `.env.local` na raiz do projeto e configure suas chaves de API:
-   ```env
-   GEMINI_API_KEY=sua_chave_gemini_aqui
-   ```
-
-4. **Iniciar o ambiente de desenvolvimento**:
+3. **Iniciar o ambiente de desenvolvimento**:
    ```bash
    npm run dev
    ```

@@ -11,7 +11,8 @@ import {
   Coins, 
   Receipt,
   Minus,
-  Sparkles
+  FileText,
+  ArrowRight
 } from 'lucide-react';
 import { Invoice } from '../types';
 import { 
@@ -23,9 +24,10 @@ import {
 
 interface FinanceDashboardProps {
   invoices: Invoice[];
+  onNavigateToReports?: () => void;
 }
 
-export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
+export default function FinanceDashboard({ invoices, onNavigateToReports }: FinanceDashboardProps) {
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriodKey>('1m');
 
   // Cálculo das métricas de comparação usando a função estrita: ((Período Atual - Período Anterior) / Período Anterior) * 100
@@ -55,21 +57,35 @@ export default function FinanceDashboard({ invoices }: FinanceDashboardProps) {
           </div>
         </div>
 
-        {/* 4 Predefined Period Filter Buttons */}
-        <div className="grid grid-cols-4 gap-1.5 bg-gray-50 dark:bg-black/40 p-1.5 rounded-xl border border-gray-200 dark:border-white/10">
-          {TIME_PERIODS.map((period) => (
+        {/* 4 Predefined Period Filter Buttons + Link to Reports */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="grid grid-cols-4 gap-1.5 bg-gray-50 dark:bg-black/40 p-1.5 rounded-xl border border-gray-200 dark:border-white/10">
+            {TIME_PERIODS.map((period) => (
+              <button
+                key={period.key}
+                onClick={() => setSelectedPeriod(period.key)}
+                className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                  selectedPeriod === period.key
+                    ? 'bg-emerald-600 text-white shadow-lg border border-emerald-400/40'
+                    : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
+                }`}
+              >
+                <span>{period.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {onNavigateToReports && (
             <button
-              key={period.key}
-              onClick={() => setSelectedPeriod(period.key)}
-              className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-                selectedPeriod === period.key
-                  ? 'bg-emerald-600 text-white shadow-lg border border-emerald-400/40'
-                  : 'text-gray-500 dark:text-white/60 hover:text-gray-800 dark:text-white hover:bg-[#00843D]/15 dark:hover:bg-[#00843D]/25 dark:bg-white/5'
-              }`}
+              type="button"
+              onClick={onNavigateToReports}
+              className="py-2.5 px-3.5 rounded-xl text-xs font-semibold bg-[#00843D]/10 hover:bg-[#00843D]/20 text-[#006830] dark:text-[#C7E995] border border-[#00843D]/30 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              <span>{period.label}</span>
+              <FileText className="w-3.5 h-3.5 shrink-0" />
+              <span>Ir para Relatórios</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </button>
-          ))}
+          )}
         </div>
       </div>
 

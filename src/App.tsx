@@ -29,23 +29,12 @@ import {
   Calculator,
   FileCheck,
   Sparkles,
-  Stethoscope,
-  Baby,
-  ShieldAlert,
-  AlertCircle,
-  Tag,
-  Package,
-  Gauge,
-  Leaf,
-  Network,
-  FileSpreadsheet,
-  RefreshCw
+  Network
 } from 'lucide-react';
 import { ModuleType, Invoice } from './types';
 import { collection, doc, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './lib/firebase';
 import { slideFill } from './lib/slideFill';
-import { useFirestoreCollection } from './lib/useFirestoreCollection';
 import { migrateLocalKey } from './lib/migrateLocal';
 
 // Components
@@ -227,17 +216,6 @@ export default function App() {
     migrateLocalKey('agro_units', 'units');
   }, []);
 
-  const { items: taskItems } = useFirestoreCollection<{
-    id: string;
-    completed?: boolean;
-    priority?: string;
-    category?: string;
-  }>('tasks');
-  const { items: inventoryItems } = useFirestoreCollection<{
-    id: string;
-    category?: string;
-  }>('inventory');
-
   const effectiveExpanded = isMobile
     ? mobileMenuOpen
     : isBelowLg
@@ -329,20 +307,6 @@ export default function App() {
 
   // Build real module definitions with existing subsections, actions, and real Firestore badges
   const modules: ModuleDef[] = useMemo(() => {
-    const pendingTasks = taskItems.filter((t) => !t.completed);
-    const taskBadge = (filterFn: (t: { completed?: boolean; priority?: string; category?: string }) => boolean) => {
-      const count = pendingTasks.filter(filterFn).length;
-      return count > 0 ? count : undefined;
-    };
-
-    const invBadge = (cat?: string) => {
-      if (inventoryItems.length === 0) return undefined;
-      const count = cat
-        ? inventoryItems.filter((i) => i.category === cat).length
-        : inventoryItems.length;
-      return count > 0 ? count : undefined;
-    };
-
     const incomeCount = invoices.filter(
       (i) => i.movementType === 'Entrada' || i.type === 'Receita'
     ).length;
@@ -371,41 +335,28 @@ export default function App() {
         label: 'Unidades Rurais',
         icon: Layers,
         subsections: [],
-        actions: [{ id: 'new-unit', label: 'Nova Unidade', icon: Plus, signal: 'new-unit' }],
+        actions: [],
       },
       {
         id: 'crops',
         label: 'Lavouras & Safras',
         icon: Sprout,
         subsections: [],
-        actions: [{ id: 'new-crop', label: 'Novo Ciclo', icon: Plus, signal: 'new-crop' }],
+        actions: [],
       },
       {
         id: 'animals',
         label: 'Animais',
         icon: PawPrint,
-        subsections: [
-          { id: 'overview', label: 'Visão Geral', icon: PawPrint },
-          { id: 'animal-form', label: 'Cadastrar Animal', icon: Baby },
-          { id: 'health-form', label: 'Registrar Saúde', icon: Stethoscope },
-          { id: 'alert-form', label: 'Novo Alerta', icon: ShieldAlert },
-        ],
+        subsections: [],
         actions: [],
       },
       {
         id: 'tasks',
         label: 'Tarefas',
         icon: CheckSquare,
-        subsections: [
-          { id: 'all', label: 'Todas as Tarefas', icon: CheckSquare, badge: taskBadge(() => true) },
-          { id: 'urgent', label: 'Prioridade Urgente', icon: AlertCircle, badge: taskBadge((t) => t.priority === 'URGENTE') },
-          { id: 'cat:Lavoura', label: 'Lavoura', icon: Sprout, badge: taskBadge((t) => t.category === 'Lavoura') },
-          { id: 'cat:Pecuária', label: 'Pecuária', icon: PawPrint, badge: taskBadge((t) => t.category === 'Pecuária') },
-          { id: 'cat:Maquinário', label: 'Maquinário', icon: Tractor, badge: taskBadge((t) => t.category === 'Maquinário') },
-          { id: 'cat:Financeiro', label: 'Financeiro', icon: PiggyBank, badge: taskBadge((t) => t.category === 'Financeiro') },
-          { id: 'cat:Geral', label: 'Geral', icon: Tag, badge: taskBadge((t) => t.category === 'Geral') },
-        ],
-        actions: [{ id: 'new-task', label: 'Nova Tarefa', icon: Plus, signal: 'new-task' }],
+        subsections: [],
+        actions: [],
       },
       {
         id: 'weather',
@@ -420,27 +371,16 @@ export default function App() {
         icon: Tractor,
         subsections: [
           { id: 'frota', label: 'Tratores & Frota', icon: Tractor },
-          { id: 'ferramentas', label: 'Ferramentas & Compras', icon: Wrench },
+          { id: 'ferramentas', label: 'Lista de Compras', icon: Wrench },
         ],
-        actions: [
-          { id: 'new-machine', label: 'Nova Máquina', icon: Plus, signal: 'new-machine' },
-          { id: 'new-purchase', label: 'Novo Produto', icon: Plus, signal: 'new-purchase' },
-        ],
+        actions: [],
       },
       {
         id: 'inventory',
         label: 'Estoque',
         icon: Archive,
-        subsections: [
-          { id: 'todos', label: 'Todas Categorias', icon: Archive, badge: invBadge() },
-          { id: 'Fertilizantes', label: 'Fertilizantes', icon: Sprout, badge: invBadge('Fertilizantes') },
-          { id: 'Sementes', label: 'Sementes', icon: Leaf, badge: invBadge('Sementes') },
-          { id: 'Defensivos', label: 'Defensivos', icon: ShieldAlert, badge: invBadge('Defensivos') },
-          { id: 'Ração/Nutrição', label: 'Ração / Nutrição', icon: Package, badge: invBadge('Ração/Nutrição') },
-          { id: 'Combustível', label: 'Combustível', icon: Gauge, badge: invBadge('Combustível') },
-          { id: 'Outros', label: 'Outros', icon: Layers, badge: invBadge('Outros') },
-        ],
-        actions: [{ id: 'new-item', label: 'Cadastrar Item', icon: Plus, signal: 'new-item' }],
+        subsections: [],
+        actions: [],
       },
       {
         id: 'finance',
@@ -451,12 +391,9 @@ export default function App() {
           { id: 'invoices', label: 'Notas Fiscais', icon: FileText },
           { id: 'daily', label: 'Diárias Rurais', icon: Users },
           { id: 'cash', label: 'Fechamento de Caixa', icon: Calculator },
-          { id: 'reports', label: 'Central de Relatórios', icon: FileCheck },
         ],
         actions: [
           { id: 'scan-invoice', label: 'Escaneamento Rápido', icon: Sparkles, signal: 'scan-invoice' },
-          { id: 'new-invoice', label: 'Nova Nota Manual', icon: Plus, signal: 'new-invoice' },
-          { id: 'close-cash', label: 'Fechar Caixa Hoje', icon: Calculator, signal: 'close-cash' },
         ],
       },
       {
@@ -464,7 +401,7 @@ export default function App() {
         label: 'Vendas & Clientes',
         icon: TrendingUp,
         subsections: [],
-        actions: [{ id: 'new-buyer', label: 'Adicionar Comprador', icon: Plus, signal: 'new-buyer' }],
+        actions: [],
       },
       {
         id: 'reports',
@@ -490,24 +427,21 @@ export default function App() {
             badge: expenseCount > 0 ? expenseCount : undefined,
           },
         ],
-        actions: [
-          { id: 'export-pdf', label: 'Exportar PDF Contábil', icon: FileText, signal: 'export-pdf' },
-          { id: 'export-csv', label: 'Exportar CSV / Excel', icon: FileSpreadsheet, signal: 'export-csv' },
-        ],
+        actions: [],
       },
       {
         id: 'team',
         label: 'Equipe',
         icon: Users,
         subsections: [],
-        actions: [{ id: 'new-member', label: 'Adicionar Integrante', icon: Plus, signal: 'new-member' }],
+        actions: [],
       },
       {
         id: 'logistics',
         label: 'Logística',
         icon: MapPin,
         subsections: [],
-        actions: [{ id: 'new-trip', label: 'Nova Viagem', icon: Plus, signal: 'new-trip' }],
+        actions: [],
       },
       {
         id: 'notes',
@@ -516,24 +450,18 @@ export default function App() {
         subsections: [
           { id: 'list', label: 'Minhas Notas', icon: FileText },
           { id: 'graph', label: 'Mapa de Ligações', icon: Network },
-          { id: 'cat:geral', label: 'Categoria: Geral', icon: Tag },
-          { id: 'cat:animals', label: 'Categoria: Animais', icon: PawPrint },
-          { id: 'cat:sales', label: 'Categoria: Vendas & Safra', icon: TrendingUp },
-          { id: 'cat:machinery', label: 'Categoria: Máquinas', icon: Tractor },
-          { id: 'cat:finance', label: 'Categoria: Financeiro', icon: PiggyBank },
-          { id: 'cat:logistics', label: 'Categoria: Logística', icon: MapPin },
         ],
-        actions: [{ id: 'new-note', label: 'Nova Nota', icon: Plus, signal: 'new-note' }],
+        actions: [],
       },
       {
         id: 'settings',
         label: 'Configurações',
         icon: SettingsIcon,
         subsections: [],
-        actions: [{ id: 'reset-cache', label: 'Limpar Cache Local', icon: RefreshCw, signal: 'reset-cache' }],
+        actions: [],
       },
     ];
-  }, [taskItems, inventoryItems, invoices]);
+  }, [invoices]);
 
   const currentModule = modules.find((m) => m.id === activeModule) ?? modules[0];
   const normalizedQuery = normalizeSearchText(moduleSearch);
@@ -685,14 +613,8 @@ export default function App() {
       triggerModuleTransition(clickedEl);
       setActiveModule(action.targetModule);
       setActiveSub(targetDef?.subsections[0]?.id ?? null);
-    } else if (action.signal === 'scan-invoice' || action.signal === 'new-invoice') {
+    } else if (action.signal === 'scan-invoice') {
       setActiveSub('invoices');
-    } else if (action.signal === 'close-cash') {
-      setActiveSub('cash');
-    } else if (action.signal === 'new-machine') {
-      setActiveSub('frota');
-    } else if (action.signal === 'new-purchase') {
-      setActiveSub('ferramentas');
     }
 
     setActionSignal((prev) => ({
@@ -1187,7 +1109,7 @@ export default function App() {
               ) : (
                 <div className="flex flex-col gap-4 pt-1">
                   {/* Real Subsections for Active Module */}
-                  {currentModule.subsections.length > 0 ? (
+                  {currentModule.subsections.length > 0 && (
                     <div>
                       <span className="block px-2 pb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#244030]">
                         Subseções
@@ -1240,12 +1162,6 @@ export default function App() {
                           );
                         })}
                       </div>
-                    </div>
-                  ) : (
-                    <div className="px-3 py-3 rounded-xl bg-[#efeadd] border border-[#14231a]/15">
-                      <p className="text-xs font-semibold text-[#244030] leading-relaxed">
-                        Este módulo possui tela única, sem subseções internas.
-                      </p>
                     </div>
                   )}
 
@@ -1310,7 +1226,7 @@ export default function App() {
                     {farmName}
                   </p>
                   <p className="text-[11px] font-semibold text-[#264232] truncate">
-                    VerdeVale OS • Beta v1.0.13
+                    VerdeVale OS • Beta v1.0.14
                   </p>
                 </div>
               </button>
@@ -1361,16 +1277,8 @@ export default function App() {
             )}
             {activeModule === 'units' && <Units actionSignal={actionSignal} />}
             {activeModule === 'crops' && <Crops actionSignal={actionSignal} />}
-            {activeModule === 'animals' && (
-              <Animals activeSubOverride={activeSub} onSubChange={setActiveSub} />
-            )}
-            {activeModule === 'tasks' && (
-              <Tasks
-                activeSubOverride={activeSub}
-                onSubChange={setActiveSub}
-                actionSignal={actionSignal}
-              />
-            )}
+            {activeModule === 'animals' && <Animals />}
+            {activeModule === 'tasks' && <Tasks actionSignal={actionSignal} />}
             {activeModule === 'weather' && <Weather />}
             {activeModule === 'machinery' && (
               <Machinery
@@ -1381,20 +1289,15 @@ export default function App() {
                 actionSignal={actionSignal}
               />
             )}
-            {activeModule === 'inventory' && (
-              <Inventory
-                activeSubOverride={activeSub}
-                onSubChange={setActiveSub}
-                actionSignal={actionSignal}
-              />
-            )}
+            {activeModule === 'inventory' && <Inventory />}
             {activeModule === 'finance' && (
               <Finance
                 activeTabOverride={
-                  (activeSub as 'dashboard' | 'invoices' | 'reports' | 'cash' | 'daily') ||
+                  (activeSub as 'dashboard' | 'invoices' | 'cash' | 'daily') ||
                   'dashboard'
                 }
                 onTabChange={(tab) => setActiveSub(tab)}
+                onNavigateToReports={() => handleExternalSetActiveModule('reports')}
                 actionSignal={actionSignal}
               />
             )}

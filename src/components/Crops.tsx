@@ -198,13 +198,11 @@ export default function Crops({ actionSignal }: CropsProps = {}) {
         <div className="bg-white dark:bg-[#183028] p-4 rounded-2xl border border-gray-100 dark:border-[#00843D]/20 shadow-sm">
           <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Área de Lavouras</p>
           <h4 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">{totalArea.toLocaleString('pt-BR')} ha</h4>
-          <span className="text-[10px] text-green-600 font-semibold">+2.5% vs ano anterior</span>
         </div>
 
         <div className="bg-white dark:bg-[#183028] p-4 rounded-2xl border border-gray-100 dark:border-[#00843D]/20 shadow-sm">
           <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Lavouras Ativas</p>
           <h4 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">{crops.filter(c => c.stage !== 'Finalizado').length}</h4>
-          <span className="text-[10px] text-green-600 font-semibold">+1 nova lavoura</span>
         </div>
 
         <div className="bg-white dark:bg-[#183028] p-4 rounded-2xl border border-gray-100 dark:border-[#00843D]/20 shadow-sm">
@@ -212,13 +210,11 @@ export default function Crops({ actionSignal }: CropsProps = {}) {
           <h4 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">
             {Math.round(crops.reduce((acc, c) => acc + c.soilMoisture, 0) / (crops.length || 1))}%
           </h4>
-          <span className="text-[10px] text-sky-600 font-semibold">Nível Excelente</span>
         </div>
 
         <div className="bg-white dark:bg-[#183028] p-4 rounded-2xl border border-gray-100 dark:border-[#00843D]/20 shadow-sm">
-          <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Semiciclo Produtivo</p>
-          <h4 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">Acompanhado</h4>
-          <span className="text-[10px] text-[#FF8C2E] font-semibold">Tecnologia VerdeVale</span>
+          <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Lavouras Finalizadas</p>
+          <h4 className="text-xl font-semibold text-gray-800 dark:text-[#FEF3DF]">{crops.filter(c => c.stage === 'Finalizado').length}</h4>
         </div>
       </div>
 

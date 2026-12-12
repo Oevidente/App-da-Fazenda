@@ -14,16 +14,10 @@ interface InventoryItem {
   createdAt?: number;
 }
 
-interface InventoryProps {
-  activeSubOverride?: string | null;
-  onSubChange?: (subId: string) => void;
-  actionSignal?: { action: string; seq: number } | null;
-}
-
-export default function Inventory({ activeSubOverride, onSubChange, actionSignal }: InventoryProps = {}) {
+export default function Inventory() {
   const { items: inventory, add, update, remove } = useFirestoreCollection<InventoryItem>('inventory');
 
-  const [filterCategory, setFilterCategory] = useState<string>(activeSubOverride || 'todos');
+  const [filterCategory, setFilterCategory] = useState<string>('todos');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
@@ -54,19 +48,6 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
       location: ''
     });
   };
-
-  React.useEffect(() => {
-    if (activeSubOverride) {
-      setFilterCategory(activeSubOverride);
-    }
-  }, [activeSubOverride]);
-
-  React.useEffect(() => {
-    if (actionSignal?.action === 'new-item') {
-      resetForm();
-      setShowAddModal(true);
-    }
-  }, [actionSignal]);
 
   const handleOpenAddModal = () => {
     resetForm();
@@ -135,6 +116,7 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
   };
 
   const criticalItems = inventory.filter(item => item.quantity < item.minThreshold);
+  const zeroQuantityCount = inventory.filter(item => Number(item.quantity || 0) === 0).length;
 
   return (
     <div className="space-y-6">
@@ -165,8 +147,8 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
             <ShoppingCart className="w-6 h-6 text-[#FF8C2E]" />
           </div>
           <div>
-            <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Recomposição de Estoque</p>
-            <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">Recomendada</h4>
+            <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Itens Zerados</p>
+            <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">{zeroQuantityCount}</h4>
           </div>
         </div>
       </div>
@@ -192,10 +174,7 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
           </div>
           <select
             value={filterCategory}
-            onChange={e => {
-              setFilterCategory(e.target.value);
-              onSubChange?.(e.target.value);
-            }}
+            onChange={e => setFilterCategory(e.target.value)}
             className="bg-gray-50 dark:bg-[#183028]/60 border border-gray-200 dark:border-[#00843D]/30 text-xs px-3 py-1.5 rounded-xl text-gray-700 dark:text-[#FEF3DF]"
           >
             <option value="todos">Todas Categorias</option>

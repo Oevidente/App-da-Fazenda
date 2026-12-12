@@ -328,12 +328,8 @@ export default function Notes({ activeSubOverride, onSubChange, actionSignal }: 
     if (!activeSubOverride) return;
     if (activeSubOverride === 'list') {
       setActiveTab('list');
-      setSelectedCategory('all');
     } else if (activeSubOverride === 'graph') {
       setActiveTab('graph');
-    } else if (activeSubOverride.startsWith('cat:')) {
-      setActiveTab('list');
-      setSelectedCategory(activeSubOverride.slice(4));
     }
   }, [activeSubOverride]);
 
@@ -603,7 +599,7 @@ export default function Notes({ activeSubOverride, onSubChange, actionSignal }: 
           <button
             onClick={() => {
               setActiveTab('list');
-              onSubChange?.(selectedCategory === 'all' ? 'list' : `cat:${selectedCategory}`);
+              onSubChange?.('list');
             }}
             className={`px-5 py-2.5 rounded-t-xl font-medium text-sm transition-all flex items-center gap-2 border-t border-x ${
               activeTab === 'list' 
@@ -657,7 +653,6 @@ export default function Notes({ activeSubOverride, onSubChange, actionSignal }: 
                   <button
                     onClick={() => {
                       setSelectedCategory('all');
-                      onSubChange?.('list');
                     }}
                     className={`text-xs px-2.5 py-1.5 rounded-lg border transition-all ${
                       selectedCategory === 'all'
@@ -672,7 +667,6 @@ export default function Notes({ activeSubOverride, onSubChange, actionSignal }: 
                       key={cat.id}
                       onClick={() => {
                         setSelectedCategory(cat.id);
-                        onSubChange?.(`cat:${cat.id}`);
                       }}
                       className={`text-xs px-2.5 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 ${
                         selectedCategory === cat.id

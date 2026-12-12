@@ -32,13 +32,7 @@ import {
   deleteField,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
-import PlanningSection from './PlanningSection';
 import ConfirmModal from './ConfirmModal';
-
-interface AnimalsProps {
-  activeSubOverride?: string | null;
-  onSubChange?: (subId: string) => void;
-}
 
 type AnimalStatus = 'Ativo' | 'Vendido' | 'Morto' | 'Arquivado';
 type StatusFilter = 'ativos' | 'baixados' | 'todos';
@@ -114,7 +108,7 @@ const getAlertTypeLabel = (type: AnimalAlert['type']) => {
   }
 };
 
-export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps = {}) {
+export default function Animals() {
   const [alerts, setAlerts] = useState<AnimalAlert[]>([]);
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [healthRecords, setHealthRecords] = useState<AnimalHealthRecord[]>([]);
@@ -301,27 +295,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
     };
   }, []);
 
-  useEffect(() => {
-    if (!activeSubOverride) return;
-    if (activeSubOverride === 'overview') {
-      setShowAnimalForm(false);
-      setShowHealthForm(false);
-      setShowAlertForm(false);
-    } else if (activeSubOverride === 'animal-form') {
-      setShowAnimalForm(true);
-      setShowHealthForm(false);
-      setShowAlertForm(false);
-    } else if (activeSubOverride === 'health-form') {
-      setShowHealthForm(true);
-      setShowAnimalForm(false);
-      setShowAlertForm(false);
-    } else if (activeSubOverride === 'alert-form') {
-      setShowAlertForm(true);
-      setShowAnimalForm(false);
-      setShowHealthForm(false);
-    }
-  }, [activeSubOverride]);
-
   const activeAnimals = useMemo(() => animals.filter(isActiveAnimal), [animals]);
 
   const availableSpecies = useMemo(() => {
@@ -430,7 +403,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
 
       resetAnimalForm();
       setShowAnimalForm(false);
-      onSubChange?.('overview');
     } catch (error) {
       handleFirestoreError(
         error,
@@ -454,7 +426,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
     setShowAnimalForm(true);
     setShowHealthForm(false);
     setShowAlertForm(false);
-    onSubChange?.('animal-form');
   };
 
   const requestDeleteAnimal = (animal: Animal) => {
@@ -580,7 +551,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
       }
       resetHealthForm();
       setShowHealthForm(false);
-      onSubChange?.('overview');
     } catch (error) {
       handleFirestoreError(
         error,
@@ -601,7 +571,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
     setShowHealthForm(true);
     setShowAnimalForm(false);
     setShowAlertForm(false);
-    onSubChange?.('health-form');
   };
 
   const toggleResolvedHealth = async (id: string, current: boolean) => {
@@ -652,7 +621,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
 
       resetAlertForm();
       setShowAlertForm(false);
-      onSubChange?.('overview');
     } catch (error) {
       handleFirestoreError(
         error,
@@ -678,7 +646,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
     setShowAlertForm(true);
     setShowAnimalForm(false);
     setShowHealthForm(false);
-    onSubChange?.('alert-form');
   };
 
   const toggleResolvedAlert = async (id: string, current: boolean) => {
@@ -858,7 +825,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
             setShowAnimalForm(willOpen);
             setShowHealthForm(false);
             setShowAlertForm(false);
-            onSubChange?.(willOpen ? 'animal-form' : 'overview');
           }}
           className={`px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold transition flex items-center gap-2 ${
             showAnimalForm
@@ -880,7 +846,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
             setShowHealthForm(willOpen);
             setShowAnimalForm(false);
             setShowAlertForm(false);
-            onSubChange?.(willOpen ? 'health-form' : 'overview');
           }}
           className={`px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold transition flex items-center gap-2 ${
             showHealthForm
@@ -902,7 +867,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
             setShowAlertForm(willOpen);
             setShowAnimalForm(false);
             setShowHealthForm(false);
-            onSubChange?.(willOpen ? 'alert-form' : 'overview');
           }}
           className={`px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold transition flex items-center gap-2 ${
             showAlertForm
@@ -933,7 +897,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
               onClick={() => {
                 resetAnimalForm();
                 setShowAnimalForm(false);
-                onSubChange?.('overview');
               }}
               className="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-600 dark:text-white/70 hover:bg-gray-100 dark:hover:bg-white/10 flex items-center gap-1"
             >
@@ -1063,7 +1026,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
               onClick={() => {
                 resetHealthForm();
                 setShowHealthForm(false);
-                onSubChange?.('overview');
               }}
               className="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-700 dark:text-white/70 hover:bg-red-100 dark:hover:bg-white/10 flex items-center gap-1"
             >
@@ -1239,7 +1201,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
               onClick={() => {
                 resetAlertForm();
                 setShowAlertForm(false);
-                onSubChange?.('overview');
               }}
               className="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-700 dark:text-white/70 hover:bg-amber-100 dark:hover:bg-white/10 flex items-center gap-1"
             >
@@ -2175,8 +2136,6 @@ export default function Animals({ activeSubOverride, onSubChange }: AnimalsProps
         onConfirm={handleConfirmAction}
         onCancel={() => setConfirmState(null)}
       />
-
-      <PlanningSection moduleName="animals" />
     </div>
   );
 }

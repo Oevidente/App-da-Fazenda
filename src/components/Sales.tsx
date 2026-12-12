@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Sprout, Phone, MessageSquare, Search, Plus, X, Leaf, Trash2, Edit3 } from 'lucide-react';
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
-import PlanningSection from './PlanningSection';
 import ConfirmModal from './ConfirmModal';
 
 interface SalesProps {
@@ -291,8 +290,6 @@ export default function Sales({ actionSignal }: SalesProps = {}) {
           ))}
         </div>
       </div>
-
-      <PlanningSection moduleName="sales" />
 
       <ConfirmModal
         isOpen={contactToDelete !== null}
