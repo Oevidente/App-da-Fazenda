@@ -42,9 +42,11 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { ModuleType, Invoice } from './types';
-import { collection, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
-import { db } from './lib/firebase';
+import { collection, doc, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
+import { db, handleFirestoreError, OperationType } from './lib/firebase';
 import { slideFill } from './lib/slideFill';
+import { useFirestoreCollection } from './lib/useFirestoreCollection';
+import { migrateLocalKey } from './lib/migrateLocal';
 
 // Components
 import Overview from './components/Overview';
@@ -218,17 +220,23 @@ export default function App() {
 
   const [moduleSearch, setModuleSearch] = useState('');
 
-  // Local counts synced from existing localStorage stores (zero extra DB reads)
-  const [localCountsVersion, setLocalCountsVersion] = useState(0);
   useEffect(() => {
-    const bump = () => setLocalCountsVersion((v) => v + 1);
-    window.addEventListener('agro_tasks_changed', bump);
-    window.addEventListener('agro_inventory_changed', bump);
-    return () => {
-      window.removeEventListener('agro_tasks_changed', bump);
-      window.removeEventListener('agro_inventory_changed', bump);
-    };
+    migrateLocalKey('agro_tasks', 'tasks');
+    migrateLocalKey('agro_inventory', 'inventory');
+    migrateLocalKey('agro_team', 'team');
+    migrateLocalKey('agro_units', 'units');
   }, []);
+
+  const { items: taskItems } = useFirestoreCollection<{
+    id: string;
+    completed?: boolean;
+    priority?: string;
+    category?: string;
+  }>('tasks');
+  const { items: inventoryItems } = useFirestoreCollection<{
+    id: string;
+    category?: string;
+  }>('inventory');
 
   const effectiveExpanded = isMobile
     ? mobileMenuOpen
@@ -319,37 +327,19 @@ export default function App() {
     return () => unsubscribe();
   }, [activeModule]);
 
-  // Build real module definitions with existing subsections, actions, and real local/loaded badges
+  // Build real module definitions with existing subsections, actions, and real Firestore badges
   const modules: ModuleDef[] = useMemo(() => {
-    let savedTasks: Array<{ completed?: boolean; priority?: string; category?: string }> | null = null;
-    let savedInventory: Array<{ category?: string }> | null = null;
-
-    try {
-      const rawTasks = localStorage.getItem('agro_tasks');
-      if (rawTasks) savedTasks = JSON.parse(rawTasks);
-    } catch {
-      savedTasks = null;
-    }
-
-    try {
-      const rawInventory = localStorage.getItem('agro_inventory');
-      if (rawInventory) savedInventory = JSON.parse(rawInventory);
-    } catch {
-      savedInventory = null;
-    }
-
-    const pendingTasks = savedTasks ? savedTasks.filter((t) => !t.completed) : null;
+    const pendingTasks = taskItems.filter((t) => !t.completed);
     const taskBadge = (filterFn: (t: { completed?: boolean; priority?: string; category?: string }) => boolean) => {
-      if (!pendingTasks) return undefined;
       const count = pendingTasks.filter(filterFn).length;
       return count > 0 ? count : undefined;
     };
 
     const invBadge = (cat?: string) => {
-      if (!savedInventory || savedInventory.length === 0) return undefined;
+      if (inventoryItems.length === 0) return undefined;
       const count = cat
-        ? savedInventory.filter((i) => i.category === cat).length
-        : savedInventory.length;
+        ? inventoryItems.filter((i) => i.category === cat).length
+        : inventoryItems.length;
       return count > 0 ? count : undefined;
     };
 
@@ -543,7 +533,7 @@ export default function App() {
         actions: [{ id: 'reset-cache', label: 'Limpar Cache Local', icon: RefreshCw, signal: 'reset-cache' }],
       },
     ];
-  }, [localCountsVersion, invoices]);
+  }, [taskItems, inventoryItems, invoices]);
 
   const currentModule = modules.find((m) => m.id === activeModule) ?? modules[0];
   const normalizedQuery = normalizeSearchText(moduleSearch);
@@ -836,14 +826,32 @@ export default function App() {
     };
   }, []);
 
-  // Sync settings changes
+  // Sync settings changes from Firestore and local fast-cache event
   useEffect(() => {
     const handleSettingsChange = () => {
       setFarmName(localStorage.getItem('agro_farm_name') || 'Fazenda VerdeVale');
     };
     window.addEventListener('agro_settings_changed', handleSettingsChange);
+
+    const unsubSettings = onSnapshot(
+      doc(db, 'settings', 'farm'),
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (typeof data.farmName === 'string' && data.farmName.trim()) {
+            setFarmName(data.farmName);
+            localStorage.setItem('agro_farm_name', data.farmName);
+          }
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'settings/farm');
+      }
+    );
+
     return () => {
       window.removeEventListener('agro_settings_changed', handleSettingsChange);
+      unsubSettings();
     };
   }, []);
 
@@ -1302,7 +1310,7 @@ export default function App() {
                     {farmName}
                   </p>
                   <p className="text-[11px] font-semibold text-[#264232] truncate">
-                    VerdeVale OS • Beta v1.0.12
+                    VerdeVale OS • Beta v1.0.13
                   </p>
                 </div>
               </button>

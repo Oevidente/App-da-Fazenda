@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Users, Plus, Trash2, Phone, Briefcase, Mail, CheckCircle, Clock, MapPin, UserCheck } from 'lucide-react';
+import { Users, Plus, Trash2, Edit3, Phone, Briefcase, Mail, Clock, MapPin, UserCheck } from 'lucide-react';
 import ConfirmModal from './ConfirmModal';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { FarmRole } from '../types';
+import { useFirestoreCollection } from '../lib/useFirestoreCollection';
 
 interface Member {
   id: string;
@@ -13,62 +14,30 @@ interface Member {
   email: string;
   status: 'Ativo' | 'Férias' | 'Indisponível';
   location: string;
-  tasksCount: number;
   cpf?: string;
+  createdAt?: number;
 }
 
-const INITIAL_TEAM: Member[] = [];
+interface TaskSummary {
+  id: string;
+  assignedTo?: string;
+  completed?: boolean;
+}
 
 interface TeamProps {
   actionSignal?: { action: string; seq: number } | null;
 }
 
 export default function Team({ actionSignal }: TeamProps = {}) {
-  const [team, setTeam] = useState<Member[]>(() => {
-    const saved = localStorage.getItem('agro_team');
-    return saved ? JSON.parse(saved) : INITIAL_TEAM;
-  });
+  const { items: team, add, update, remove } = useFirestoreCollection<Member>('team');
+  const { items: tasks } = useFirestoreCollection<TaskSummary>('tasks');
 
   const [farmRoles, setFarmRoles] = useState<FarmRole[]>([]);
   const [selectedRoleOption, setSelectedRoleOption] = useState<string>('');
-
-  React.useEffect(() => {
-    const q = query(collection(db, 'farmRoles'), orderBy('createdAt', 'asc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const docs: FarmRole[] = [];
-      snapshot.forEach(doc => {
-        docs.push({ id: doc.id, ...doc.data() } as FarmRole);
-      });
-      setFarmRoles(docs);
-    }, (error) => {
-      console.error('Erro ao buscar farmRoles na equipe:', error);
-    });
-
-    return () => unsubscribe();
-  }, []);
-
-  React.useEffect(() => {
-    const handleTeamChanged = () => {
-      const saved = localStorage.getItem('agro_team');
-      if (saved) {
-        setTeam(JSON.parse(saved));
-      }
-    };
-    window.addEventListener('agro_team_changed', handleTeamChanged);
-    return () => {
-      window.removeEventListener('agro_team_changed', handleTeamChanged);
-    };
-  }, []);
-
   const [showAddModal, setShowAddModal] = useState(false);
-
-  React.useEffect(() => {
-    if (actionSignal?.action === 'new-member') {
-      setShowAddModal(true);
-    }
-  }, [actionSignal]);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [memberToDelete, setMemberToDelete] = useState<string | null>(null);
-  const [newMember, setNewMember] = useState<Omit<Member, 'id' | 'tasksCount'>>({
+  const [newMember, setNewMember] = useState<Omit<Member, 'id'>>({
     name: '',
     role: '',
     phone: '',
@@ -77,6 +46,21 @@ export default function Team({ actionSignal }: TeamProps = {}) {
     location: 'Sede da Fazenda',
     cpf: ''
   });
+
+  React.useEffect(() => {
+    const q = query(collection(db, 'farmRoles'), orderBy('createdAt', 'asc'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const docs: FarmRole[] = [];
+      snapshot.forEach(docSnap => {
+        docs.push({ id: docSnap.id, ...docSnap.data() } as FarmRole);
+      });
+      setFarmRoles(docs);
+    }, (error) => {
+      console.error('Erro ao buscar farmRoles na equipe:', error);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const defaultRoleTitles = [
     'Tratorista',
@@ -92,21 +76,8 @@ export default function Team({ actionSignal }: TeamProps = {}) {
     ...defaultRoleTitles
   ]));
 
-  const saveTeam = (updated: Member[]) => {
-    setTeam(updated);
-    localStorage.setItem('agro_team', JSON.stringify(updated));
-  };
-
-  const handleAddMember = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newMember.name.trim() || !newMember.role.trim()) return;
-    const item: Member = {
-      id: Date.now().toString(),
-      ...newMember,
-      tasksCount: 0
-    };
-    const updated = [...team, item];
-    saveTeam(updated);
+  const resetForm = () => {
+    setEditingId(null);
     setNewMember({
       name: '',
       role: '',
@@ -117,6 +88,59 @@ export default function Team({ actionSignal }: TeamProps = {}) {
       cpf: ''
     });
     setSelectedRoleOption('');
+  };
+
+  React.useEffect(() => {
+    if (actionSignal?.action === 'new-member') {
+      resetForm();
+      setShowAddModal(true);
+    }
+  }, [actionSignal]);
+
+  const handleOpenAddModal = () => {
+    resetForm();
+    setShowAddModal(true);
+  };
+
+  const handleEditMember = (member: Member) => {
+    const roleVal = member.role || '';
+    const isListedRole = availableRoles.includes(roleVal);
+
+    setEditingId(member.id);
+    setNewMember({
+      name: member.name || '',
+      role: roleVal,
+      phone: member.phone || '',
+      email: member.email || '',
+      status: member.status || 'Ativo',
+      location: member.location || 'Sede da Fazenda',
+      cpf: member.cpf || ''
+    });
+    setSelectedRoleOption(isListedRole ? roleVal : roleVal ? 'custom' : '');
+    setShowAddModal(true);
+  };
+
+  const handleSaveMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMember.name.trim() || !newMember.role.trim()) return;
+
+    const payload = {
+      name: newMember.name.trim(),
+      role: newMember.role.trim(),
+      phone: newMember.phone.trim(),
+      email: newMember.email.trim(),
+      status: newMember.status,
+      location: newMember.location.trim() || 'Sede da Fazenda',
+      cpf: newMember.cpf?.trim() || ''
+    };
+
+    if (editingId) {
+      await update(editingId, payload);
+    } else {
+      await add(payload);
+    }
+
+    resetForm();
     setShowAddModal(false);
   };
 
@@ -124,12 +148,19 @@ export default function Team({ actionSignal }: TeamProps = {}) {
     setMemberToDelete(id);
   };
 
-  const confirmDeleteMember = () => {
+  const confirmDeleteMember = async () => {
     if (memberToDelete) {
-      const updated = team.filter(m => m.id !== memberToDelete);
-      saveTeam(updated);
+      await remove(memberToDelete);
       setMemberToDelete(null);
     }
+  };
+
+  const getActiveTasksCount = (memberName: string) => {
+    const normalized = memberName.trim().toLowerCase();
+    if (!normalized) return 0;
+    return tasks.filter(
+      t => !t.completed && (t.assignedTo || '').trim().toLowerCase() === normalized
+    ).length;
   };
 
   return (
@@ -174,7 +205,7 @@ export default function Team({ actionSignal }: TeamProps = {}) {
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-[#FEF3DF]">Lista de Colaboradores e Especialistas</h3>
         <button
-          onClick={() => setShowAddModal(true)}
+          onClick={handleOpenAddModal}
           className="flex items-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
         >
           <Plus className="w-4 h-4" /> Adicionar Integrante
@@ -183,76 +214,92 @@ export default function Team({ actionSignal }: TeamProps = {}) {
 
       {/* Team Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {team.map((member) => (
-          <div 
-            key={member.id}
-            className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 hover:border-[#00843D]/40 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex justify-between items-start mb-3">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-[#FEF3DF]/60 bg-gray-50 dark:bg-[#183028]/50 px-2.5 py-1 rounded-full">
-                  <Briefcase className="w-3.5 h-3.5 text-[#00843D]" />
-                  <span className="truncate max-w-[140px]">{member.role}</span>
-                </div>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                  member.status === 'Ativo' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
-                  'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
-                }`}>
-                  {member.status}
-                </span>
-              </div>
-
-              <h4 className="text-base font-bold text-gray-800 dark:text-[#FEF3DF] mb-2">{member.name}</h4>
-              
-              <div className="space-y-2 border-t border-gray-50 dark:border-[#00843D]/10 pt-3 text-xs">
-                {member.cpf && (
-                  <div className="flex items-center gap-2 text-gray-600 dark:text-[#FEF3DF]/80">
-                    <span className="text-[10px] bg-[#00843D]/10 text-[#00843D] dark:text-[#C7E995] font-semibold px-1.5 py-0.5 rounded-md">CPF</span>
-                    <span>{member.cpf}</span>
+        {team.map((member) => {
+          const activeTasksCount = getActiveTasksCount(member.name);
+          return (
+            <div 
+              key={member.id}
+              className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 hover:border-[#00843D]/40 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex justify-between items-start mb-3">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-[#FEF3DF]/60 bg-gray-50 dark:bg-[#183028]/50 px-2.5 py-1 rounded-full">
+                    <Briefcase className="w-3.5 h-3.5 text-[#00843D]" />
+                    <span className="truncate max-w-[140px]">{member.role}</span>
                   </div>
-                )}
-                {member.phone && (
-                  <a href={`tel:${member.phone}`} className="flex items-center gap-2 text-gray-600 dark:text-[#FEF3DF]/80 hover:text-[#00843D]">
-                    <Phone className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                    <span>{member.phone}</span>
-                  </a>
-                )}
-                {member.email && (
-                  <a href={`mailto:${member.email}`} className="flex items-center gap-2 text-gray-600 dark:text-[#FEF3DF]/80 hover:text-[#00843D] truncate">
-                    <Mail className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                    <span className="truncate">{member.email}</span>
-                  </a>
-                )}
-                <div className="flex items-center gap-2 text-gray-600 dark:text-[#FEF3DF]/80">
-                  <MapPin className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                  <span>Área: <strong>{member.location}</strong></span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                    member.status === 'Ativo' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
+                    'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
+                  }`}>
+                    {member.status}
+                  </span>
+                </div>
+
+                <h4 className="text-base font-bold text-gray-800 dark:text-[#FEF3DF] mb-2">{member.name}</h4>
+                
+                <div className="space-y-2 border-t border-gray-50 dark:border-[#00843D]/10 pt-3 text-xs">
+                  {member.cpf && (
+                    <div className="flex items-center gap-2 text-gray-600 dark:text-[#FEF3DF]/80">
+                      <span className="text-[10px] bg-[#00843D]/10 text-[#00843D] dark:text-[#C7E995] font-semibold px-1.5 py-0.5 rounded-md">CPF</span>
+                      <span>{member.cpf}</span>
+                    </div>
+                  )}
+                  {member.phone && (
+                    <a href={`tel:${member.phone}`} className="flex items-center gap-2 text-gray-600 dark:text-[#FEF3DF]/80 hover:text-[#00843D]">
+                      <Phone className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+                      <span>{member.phone}</span>
+                    </a>
+                  )}
+                  {member.email && (
+                    <a href={`mailto:${member.email}`} className="flex items-center gap-2 text-gray-600 dark:text-[#FEF3DF]/80 hover:text-[#00843D] truncate">
+                      <Mail className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+                      <span className="truncate">{member.email}</span>
+                    </a>
+                  )}
+                  <div className="flex items-center gap-2 text-gray-600 dark:text-[#FEF3DF]/80">
+                    <MapPin className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+                    <span>Área: <strong>{member.location}</strong></span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 pt-3 border-t border-gray-50 dark:border-[#00843D]/10 flex justify-between items-center text-xs">
+                <span className="text-gray-400 dark:text-[#FEF3DF]/40 font-semibold">
+                  {activeTasksCount > 0 ? `📋 ${activeTasksCount} ${activeTasksCount === 1 ? 'tarefa ativa' : 'tarefas ativas'}` : '✅ Sem pendências'}
+                </span>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => handleEditMember(member)}
+                    className="p-1.5 hover:bg-emerald-100 dark:hover:bg-[#00843D]/20 text-gray-500 dark:text-[#FEF3DF]/70 hover:text-[#00843D] dark:hover:text-[#C7E995] rounded-lg transition-all"
+                    title="Editar Colaborador"
+                    aria-label="Editar Colaborador"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDeleteMember(member.id)}
+                    className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 hover:text-red-600 rounded-lg transition-all"
+                    title="Excluir Colaborador"
+                    aria-label="Excluir Colaborador"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
             </div>
-
-            <div className="mt-5 pt-3 border-t border-gray-50 dark:border-[#00843D]/10 flex justify-between items-center text-xs">
-              <span className="text-gray-400 dark:text-[#FEF3DF]/40 font-semibold">
-                {member.tasksCount > 0 ? `📋 ${member.tasksCount} tarefas ativas` : '✅ Sem pendências'}
-              </span>
-
-              <button
-                onClick={() => handleDeleteMember(member.id)}
-                className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 hover:text-red-600 rounded-lg transition-all"
-                title="Excluir Colaborador"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* Add Modal */}
+      {/* Add / Edit Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/40 rounded-3xl p-6 max-w-md w-full shadow-2xl text-gray-800 dark:text-[#FEF3DF]">
-            <h3 className="text-xl font-semibold mb-4">Adicionar Novo Integrante</h3>
-            <form onSubmit={handleAddMember} className="space-y-4">
+            <h3 className="text-xl font-semibold mb-4">
+              {editingId ? 'Editar Integrante' : 'Adicionar Novo Integrante'}
+            </h3>
+            <form onSubmit={handleSaveMember} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold uppercase mb-1">Nome Completo *</label>
                 <input
@@ -351,7 +398,7 @@ export default function Team({ actionSignal }: TeamProps = {}) {
                   <label className="block text-xs font-semibold uppercase mb-1">Status Atribuição *</label>
                   <select
                     value={newMember.status}
-                    onChange={e => setNewMember({...newMember, status: e.target.value as any})}
+                    onChange={e => setNewMember({...newMember, status: e.target.value as Member['status']})}
                     className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D]"
                   >
                     <option value="Ativo">Ativo</option>
@@ -364,7 +411,10 @@ export default function Team({ actionSignal }: TeamProps = {}) {
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
+                  onClick={() => {
+                    resetForm();
+                    setShowAddModal(false);
+                  }}
                   className="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-emerald-100 dark:hover:bg-emerald-500/10 transition-all"
                 >
                   Cancelar
@@ -373,7 +423,7 @@ export default function Team({ actionSignal }: TeamProps = {}) {
                   type="submit"
                   className="px-5 py-2.5 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md"
                 >
-                  Salvar Integrante
+                  {editingId ? 'Salvar Alterações' : 'Salvar Integrante'}
                 </button>
               </div>
             </form>

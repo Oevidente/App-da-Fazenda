@@ -110,38 +110,20 @@ export default function Machinery({ activeTabOverride, onTabChange, actionSignal
     }
   }, [actionSignal]);
 
-  const scheduleTask = (machineName: string, date: string) => {
+  const scheduleTask = async (machineName: string, date: string) => {
     if (!date) return;
     try {
-      const savedTasks = localStorage.getItem('agro_tasks');
-      
-      const INITIAL_TASKS = [
-        { id: '1', title: 'Vacinação contra Febre Aftosa - Lote Principal', dueDate: '2026-08-10', assignedTo: 'Maria Santos', priority: 'URGENTE', category: 'Pecuária', completed: false },
-        { id: '2', title: 'Manutenção Preventiva Trator John Deere', dueDate: '2026-08-08', assignedTo: 'Carlos Lima', priority: 'Alta', category: 'Maquinário', completed: false },
-        { id: '3', title: 'Monitoramento Umidade Solo - Lavoura 5', dueDate: '2026-08-06', assignedTo: 'João Silva', priority: 'URGENTE', category: 'Lavoura', completed: false },
-        { id: '4', title: 'Fechamento de Caixa Semanal', dueDate: '2026-08-07', assignedTo: 'Bela de Souza', priority: 'Média', category: 'Financeiro', completed: false },
-        { id: '5', title: 'Compra de Sementes e Fertilizantes NPK', dueDate: '2026-08-12', assignedTo: 'Bela de Souza', priority: 'Alta', category: 'Geral', completed: false },
-        { id: '6', title: 'Limpeza de Cochos no Piquete Norte', dueDate: '2026-08-15', assignedTo: 'João Silva', priority: 'Baixa', category: 'Pecuária', completed: true },
-        { id: '7', title: 'Ajuste de bicos de pulverização', dueDate: '2026-08-09', assignedTo: 'Carlos Lima', priority: 'Média', category: 'Maquinário', completed: true }
-      ];
-      
-      const currentTasks = savedTasks ? JSON.parse(savedTasks) : INITIAL_TASKS;
-      
-      const newTask = {
-        id: Date.now().toString(),
+      await addDoc(collection(db, 'tasks'), {
         title: `Manutenção: ${machineName}`,
         dueDate: date,
         assignedTo: '',
         priority: 'Alta',
         category: 'Maquinário',
-        completed: false
-      };
-      
-      const updated = [newTask, ...currentTasks];
-      localStorage.setItem('agro_tasks', JSON.stringify(updated));
-      window.dispatchEvent(new Event('agro_tasks_changed'));
-    } catch(err) {
-      console.error(err);
+        completed: false,
+        createdAt: Date.now()
+      });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, 'tasks');
     }
   };
 

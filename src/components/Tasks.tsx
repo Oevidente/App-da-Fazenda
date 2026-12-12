@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { CheckSquare, Square, Plus, Trash2, Calendar, User, Tag, AlertCircle, Clock, Filter } from 'lucide-react';
+import { CheckSquare, Square, Plus, Trash2, Edit3, Calendar, User, Tag, AlertCircle, Clock, Filter } from 'lucide-react';
+import { useFirestoreCollection } from '../lib/useFirestoreCollection';
+import ConfirmModal from './ConfirmModal';
 
 interface Task {
   id: string;
@@ -9,17 +11,8 @@ interface Task {
   priority: 'Baixa' | 'Média' | 'Alta' | 'URGENTE';
   category: 'Lavoura' | 'Pecuária' | 'Financeiro' | 'Maquinário' | 'Geral';
   completed: boolean;
+  createdAt?: number;
 }
-
-const INITIAL_TASKS: Task[] = [
-  { id: '1', title: 'Vacinação contra Febre Aftosa - Lote Principal', dueDate: '2026-08-10', assignedTo: 'Maria Santos', priority: 'URGENTE', category: 'Pecuária', completed: false },
-  { id: '2', title: 'Manutenção Preventiva Trator John Deere', dueDate: '2026-08-08', assignedTo: 'Carlos Lima', priority: 'Alta', category: 'Maquinário', completed: false },
-  { id: '3', title: 'Monitoramento Umidade Solo - Lavoura 5', dueDate: '2026-08-06', assignedTo: 'João Silva', priority: 'URGENTE', category: 'Lavoura', completed: false },
-  { id: '4', title: 'Fechamento de Caixa Semanal', dueDate: '2026-08-07', assignedTo: 'Bela de Souza', priority: 'Média', category: 'Financeiro', completed: false },
-  { id: '5', title: 'Compra de Sementes e Fertilizantes NPK', dueDate: '2026-08-12', assignedTo: 'Bela de Souza', priority: 'Alta', category: 'Geral', completed: false },
-  { id: '6', title: 'Limpeza de Cochos no Piquete Norte', dueDate: '2026-08-15', assignedTo: 'João Silva', priority: 'Baixa', category: 'Pecuária', completed: true },
-  { id: '7', title: 'Ajuste de bicos de pulverização', dueDate: '2026-08-09', assignedTo: 'Carlos Lima', priority: 'Média', category: 'Maquinário', completed: true }
-];
 
 interface TasksProps {
   activeSubOverride?: string | null;
@@ -27,15 +20,47 @@ interface TasksProps {
   actionSignal?: { action: string; seq: number } | null;
 }
 
+const getTodayISO = () => new Date().toISOString().split('T')[0];
+
+const formatDueDate = (value: string) => {
+  if (!value) return 'Sem data';
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value);
+  return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleDateString('pt-BR');
+};
+
+const isOverdue = (value: string, completed: boolean) => {
+  if (!value || completed) return false;
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T23:59:59`) : new Date(value);
+  return !Number.isNaN(parsed.getTime()) && parsed < new Date();
+};
+
 export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: TasksProps = {}) {
-  const [tasks, setTasks] = useState<Task[]>(() => {
-    const saved = localStorage.getItem('agro_tasks');
-    return saved ? JSON.parse(saved) : INITIAL_TASKS;
-  });
+  const { items: tasks, add, update, remove } = useFirestoreCollection<Task>('tasks');
 
   const [filterCategory, setFilterCategory] = useState<string>('todos');
   const [filterPriority, setFilterPriority] = useState<string>('todos');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+
+  const [newTask, setNewTask] = useState<Omit<Task, 'id' | 'completed'>>({
+    title: '',
+    dueDate: getTodayISO(),
+    assignedTo: '',
+    priority: 'Média',
+    category: 'Geral'
+  });
+
+  const resetForm = () => {
+    setEditingId(null);
+    setNewTask({
+      title: '',
+      dueDate: getTodayISO(),
+      assignedTo: '',
+      priority: 'Média',
+      category: 'Geral'
+    });
+  };
 
   React.useEffect(() => {
     if (!activeSubOverride) return;
@@ -53,53 +78,61 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
 
   React.useEffect(() => {
     if (actionSignal?.action === 'new-task') {
+      resetForm();
       setShowAddModal(true);
     }
   }, [actionSignal]);
 
-  const [newTask, setNewTask] = useState<Omit<Task, 'id' | 'completed'>>({
-    title: '',
-    dueDate: new Date().toISOString().split('T')[0],
-    assignedTo: '',
-    priority: 'Média',
-    category: 'Geral'
-  });
-
-  const saveTasks = (updated: Task[]) => {
-    setTasks(updated);
-    localStorage.setItem('agro_tasks', JSON.stringify(updated));
-    // Trigger window event so other widgets can update without re-fetching
-    window.dispatchEvent(new Event('agro_tasks_changed'));
+  const handleOpenCreateModal = () => {
+    resetForm();
+    setShowAddModal(true);
   };
 
-  const handleAddTask = (e: React.FormEvent) => {
+  const handleEditTask = (task: Task) => {
+    setEditingId(task.id);
+    setNewTask({
+      title: task.title || '',
+      dueDate: task.dueDate || getTodayISO(),
+      assignedTo: task.assignedTo || '',
+      priority: task.priority || 'Média',
+      category: task.category || 'Geral'
+    });
+    setShowAddModal(true);
+  };
+
+  const handleSaveTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTask.title.trim()) return;
-    const item: Task = {
-      id: Date.now().toString(),
-      ...newTask,
-      completed: false
+
+    const payload = {
+      title: newTask.title.trim(),
+      dueDate: newTask.dueDate,
+      assignedTo: newTask.assignedTo.trim(),
+      priority: newTask.priority,
+      category: newTask.category,
     };
-    const updated = [item, ...tasks];
-    saveTasks(updated);
-    setNewTask({
-      title: '',
-      dueDate: new Date().toISOString().split('T')[0],
-      assignedTo: '',
-      priority: 'Média',
-      category: 'Geral'
-    });
+
+    if (editingId) {
+      await update(editingId, payload);
+    } else {
+      await add({
+        ...payload,
+        completed: false,
+      });
+    }
+
+    resetForm();
     setShowAddModal(false);
   };
 
-  const toggleTask = (id: string) => {
-    const updated = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
-    saveTasks(updated);
+  const toggleTask = async (task: Task) => {
+    await update(task.id, { completed: !task.completed });
   };
 
-  const deleteTask = (id: string) => {
-    const updated = tasks.filter(t => t.id !== id);
-    saveTasks(updated);
+  const confirmDeleteTask = async () => {
+    if (!taskToDelete) return;
+    await remove(taskToDelete.id);
+    setTaskToDelete(null);
   };
 
   const filteredTasks = tasks.filter(t => {
@@ -141,7 +174,7 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
             <CheckSquare className="w-6 h-6 text-[#00843D] dark:text-[#C7E995]" />
           </div>
           <div>
-            <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Concluídas hoje</p>
+            <p className="text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">Concluídas</p>
             <h4 className="text-2xl font-semibold text-gray-800 dark:text-[#FEF3DF]">
               {tasks.filter(t => t.completed).length}
             </h4>
@@ -200,7 +233,7 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
         </div>
 
         <button
-          onClick={() => setShowAddModal(true)}
+          onClick={handleOpenCreateModal}
           className="w-full lg:w-auto flex items-center justify-center gap-2 px-4 py-3 sm:py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
         >
           <Plus className="w-4 h-4" /> Nova Tarefa
@@ -211,7 +244,7 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
       <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/20 rounded-3xl overflow-hidden shadow-sm">
         {filteredTasks.length === 0 ? (
           <div className="p-10 text-center text-gray-400 dark:text-gray-500">
-            Nenhuma tarefa pendente com os filtros selecionados.
+            Nenhuma tarefa encontrada com os filtros selecionados.
           </div>
         ) : (
           <div className="divide-y divide-gray-50 dark:divide-[#00843D]/10">
@@ -222,10 +255,11 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
                   task.completed ? 'opacity-65' : ''
                 }`}
               >
-                <div className="flex items-center gap-4 flex-1">
+                <div className="flex items-center gap-4 flex-1 min-w-0">
                   <button 
-                    onClick={() => toggleTask(task.id)}
-                    className="text-gray-400 dark:text-gray-500 hover:text-[#00843D] dark:hover:text-[#C7E995] transition-colors"
+                    onClick={() => toggleTask(task)}
+                    className="text-gray-400 dark:text-gray-500 hover:text-[#00843D] dark:hover:text-[#C7E995] transition-colors shrink-0"
+                    title={task.completed ? 'Marcar como pendente' : 'Concluir tarefa'}
                   >
                     {task.completed ? (
                       <CheckSquare className="w-6 h-6 text-[#00843D] dark:text-[#C7E995]" />
@@ -234,15 +268,15 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
                     )}
                   </button>
 
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <p className={`text-sm font-semibold text-gray-800 dark:text-[#FEF3DF] ${task.completed ? 'line-through text-gray-400 dark:text-[#FEF3DF]/40' : ''}`}>
                       {task.title}
                     </p>
                     
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">
-                      <span className={`flex items-center gap-1 ${new Date(task.dueDate) < new Date() && !task.completed ? 'text-red-500 font-semibold' : ''}`}>
+                      <span className={`flex items-center gap-1 ${isOverdue(task.dueDate, task.completed) ? 'text-red-500 font-semibold' : ''}`}>
                         <Calendar className="w-3.5 h-3.5" />
-                        Vence: {new Date(task.dueDate).toLocaleDateString('pt-BR')}
+                        Vence: {formatDueDate(task.dueDate)}
                       </span>
                       {task.assignedTo && (
                         <span className="flex items-center gap-1 text-gray-600 dark:text-[#FEF3DF]/80">
@@ -258,7 +292,7 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 ml-4">
+                <div className="flex items-center gap-2 ml-4 shrink-0">
                   <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                     task.priority === 'URGENTE' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' :
                     task.priority === 'Alta' ? 'bg-[#FF8C2E]/10 text-[#FF8C2E]' :
@@ -269,8 +303,19 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
                   </span>
 
                   <button
-                    onClick={() => deleteTask(task.id)}
+                    onClick={() => handleEditTask(task)}
+                    className="p-1.5 hover:bg-emerald-100 dark:hover:bg-[#00843D]/20 text-gray-500 dark:text-[#FEF3DF]/70 hover:text-[#00843D] dark:hover:text-[#C7E995] rounded-lg transition-all"
+                    title="Editar tarefa"
+                    aria-label="Editar tarefa"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    onClick={() => setTaskToDelete(task)}
                     className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 rounded-lg transition-all"
+                    title="Excluir tarefa"
+                    aria-label="Excluir tarefa"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -281,12 +326,14 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
         )}
       </div>
 
-      {/* Add Modal */}
+      {/* Add / Edit Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/40 rounded-3xl p-6 max-w-md w-full shadow-2xl text-gray-800 dark:text-[#FEF3DF]">
-            <h3 className="text-xl font-semibold mb-4">Nova Tarefa Rural</h3>
-            <form onSubmit={handleAddTask} className="space-y-4">
+            <h3 className="text-xl font-semibold mb-4">
+              {editingId ? 'Editar Tarefa Rural' : 'Nova Tarefa Rural'}
+            </h3>
+            <form onSubmit={handleSaveTask} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold uppercase mb-1">Título da Tarefa *</label>
                 <input
@@ -304,7 +351,7 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
                   <label className="block text-xs font-semibold uppercase mb-1">Categoria *</label>
                   <select
                     value={newTask.category}
-                    onChange={e => setNewTask({...newTask, category: e.target.value as any})}
+                    onChange={e => setNewTask({...newTask, category: e.target.value as Task['category']})}
                     className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D]"
                   >
                     <option value="Geral">Geral</option>
@@ -319,7 +366,7 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
                   <label className="block text-xs font-semibold uppercase mb-1">Prioridade *</label>
                   <select
                     value={newTask.priority}
-                    onChange={e => setNewTask({...newTask, priority: e.target.value as any})}
+                    onChange={e => setNewTask({...newTask, priority: e.target.value as Task['priority']})}
                     className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D]"
                   >
                     <option value="Baixa">Baixa</option>
@@ -357,7 +404,10 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
+                  onClick={() => {
+                    resetForm();
+                    setShowAddModal(false);
+                  }}
                   className="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-emerald-100 dark:hover:bg-emerald-500/10 transition-all"
                 >
                   Cancelar
@@ -366,13 +416,21 @@ export default function Tasks({ activeSubOverride, onSubChange, actionSignal }: 
                   type="submit"
                   className="px-5 py-2.5 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md"
                 >
-                  Criar Tarefa
+                  {editingId ? 'Salvar Alterações' : 'Criar Tarefa'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={taskToDelete !== null}
+        title="Excluir Tarefa"
+        description={taskToDelete ? `Deseja realmente excluir a tarefa "${taskToDelete.title}"? Esta ação não pode ser desfeita.` : ''}
+        onConfirm={confirmDeleteTask}
+        onCancel={() => setTaskToDelete(null)}
+      />
     </div>
   );
 }

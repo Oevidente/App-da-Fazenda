@@ -1,43 +1,28 @@
 import React, { useState } from 'react';
-import { Building2, Plus, Trash2, MapPin, Layers, Users, Tractor, CheckCircle, Info } from 'lucide-react';
+import { Building2, Plus, Trash2, Edit3, Layers, Users, CheckCircle } from 'lucide-react';
 import ConfirmModal from './ConfirmModal';
+import { useFirestoreCollection } from '../lib/useFirestoreCollection';
 
 interface Unit {
   id: string;
   name: string;
   type: 'Lavoura' | 'Sede' | 'Estábulo' | 'Galpão' | 'Outro';
-  area: number; // in hectares
+  area: number;
   responsible: string;
   status: 'Ativo' | 'Manutenção' | 'Inativo';
   description: string;
+  createdAt?: number;
 }
-
-const INITIAL_UNITS: Unit[] = [
-  { id: '1', name: 'Sede Principal', type: 'Sede', area: 12, responsible: 'Bela de Souza', status: 'Ativo', description: 'Área administrativa, casa principal e alojamentos.' },
-  { id: '2', name: 'Setor Norte - Soja', type: 'Lavoura', area: 580, responsible: 'João Silva', status: 'Ativo', description: 'Principal setor de plantio de soja desta safra.' },
-  { id: '3', name: 'Estábulo Leiteiro', type: 'Estábulo', area: 45, responsible: 'Maria Santos', status: 'Ativo', description: 'Instalações de ordenha mecânica e confinamento do rebanho.' },
-  { id: '4', name: 'Galpão de Maquinário', type: 'Galpão', area: 8, responsible: 'Carlos Lima', status: 'Ativo', description: 'Abrigo e oficina para tratores, colheitadeiras e pulverizadores.' },
-  { id: '5', name: 'Setor Sul - Milho', type: 'Lavoura', area: 320, responsible: 'João Silva', status: 'Ativo', description: 'Área destinada ao cultivo de milho safrinha.' },
-  { id: '6', name: 'Piquete Central', type: 'Outro', area: 150, responsible: 'Maria Santos', status: 'Ativo', description: 'Área de pastagem rotacionada para o rebanho.' }
-];
 
 interface UnitsProps {
   actionSignal?: { action: string; seq: number } | null;
 }
 
 export default function Units({ actionSignal }: UnitsProps = {}) {
-  const [units, setUnits] = useState<Unit[]>(() => {
-    const saved = localStorage.getItem('agro_units');
-    return saved ? JSON.parse(saved) : INITIAL_UNITS;
-  });
+  const { items: units, add, update, remove } = useFirestoreCollection<Unit>('units');
 
   const [showAddModal, setShowAddModal] = useState(false);
-
-  React.useEffect(() => {
-    if (actionSignal?.action === 'new-unit') {
-      setShowAddModal(true);
-    }
-  }, [actionSignal]);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [unitToDeleteId, setUnitToDeleteId] = useState<string | null>(null);
   const [newUnit, setNewUnit] = useState<Omit<Unit, 'id'>>({
@@ -49,20 +34,8 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
     description: ''
   });
 
-  const saveUnits = (updated: Unit[]) => {
-    setUnits(updated);
-    localStorage.setItem('agro_units', JSON.stringify(updated));
-  };
-
-  const handleAddUnit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newUnit.name.trim()) return;
-    const item: Unit = {
-      id: Date.now().toString(),
-      ...newUnit
-    };
-    const updated = [...units, item];
-    saveUnits(updated);
+  const resetForm = () => {
+    setEditingId(null);
     setNewUnit({
       name: '',
       type: 'Lavoura',
@@ -71,6 +44,53 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
       status: 'Ativo',
       description: ''
     });
+  };
+
+  React.useEffect(() => {
+    if (actionSignal?.action === 'new-unit') {
+      resetForm();
+      setShowAddModal(true);
+    }
+  }, [actionSignal]);
+
+  const handleOpenAddModal = () => {
+    resetForm();
+    setShowAddModal(true);
+  };
+
+  const handleEditUnit = (unit: Unit) => {
+    setEditingId(unit.id);
+    setNewUnit({
+      name: unit.name || '',
+      type: unit.type || 'Lavoura',
+      area: Number(unit.area || 0),
+      responsible: unit.responsible || '',
+      status: unit.status || 'Ativo',
+      description: unit.description || ''
+    });
+    setShowAddModal(true);
+  };
+
+  const handleSaveUnit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newUnit.name.trim()) return;
+
+    const payload = {
+      name: newUnit.name.trim(),
+      type: newUnit.type,
+      area: Number(newUnit.area || 0),
+      responsible: newUnit.responsible.trim(),
+      status: newUnit.status,
+      description: newUnit.description.trim()
+    };
+
+    if (editingId) {
+      await update(editingId, payload);
+    } else {
+      await add(payload);
+    }
+
+    resetForm();
     setShowAddModal(false);
   };
 
@@ -79,15 +99,14 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
     setDeleteConfirmOpen(true);
   };
 
-  const handleDeleteUnit = () => {
+  const handleDeleteUnit = async () => {
     if (!unitToDeleteId) return;
-    const updated = units.filter(u => u.id !== unitToDeleteId);
-    saveUnits(updated);
+    await remove(unitToDeleteId);
     setDeleteConfirmOpen(false);
     setUnitToDeleteId(null);
   };
 
-  const totalArea = units.reduce((acc, u) => acc + u.area, 0);
+  const totalArea = units.reduce((acc, u) => acc + Number(u.area || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -128,7 +147,7 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-[#FEF3DF]">Lista de Setores e Instalações</h3>
         <button
-          onClick={() => setShowAddModal(true)}
+          onClick={handleOpenAddModal}
           className="flex items-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/90 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
         >
           <Plus className="w-4 h-4" /> Nova Unidade
@@ -176,11 +195,20 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
               </div>
             </div>
 
-            <div className="mt-5 pt-3 border-t border-gray-50 dark:border-[#00843D]/10 flex justify-end">
+            <div className="mt-5 pt-3 border-t border-gray-50 dark:border-[#00843D]/10 flex justify-end gap-1">
+              <button
+                onClick={() => handleEditUnit(unit)}
+                className="p-1.5 hover:bg-emerald-100 dark:hover:bg-[#00843D]/20 text-gray-500 dark:text-[#FEF3DF]/70 hover:text-[#00843D] dark:hover:text-[#C7E995] rounded-lg transition-all"
+                title="Editar unidade"
+                aria-label="Editar unidade"
+              >
+                <Edit3 className="w-4 h-4" />
+              </button>
               <button
                 onClick={() => confirmDeleteUnit(unit.id)}
                 className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 hover:text-red-600 rounded-lg transition-all"
                 title="Excluir unidade"
+                aria-label="Excluir unidade"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -189,12 +217,14 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
         ))}
       </div>
 
-      {/* Add Modal */}
+      {/* Add / Edit Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/40 rounded-3xl p-6 max-w-md w-full shadow-2xl text-gray-800 dark:text-[#FEF3DF]">
-            <h3 className="text-xl font-semibold mb-4">Nova Unidade / Setor</h3>
-            <form onSubmit={handleAddUnit} className="space-y-4">
+            <h3 className="text-xl font-semibold mb-4">
+              {editingId ? 'Editar Unidade / Setor' : 'Nova Unidade / Setor'}
+            </h3>
+            <form onSubmit={handleSaveUnit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold uppercase mb-1">Nome da Unidade *</label>
                 <input
@@ -212,7 +242,7 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
                   <label className="block text-xs font-semibold uppercase mb-1">Tipo *</label>
                   <select
                     value={newUnit.type}
-                    onChange={e => setNewUnit({...newUnit, type: e.target.value as any})}
+                    onChange={e => setNewUnit({...newUnit, type: e.target.value as Unit['type']})}
                     className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D]"
                   >
                     <option value="Lavoura">Lavoura</option>
@@ -238,16 +268,31 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase mb-1">Responsável *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Nome do operador / gestor"
-                  value={newUnit.responsible}
-                  onChange={e => setNewUnit({...newUnit, responsible: e.target.value})}
-                  className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D]"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold uppercase mb-1">Responsável *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Nome do operador / gestor"
+                    value={newUnit.responsible}
+                    onChange={e => setNewUnit({...newUnit, responsible: e.target.value})}
+                    className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase mb-1">Status *</label>
+                  <select
+                    value={newUnit.status}
+                    onChange={e => setNewUnit({...newUnit, status: e.target.value as Unit['status']})}
+                    className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D]"
+                  >
+                    <option value="Ativo">Ativo</option>
+                    <option value="Manutenção">Manutenção</option>
+                    <option value="Inativo">Inativo</option>
+                  </select>
+                </div>
               </div>
 
               <div>
@@ -264,7 +309,10 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
+                  onClick={() => {
+                    resetForm();
+                    setShowAddModal(false);
+                  }}
                   className="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-emerald-100 dark:hover:bg-emerald-500/10 transition-all"
                 >
                   Cancelar
@@ -273,7 +321,7 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
                   type="submit"
                   className="px-5 py-2.5 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md"
                 >
-                  Salvar Setor
+                  {editingId ? 'Salvar Alterações' : 'Salvar Setor'}
                 </button>
               </div>
             </form>

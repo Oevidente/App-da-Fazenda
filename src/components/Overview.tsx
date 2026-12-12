@@ -21,7 +21,7 @@ import {
   Activity,
   HeartPulse
 } from 'lucide-react';
-import { collection, onSnapshot, query, where, orderBy } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, where, orderBy } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { AnimatedNumber } from '../lib/AnimatedNumber';
 import { parseInvoiceDateToMs } from '../lib/financialCalculations';
@@ -51,6 +51,8 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
   ]);
   const [activeMachinery, setActiveMachinery] = useState<any[]>([]);
   const [recentActivities, setRecentActivities] = useState<any[]>([]);
+  const [unitsAreaTotal, setUnitsAreaTotal] = useState(0);
+  const [hasUnits, setHasUnits] = useState(false);
   const [farmAreaTotal, setFarmAreaTotal] = useState(() => {
     return localStorage.getItem('agro_farm_area_total') || '1248';
   });
@@ -86,50 +88,67 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
   });
 
   useEffect(() => {
-    // Sync local task count and recent activities
-    const updateTasksData = () => {
-      const savedTasks = localStorage.getItem('agro_tasks');
-      if (savedTasks) {
-        try {
-          const parsed = JSON.parse(savedTasks);
-          setTotalTasksCount(Array.isArray(parsed) ? parsed.length : 0);
-          setPendingTasksCount(parsed.filter((t: any) => !t.completed).length);
-          setRecentActivities(parsed.slice(0, 4));
-        } catch (e) {
-          setTotalTasksCount(0);
-          setPendingTasksCount(0);
-          setRecentActivities([]);
-        }
-      } else {
-        setTotalTasksCount(0);
-        setPendingTasksCount(0);
-        setRecentActivities([]);
-      }
-    };
-    updateTasksData();
-    window.addEventListener('agro_tasks_changed', updateTasksData);
-
-    // Sync crops
-    const updateCropsData = () => {
-      const saved = localStorage.getItem('agro_crops');
-      if (saved) {
-        try {
-          setCrops(JSON.parse(saved));
-        } catch (e) {
-          setCrops([]);
-        }
-      } else {
-        setCrops([]);
-      }
-    };
-    updateCropsData();
-    window.addEventListener('agro_crops_changed', updateCropsData);
-
-    // Sync farm settings
+    // Sync farm settings cache fallback
     const updateSettingsData = () => {
       setFarmAreaTotal(localStorage.getItem('agro_farm_area_total') || '1248');
     };
     window.addEventListener('agro_settings_changed', updateSettingsData);
+
+    const unsubTasks = onSnapshot(
+      query(collection(db, 'tasks'), orderBy('createdAt', 'desc')),
+      (snapshot) => {
+        const docs = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() })) as any[];
+        setTotalTasksCount(docs.length);
+        setPendingTasksCount(docs.filter(t => !t.completed).length);
+        setRecentActivities(docs.slice(0, 4));
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'tasks');
+      }
+    );
+
+    const unsubCrops = onSnapshot(
+      query(collection(db, 'crops'), orderBy('createdAt', 'desc')),
+      (snapshot) => {
+        const docs = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+        setCrops(docs);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'crops');
+      }
+    );
+
+    const unsubUnits = onSnapshot(
+      collection(db, 'units'),
+      (snapshot) => {
+        setHasUnits(snapshot.size > 0);
+        const areaSum = snapshot.docs.reduce(
+          (sum, docSnap) => sum + Number(docSnap.data().area || 0),
+          0
+        );
+        setUnitsAreaTotal(areaSum);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'units');
+      }
+    );
+
+    const unsubSettings = onSnapshot(
+      doc(db, 'settings', 'farm'),
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.farmAreaTotal !== undefined) {
+            const areaStr = String(data.farmAreaTotal);
+            setFarmAreaTotal(areaStr);
+            localStorage.setItem('agro_farm_area_total', areaStr);
+          }
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'settings/farm');
+      }
+    );
 
     // Load dynamic counts from Firestore
     let herdAnimalIds: string[] = [];
@@ -239,13 +258,15 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
     }
 
     return () => {
+      unsubTasks();
+      unsubCrops();
+      unsubUnits();
+      unsubSettings();
       unsubAnimals();
       unsubHealth();
       unsubAlerts();
       unsubMachinery();
       unsubInvoices();
-      window.removeEventListener('agro_tasks_changed', updateTasksData);
-      window.removeEventListener('agro_crops_changed', updateCropsData);
       window.removeEventListener('agro_settings_changed', updateSettingsData);
     };
   }, []);
@@ -327,10 +348,10 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
           </div>
           <div className="w-full">
             <h4 className="text-xl md:text-2xl font-extrabold tracking-tight text-white">
-              <AnimatedNumber value={Number(farmAreaTotal) || 0} suffix=" ha" />
+              <AnimatedNumber value={hasUnits ? unitsAreaTotal : Number(farmAreaTotal) || 0} suffix=" ha" />
             </h4>
             <p className="text-xs text-[#C7E995] mt-1 font-semibold flex items-center gap-1">
-              Configurações
+              {hasUnits ? 'Soma das unidades' : 'Configurações'}
             </p>
           </div>
         </button>

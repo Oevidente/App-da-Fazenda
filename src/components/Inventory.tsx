@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Package, Plus, Trash2, ShieldAlert, ArrowDownUp, Filter, ShoppingCart, Archive, Eye } from 'lucide-react';
+import { Plus, Trash2, Edit3, ShieldAlert, Filter, ShoppingCart, Archive } from 'lucide-react';
 import ConfirmModal from './ConfirmModal';
+import { useFirestoreCollection } from '../lib/useFirestoreCollection';
 
 interface InventoryItem {
   id: string;
@@ -8,11 +9,10 @@ interface InventoryItem {
   category: 'Fertilizantes' | 'Sementes' | 'Defensivos' | 'Ração/Nutrição' | 'Combustível' | 'Outros';
   quantity: number;
   unit: 'kg' | 'ton' | 'L' | 'sacos' | 'unidades';
-  minThreshold: number; // minimum safe level
+  minThreshold: number;
   location: string;
+  createdAt?: number;
 }
-
-const INITIAL_INVENTORY: InventoryItem[] = [];
 
 interface InventoryProps {
   activeSubOverride?: string | null;
@@ -21,25 +21,11 @@ interface InventoryProps {
 }
 
 export default function Inventory({ activeSubOverride, onSubChange, actionSignal }: InventoryProps = {}) {
-  const [inventory, setInventory] = useState<InventoryItem[]>(() => {
-    const saved = localStorage.getItem('agro_inventory');
-    return saved ? JSON.parse(saved) : INITIAL_INVENTORY;
-  });
+  const { items: inventory, add, update, remove } = useFirestoreCollection<InventoryItem>('inventory');
 
   const [filterCategory, setFilterCategory] = useState<string>(activeSubOverride || 'todos');
   const [showAddModal, setShowAddModal] = useState(false);
-
-  React.useEffect(() => {
-    if (activeSubOverride) {
-      setFilterCategory(activeSubOverride);
-    }
-  }, [activeSubOverride]);
-
-  React.useEffect(() => {
-    if (actionSignal?.action === 'new-item') {
-      setShowAddModal(true);
-    }
-  }, [actionSignal]);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
   const [showAdjustModal, setShowAdjustModal] = useState<{ isOpen: boolean; item: InventoryItem | null; type: 'add' | 'remove' }>({
     isOpen: false,
@@ -57,21 +43,8 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
     location: ''
   });
 
-  const saveInventory = (updated: InventoryItem[]) => {
-    setInventory(updated);
-    localStorage.setItem('agro_inventory', JSON.stringify(updated));
-    window.dispatchEvent(new Event('agro_inventory_changed'));
-  };
-
-  const handleAddItem = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newItem.name.trim()) return;
-    const item: InventoryItem = {
-      id: Date.now().toString(),
-      ...newItem
-    };
-    const updated = [...inventory, item];
-    saveInventory(updated);
+  const resetForm = () => {
+    setEditingId(null);
     setNewItem({
       name: '',
       category: 'Fertilizantes',
@@ -80,24 +53,72 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
       minThreshold: 0,
       location: ''
     });
+  };
+
+  React.useEffect(() => {
+    if (activeSubOverride) {
+      setFilterCategory(activeSubOverride);
+    }
+  }, [activeSubOverride]);
+
+  React.useEffect(() => {
+    if (actionSignal?.action === 'new-item') {
+      resetForm();
+      setShowAddModal(true);
+    }
+  }, [actionSignal]);
+
+  const handleOpenAddModal = () => {
+    resetForm();
+    setShowAddModal(true);
+  };
+
+  const handleEditItem = (item: InventoryItem) => {
+    setEditingId(item.id);
+    setNewItem({
+      name: item.name || '',
+      category: item.category || 'Fertilizantes',
+      quantity: Number(item.quantity || 0),
+      unit: item.unit || 'kg',
+      minThreshold: Number(item.minThreshold || 0),
+      location: item.location || ''
+    });
+    setShowAddModal(true);
+  };
+
+  const handleSaveItem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newItem.name.trim()) return;
+
+    const payload = {
+      name: newItem.name.trim(),
+      category: newItem.category,
+      quantity: Number(newItem.quantity || 0),
+      unit: newItem.unit,
+      minThreshold: Number(newItem.minThreshold || 0),
+      location: newItem.location.trim(),
+    };
+
+    if (editingId) {
+      await update(editingId, payload);
+    } else {
+      await add(payload);
+    }
+
+    resetForm();
     setShowAddModal(false);
   };
 
-  const handleAdjustQuantity = (e: React.FormEvent) => {
+  const handleAdjustQuantity = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!showAdjustModal.item || adjustQty <= 0) return;
 
-    const updated = inventory.map(item => {
-      if (item.id === showAdjustModal.item!.id) {
-        const newQty = showAdjustModal.type === 'add' 
-          ? item.quantity + adjustQty 
-          : Math.max(0, item.quantity - adjustQty);
-        return { ...item, quantity: newQty };
-      }
-      return item;
-    });
+    const target = showAdjustModal.item;
+    const newQty = showAdjustModal.type === 'add'
+      ? Number(target.quantity || 0) + adjustQty
+      : Math.max(0, Number(target.quantity || 0) - adjustQty);
 
-    saveInventory(updated);
+    await update(target.id, { quantity: newQty });
     setAdjustQty(0);
     setShowAdjustModal({ isOpen: false, item: null, type: 'add' });
   };
@@ -106,10 +127,9 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
     setItemToDelete(id);
   };
 
-  const confirmDeleteItem = () => {
+  const confirmDeleteItem = async () => {
     if (itemToDelete) {
-      const updated = inventory.filter(item => item.id !== itemToDelete);
-      saveInventory(updated);
+      await remove(itemToDelete);
       setItemToDelete(null);
     }
   };
@@ -189,7 +209,7 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
         </div>
 
         <button
-          onClick={() => setShowAddModal(true)}
+          onClick={handleOpenAddModal}
           className="flex items-center justify-center gap-2 px-4 py-2 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md border border-[#C7E995]/30"
         >
           <Plus className="w-4 h-4" /> Cadastrar Item
@@ -252,9 +272,18 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
                             - Saída
                           </button>
                           <button
+                            onClick={() => handleEditItem(item)}
+                            className="p-1.5 hover:bg-emerald-100 dark:hover:bg-[#00843D]/20 text-gray-500 dark:text-[#FEF3DF]/70 hover:text-[#00843D] dark:hover:text-[#C7E995] rounded-lg transition-all"
+                            title="Editar item"
+                            aria-label="Editar item"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
                             onClick={() => handleDeleteItem(item.id)}
                             className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 rounded-lg transition-all"
                             title="Remover item permanentemente"
+                            aria-label="Remover item permanentemente"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -268,12 +297,14 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
         </div>
       </div>
 
-      {/* Add Modal */}
+      {/* Add / Edit Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-[#183028] border border-gray-100 dark:border-[#00843D]/40 rounded-3xl p-6 max-w-md w-full shadow-2xl text-gray-800 dark:text-[#FEF3DF]">
-            <h3 className="text-xl font-semibold mb-4">Cadastrar Insumo / Material</h3>
-            <form onSubmit={handleAddItem} className="space-y-4">
+            <h3 className="text-xl font-semibold mb-4">
+              {editingId ? 'Editar Insumo / Material' : 'Cadastrar Insumo / Material'}
+            </h3>
+            <form onSubmit={handleSaveItem} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold uppercase mb-1">Nome do Item *</label>
                 <input
@@ -291,7 +322,7 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
                   <label className="block text-xs font-semibold uppercase mb-1">Categoria *</label>
                   <select
                     value={newItem.category}
-                    onChange={e => setNewItem({...newItem, category: e.target.value as any})}
+                    onChange={e => setNewItem({...newItem, category: e.target.value as InventoryItem['category']})}
                     className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D]"
                   >
                     <option value="Fertilizantes">Fertilizantes</option>
@@ -307,7 +338,7 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
                   <label className="block text-xs font-semibold uppercase mb-1">Unidade de Medida *</label>
                   <select
                     value={newItem.unit}
-                    onChange={e => setNewItem({...newItem, unit: e.target.value as any})}
+                    onChange={e => setNewItem({...newItem, unit: e.target.value as InventoryItem['unit']})}
                     className="w-full bg-gray-50 dark:bg-[#183028]/50 border border-gray-200 dark:border-[#00843D]/30 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00843D]"
                   >
                     <option value="kg">Quilos (kg)</option>
@@ -321,7 +352,9 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold uppercase mb-1">Qtd Inicial *</label>
+                  <label className="block text-xs font-semibold uppercase mb-1">
+                    {editingId ? 'Quantidade Atual *' : 'Qtd Inicial *'}
+                  </label>
                   <input
                     type="number"
                     required
@@ -363,7 +396,10 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
+                  onClick={() => {
+                    resetForm();
+                    setShowAddModal(false);
+                  }}
                   className="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-emerald-100 dark:hover:bg-emerald-500/10 transition-all"
                 >
                   Cancelar
@@ -372,7 +408,7 @@ export default function Inventory({ activeSubOverride, onSubChange, actionSignal
                   type="submit"
                   className="px-5 py-2.5 bg-[#00843D] hover:bg-[#00843D]/95 text-[#FEF3DF] font-semibold rounded-xl text-sm transition-all shadow-md"
                 >
-                  Cadastrar
+                  {editingId ? 'Salvar Alterações' : 'Cadastrar'}
                 </button>
               </div>
             </form>

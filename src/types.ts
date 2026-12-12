@@ -86,6 +86,7 @@ export interface FarmRole {
 
 export interface Worker {
   id: string;
+  teamMemberId?: string;
   name: string;
   role?: string; // Ex: Tratorista, Vaqueiro, Operador, Serviços Gerais
   cpf?: string;

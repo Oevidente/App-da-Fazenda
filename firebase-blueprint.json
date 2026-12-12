@@ -84,6 +84,7 @@
       "description": "Diária de trabalhador rural com cálculo de adicionais, descontos e recibos",
       "type": "object",
       "properties": {
+        "teamMemberId": { "type": "string" },
         "name": { "type": "string" },
         "role": { "type": "string" },
         "cpf": { "type": "string" },
@@ -238,6 +239,78 @@
         "createdAt": { "type": "number" }
       },
       "required": ["title", "content", "category", "createdAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Tarefa rural operacional",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "assignedTo": { "type": "string" },
+        "priority": { "type": "string" },
+        "category": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["title", "priority", "category", "completed", "createdAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Item de estoque, insumo ou material",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "minLevel": { "type": "number" },
+        "lastUpdate": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "category", "quantity", "unit", "minLevel", "createdAt"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Integrante da equipe da fazenda",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "status": { "type": "string" },
+        "location": { "type": "string" },
+        "cpf": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "role", "status", "createdAt"]
+    },
+    "Unit": {
+      "title": "Unit",
+      "description": "Unidade produtiva, talhão, piquete ou setor da fazenda",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "area": { "type": "number" },
+        "status": { "type": "string" },
+        "manager": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "type", "area", "status", "createdAt"]
+    },
+    "FarmSettings": {
+      "title": "FarmSettings",
+      "description": "Configurações gerais da fazenda",
+      "type": "object",
+      "properties": {
+        "farmName": { "type": "string" },
+        "managerName": { "type": "string" },
+        "farmAreaTotal": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["farmName"]
     }
   },
   "firestore": {
@@ -300,6 +373,26 @@
     "plans/{planId}": {
       "schema": "Plan",
       "description": "Coleção de planejamentos"
+    },
+    "tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Coleção de tarefas rurais"
+    },
+    "inventory/{itemId}": {
+      "schema": "InventoryItem",
+      "description": "Coleção de estoque e insumos"
+    },
+    "team/{memberId}": {
+      "schema": "TeamMember",
+      "description": "Coleção de integrantes da equipe"
+    },
+    "units/{unitId}": {
+      "schema": "Unit",
+      "description": "Coleção de unidades produtivas e setores"
+    },
+    "settings/{settingId}": {
+      "schema": "FarmSettings",
+      "description": "Configurações gerais da fazenda"
     }
   }
 }

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Settings as SettingsIcon, Sun, Moon, Building2, User, RefreshCw, CheckCircle2, ShieldAlert, Layers } from 'lucide-react';
+import { Settings as SettingsIcon, Building2, User, RefreshCw, CheckCircle2, Layers } from 'lucide-react';
+import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import ConfirmModal from './ConfirmModal';
 
 interface SettingsProps {
@@ -24,17 +26,65 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
     }
   }, [actionSignal]);
 
-  const handleSaveSettings = (e: React.FormEvent) => {
-    e.preventDefault();
-    localStorage.setItem('agro_farm_name', farmName);
-    localStorage.setItem('agro_manager_name', managerName);
-    localStorage.setItem('agro_farm_area_total', farmAreaTotal);
-    
-    // Dispatch custom event to notify other parts
-    window.dispatchEvent(new Event('agro_settings_changed'));
+  useEffect(() => {
+    const unsubscribe = onSnapshot(
+      doc(db, 'settings', 'farm'),
+      (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (typeof data.farmName === 'string' && data.farmName.trim()) {
+          setFarmName(data.farmName);
+          localStorage.setItem('agro_farm_name', data.farmName);
+        }
+        if (typeof data.managerName === 'string') {
+          setManagerName(data.managerName);
+          localStorage.setItem('agro_manager_name', data.managerName);
+        }
+        if (data.farmAreaTotal !== undefined) {
+          const areaStr = String(data.farmAreaTotal);
+          setFarmAreaTotal(areaStr);
+          localStorage.setItem('agro_farm_area_total', areaStr);
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'settings/farm');
+      }
+    );
 
-    setSuccessMsg('Configurações salvas com sucesso!');
-    setTimeout(() => setSuccessMsg(''), 3000);
+    return () => unsubscribe();
+  }, [setFarmName]);
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedFarmName = farmName.trim() || 'Fazenda VerdeVale';
+    const trimmedManager = managerName.trim();
+    const numericArea = Number(farmAreaTotal) || 0;
+
+    try {
+      await setDoc(
+        doc(db, 'settings', 'farm'),
+        {
+          farmName: trimmedFarmName,
+          managerName: trimmedManager,
+          farmAreaTotal: numericArea,
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      );
+
+      setFarmName(trimmedFarmName);
+      localStorage.setItem('agro_farm_name', trimmedFarmName);
+      localStorage.setItem('agro_manager_name', trimmedManager);
+      localStorage.setItem('agro_farm_area_total', String(numericArea));
+
+      // Dispatch custom event to notify other parts
+      window.dispatchEvent(new Event('agro_settings_changed'));
+
+      setSuccessMsg('Configurações salvas com sucesso!');
+      setTimeout(() => setSuccessMsg(''), 3000);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'settings/farm');
+    }
   };
 
   const handleResetData = () => {
@@ -42,13 +92,12 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
   };
 
   const handleConfirmReset = () => {
-    localStorage.removeItem('agro_units');
-    localStorage.removeItem('agro_crops');
-    localStorage.removeItem('agro_tasks');
-    localStorage.removeItem('agro_inventory');
-    localStorage.removeItem('agro_team');
-    localStorage.removeItem('agro_farm_area_total');
-    localStorage.removeItem('agro_settings_changed');
+    localStorage.removeItem('verdevane-theme');
+    localStorage.removeItem('agro_sidebar_expanded');
+    localStorage.removeItem('agro_migrated_agro_tasks');
+    localStorage.removeItem('agro_migrated_agro_inventory');
+    localStorage.removeItem('agro_migrated_agro_team');
+    localStorage.removeItem('agro_migrated_agro_units');
     setResetConfirmOpen(false);
     window.location.reload();
   };
@@ -139,7 +188,7 @@ export default function Settings({ farmName, setFarmName, actionSignal }: Settin
       <ConfirmModal
         isOpen={resetConfirmOpen}
         title="Limpar Cache Local"
-        description="Deseja realmente redefinir as configurações locais do aplicativo? Isso apagará as tarefas, estoque, lavouras e equipes customizadas locais (dados do Firebase continuarão seguros)."
+        description="Deseja realmente limpar as preferências locais de tema, menu lateral e marcações de cache do navegador? Seus dados da fazenda no servidor continuarão preservados."
         confirmText="Limpar e Recarregar"
         cancelText="Cancelar"
         onConfirm={handleConfirmReset}

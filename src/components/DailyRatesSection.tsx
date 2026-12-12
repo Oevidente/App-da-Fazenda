@@ -112,20 +112,29 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('agro_team');
-    if (saved) {
-      try {
-        setTeamMembers(JSON.parse(saved));
-      } catch (e) {
-        console.error('Erro ao ler agro_team:', e);
+    const q = query(collection(db, 'team'), orderBy('createdAt', 'desc'));
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const docs: any[] = [];
+        snapshot.forEach(docSnap => {
+          docs.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        setTeamMembers(docs);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'team');
       }
-    }
-  }, [showModal]);
+    );
+
+    return () => unsubscribe();
+  }, []);
 
   const handleSelectTeamMember = (member: any) => {
     setFormData(prev => {
       const updated = {
         ...prev,
+        teamMemberId: member.id,
         name: member.name,
         cpf: member.cpf || '',
         role: member.role || prev.role
@@ -145,6 +154,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
   // Form State for Diária calculation (6 steps)
   const [formData, setFormData] = useState({
     id: '',
+    teamMemberId: '',
     name: '',
     role: 'Tratorista',
     cpf: '',
@@ -316,6 +326,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
     setFormData({
       id: '',
+      teamMemberId: '',
       name: '',
       role: defaultRole,
       cpf: '',
@@ -339,6 +350,7 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
   const handleEditWorker = (w: Worker) => {
     setFormData({
       id: w.id,
+      teamMemberId: w.teamMemberId || '',
       name: w.name,
       role: w.role || 'Geral',
       cpf: w.cpf || '',
@@ -404,12 +416,52 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
 
   // Save worker diária to Firestore
   const handleSaveWorker = async () => {
-    if (!formData.name.trim()) return;
+    const trimmedName = formData.name.trim();
+    if (!trimmedName) return;
+    const trimmedCpf = formData.cpf.trim();
+
     try {
+      // Sync with Firestore team collection (match by teamMemberId first, then by name)
+      const existingMember =
+        (formData.teamMemberId
+          ? teamMembers.find(m => m.id === formData.teamMemberId)
+          : undefined) ||
+        teamMembers.find(
+          m => (m.name || '').trim().toLowerCase() === trimmedName.toLowerCase()
+        );
+
+      let resolvedTeamMemberId = existingMember?.id || '';
+
+      if (existingMember) {
+        const teamUpdate: Record<string, unknown> = {
+          role: formData.role || existingMember.role || 'Trabalhador Rural'
+        };
+        if (trimmedCpf) {
+          teamUpdate.cpf = trimmedCpf;
+        }
+        await updateDoc(doc(db, 'team', existingMember.id), teamUpdate);
+      } else {
+        const newTeamPayload: Record<string, unknown> = {
+          name: trimmedName,
+          role: formData.role || 'Trabalhador Rural',
+          phone: '',
+          email: '',
+          status: 'Ativo',
+          location: 'Sede da Fazenda',
+          createdAt: Date.now()
+        };
+        if (trimmedCpf) {
+          newTeamPayload.cpf = trimmedCpf;
+        }
+        const teamDocRef = await addDoc(collection(db, 'team'), newTeamPayload);
+        resolvedTeamMemberId = teamDocRef.id;
+      }
+
       const payload = {
-        name: formData.name.trim(),
+        teamMemberId: resolvedTeamMemberId,
+        name: trimmedName,
         role: formData.role,
-        cpf: formData.cpf.trim(),
+        cpf: trimmedCpf,
         daysWorked: formData.daysWorked,
         ratePerDay: formData.ratePerDay,
         workedDaysList: formData.workedDaysList,
@@ -438,46 +490,6 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
         const workerObj: Worker = { id: workerId, ...payload };
         await syncWorkerInvoice(workerId, workerObj, formData.paid);
       }
-
-      // Save/sync with team list (localStorage)
-      const savedTeam = localStorage.getItem('agro_team');
-      let currentTeam = [];
-      if (savedTeam) {
-        try {
-          currentTeam = JSON.parse(savedTeam);
-        } catch (e) {
-          console.error('Erro ao parsear agro_team:', e);
-        }
-      }
-
-      const existingMemberIndex = currentTeam.findIndex(
-        (m: any) => m.name.trim().toLowerCase() === formData.name.trim().toLowerCase()
-      );
-
-      if (existingMemberIndex === -1) {
-        const newTeamMember = {
-          id: Date.now().toString(),
-          name: formData.name.trim(),
-          role: formData.role || 'Trabalhador Rural',
-          phone: '',
-          email: '',
-          status: 'Ativo' as const,
-          location: 'Sede da Fazenda',
-          tasksCount: 0,
-          cpf: formData.cpf.trim() || undefined
-        };
-        currentTeam.push(newTeamMember);
-      } else {
-        const existing = currentTeam[existingMemberIndex];
-        currentTeam[existingMemberIndex] = {
-          ...existing,
-          role: formData.role || existing.role,
-          cpf: formData.cpf.trim() ? formData.cpf.trim() : existing.cpf
-        };
-      }
-
-      localStorage.setItem('agro_team', JSON.stringify(currentTeam));
-      window.dispatchEvent(new Event('agro_team_changed'));
 
       setShowModal(false);
     } catch (error) {
@@ -1205,7 +1217,9 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                     </label>
                     <div className="flex flex-wrap gap-2 max-h-28 overflow-y-auto pr-1">
                       {teamMembers.map(member => {
-                        const isSelected = formData.name.trim().toLowerCase() === member.name.trim().toLowerCase();
+                        const isSelected = formData.teamMemberId
+                          ? formData.teamMemberId === member.id
+                          : formData.name.trim().toLowerCase() === (member.name || '').trim().toLowerCase();
                         return (
                           <button
                             key={member.id}
@@ -1232,7 +1246,17 @@ export default function DailyRatesSection({ workers }: DailyRatesSectionProps) {
                     <input
                       type="text"
                       value={formData.name}
-                      onChange={e => setFormData({ ...formData, name: e.target.value })}
+                      onChange={e => {
+                        const nextName = e.target.value;
+                        const matchedById = formData.teamMemberId
+                          ? teamMembers.find(m => m.id === formData.teamMemberId)
+                          : undefined;
+                        const keepMemberId =
+                          matchedById && (matchedById.name || '').trim().toLowerCase() === nextName.trim().toLowerCase()
+                            ? formData.teamMemberId
+                            : '';
+                        setFormData({ ...formData, name: nextName, teamMemberId: keepMemberId });
+                      }}
                       placeholder="Ex: José da Silva"
                       className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 rounded-xl px-3 py-2.5 text-sm text-gray-800 dark:text-white focus:outline-none focus:border-emerald-500"
                       required
