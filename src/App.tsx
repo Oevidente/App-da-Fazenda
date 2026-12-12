@@ -644,11 +644,15 @@ export default function App() {
     overlay.style.opacity = '1';
 
     const prev = prevSubContextRef.current;
+    if (prev.module !== activeModule) {
+      panelItemRefs.current = {};
+    }
+
     if (prev.module === activeModule && prev.sub && prev.sub !== activeSub) {
       const originEl = panelItemRefs.current[prev.sub] ?? null;
       const originRect = originEl?.getBoundingClientRect();
       if (originEl && originRect && originRect.width > 0 && originRect.height > 0) {
-        slideFill(overlay, originEl, targetEl, container);
+        slideFill(overlay, originEl, targetEl, container, { duration: 250 });
       } else {
         slideFill(overlay, targetEl, targetEl, container, { immediate: true });
       }

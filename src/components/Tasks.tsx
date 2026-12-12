@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckSquare, Square, Plus, Trash2, Edit3, Calendar, User, Tag, AlertCircle, Clock, Filter } from 'lucide-react';
 import { useFirestoreCollection } from '../lib/useFirestoreCollection';
 import { normalizeSearchText } from '../lib/text';
+import { formatDate, isDateOverdue } from '../lib/format';
 import ConfirmModal from './ConfirmModal';
 import SearchInput from './SearchInput';
 import PlanningSection from './PlanningSection';
@@ -22,18 +23,6 @@ interface TasksProps {
 }
 
 const getTodayISO = () => new Date().toISOString().split('T')[0];
-
-const formatDueDate = (value: string) => {
-  if (!value) return 'Sem data';
-  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value);
-  return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleDateString('pt-BR');
-};
-
-const isOverdue = (value: string, completed: boolean) => {
-  if (!value || completed) return false;
-  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T23:59:59`) : new Date(value);
-  return !Number.isNaN(parsed.getTime()) && parsed < new Date();
-};
 
 export default function Tasks({ actionSignal }: TasksProps = {}) {
   const { items: tasks, add, update, remove } = useFirestoreCollection<Task>('tasks');
@@ -275,9 +264,9 @@ export default function Tasks({ actionSignal }: TasksProps = {}) {
                     </p>
                     
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-gray-500 dark:text-[#FEF3DF]/60 font-medium">
-                      <span className={`flex items-center gap-1 ${isOverdue(task.dueDate, task.completed) ? 'text-red-500 font-semibold' : ''}`}>
+                      <span className={`flex items-center gap-1 ${isDateOverdue(task.dueDate, task.completed) ? 'text-red-500 font-semibold' : ''}`}>
                         <Calendar className="w-3.5 h-3.5" />
-                        Vence: {formatDueDate(task.dueDate)}
+                        Vence: {formatDate(task.dueDate)}
                       </span>
                       {task.assignedTo && (
                         <span className="flex items-center gap-1 text-gray-600 dark:text-[#FEF3DF]/80">
@@ -305,20 +294,22 @@ export default function Tasks({ actionSignal }: TasksProps = {}) {
 
                   <button
                     onClick={() => handleEditTask(task)}
-                    className="p-1.5 hover:bg-emerald-100 dark:hover:bg-[#00843D]/20 text-gray-500 dark:text-[#FEF3DF]/70 hover:text-[#00843D] dark:hover:text-[#C7E995] rounded-lg transition-all"
+                    className="px-2.5 py-1.5 hover:bg-emerald-100 dark:hover:bg-[#00843D]/20 text-gray-500 dark:text-[#FEF3DF]/70 hover:text-[#00843D] dark:hover:text-[#C7E995] rounded-xl transition-all flex items-center gap-1 text-xs font-semibold"
                     title="Editar tarefa"
                     aria-label="Editar tarefa"
                   >
                     <Edit3 className="w-4 h-4" />
+                    <span className="hidden sm:inline">Editar</span>
                   </button>
 
                   <button
                     onClick={() => setTaskToDelete(task)}
-                    className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 rounded-lg transition-all"
+                    className="px-2.5 py-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 rounded-xl transition-all flex items-center gap-1 text-xs font-semibold"
                     title="Excluir tarefa"
                     aria-label="Excluir tarefa"
                   >
                     <Trash2 className="w-4 h-4" />
+                    <span className="hidden sm:inline">Excluir</span>
                   </button>
                 </div>
               </div>

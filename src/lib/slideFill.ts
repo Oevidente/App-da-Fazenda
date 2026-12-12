@@ -2,6 +2,7 @@ const activeAnimations = new WeakMap<HTMLElement, Animation>();
 
 export interface SlideFillOptions {
   immediate?: boolean;
+  duration?: number;
 }
 
 function getClipPathInset(target: HTMLElement, containerRect: DOMRect): string {
@@ -28,7 +29,8 @@ function cancelPreviousAnimation(element: HTMLElement): void {
 
 export function slideFill(
   fromEl: HTMLElement | null,
-  toEl: HTMLElement | null
+  toEl: HTMLElement | null,
+  options?: SlideFillOptions
 ): Animation | void;
 export function slideFill(
   overlay: HTMLElement | null,
@@ -40,11 +42,11 @@ export function slideFill(
 export function slideFill(
   overlayOrFrom: HTMLElement | null,
   fromOrTo: HTMLElement | null,
-  to?: HTMLElement | null,
+  toOrOptions?: HTMLElement | null | SlideFillOptions,
   container?: HTMLElement | null,
-  options?: SlideFillOptions
+  optionsArg?: SlideFillOptions
 ): Animation | void {
-  const isTwoArgCall = to === undefined && container === undefined;
+  const isTwoArgCall = toOrOptions === undefined || (toOrOptions !== null && typeof toOrOptions === 'object' && !('getBoundingClientRect' in toOrOptions));
 
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
@@ -54,6 +56,7 @@ export function slideFill(
   if (isTwoArgCall) {
     const fromEl = overlayOrFrom;
     const toEl = fromOrTo;
+    const opts = toOrOptions as SlideFillOptions | undefined;
     if (!fromEl || !toEl) {
       return;
     }
@@ -78,7 +81,7 @@ export function slideFill(
         { clipPath: 'inset(0px 0px 0px 0px round 12px)' },
       ],
       {
-        duration: 850,
+        duration: opts?.duration ?? 850,
         easing: 'cubic-bezier(0.455, 0.03, 0.515, 0.955)',
         fill: 'both',
       }
@@ -97,6 +100,8 @@ export function slideFill(
 
   const overlay = overlayOrFrom;
   const from = fromOrTo;
+  const to = toOrOptions as HTMLElement | null;
+  const opts = optionsArg;
 
   if (!overlay || !from || !to || !container) {
     return;
@@ -110,7 +115,7 @@ export function slideFill(
   overlay.style.clipPath = destinationClipPath;
 
   if (
-    options?.immediate ||
+    opts?.immediate ||
     prefersReducedMotion ||
     from === to ||
     originClipPath === destinationClipPath ||
@@ -122,7 +127,7 @@ export function slideFill(
   const animation = overlay.animate(
     [{ clipPath: originClipPath }, { clipPath: destinationClipPath }],
     {
-      duration: 850,
+      duration: opts?.duration ?? 250,
       easing: 'cubic-bezier(0.455, 0.03, 0.515, 0.955)',
       fill: 'forwards',
     }

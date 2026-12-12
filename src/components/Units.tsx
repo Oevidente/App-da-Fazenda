@@ -228,22 +228,24 @@ export default function Units({ actionSignal }: UnitsProps = {}) {
               </div>
             </div>
 
-            <div className="mt-5 pt-3 border-t border-gray-50 dark:border-[#00843D]/10 flex justify-end gap-1">
+            <div className="mt-5 pt-3 border-t border-gray-50 dark:border-[#00843D]/10 flex justify-end gap-1.5">
               <button
                 onClick={() => handleEditUnit(unit)}
-                className="p-1.5 hover:bg-emerald-100 dark:hover:bg-[#00843D]/20 text-gray-500 dark:text-[#FEF3DF]/70 hover:text-[#00843D] dark:hover:text-[#C7E995] rounded-lg transition-all"
+                className="px-2.5 py-1.5 hover:bg-emerald-100 dark:hover:bg-[#00843D]/20 text-gray-500 dark:text-[#FEF3DF]/70 hover:text-[#00843D] dark:hover:text-[#C7E995] rounded-xl transition-all flex items-center gap-1 text-xs font-semibold"
                 title="Editar unidade"
                 aria-label="Editar unidade"
               >
                 <Edit3 className="w-4 h-4" />
+                <span className="hidden sm:inline">Editar</span>
               </button>
               <button
                 onClick={() => confirmDeleteUnit(unit.id)}
-                className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 hover:text-red-600 rounded-lg transition-all"
+                className="px-2.5 py-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 hover:text-red-600 rounded-xl transition-all flex items-center gap-1 text-xs font-semibold"
                 title="Excluir unidade"
                 aria-label="Excluir unidade"
               >
                 <Trash2 className="w-4 h-4" />
+                <span className="hidden sm:inline">Excluir</span>
               </button>
             </div>
           </div>
