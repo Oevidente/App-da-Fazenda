@@ -303,7 +303,7 @@ export default function Machinery() {
                         onChange={e => setScheduleDate(e.target.value)}
                         className="flex-1 bg-white dark:bg-[#183028] border border-gray-200 dark:border-[#00843D]/30 rounded-lg px-3 py-2 text-sm text-gray-800 dark:text-[#FEF3DF] focus:outline-none focus:border-[#00843D]"
                       />
-                      <button type="button" onClick={() => setScheduleMachineId(null)} className="px-3 py-2 text-gray-500 hover:bg-gray-200 dark:hover:bg-[#183028] rounded-lg text-sm font-medium">
+                      <button type="button" onClick={() => setScheduleMachineId(null)} className="px-3 py-2 text-gray-500 hover:bg-emerald-200 dark:hover:bg-[#183028] rounded-lg text-sm font-medium">
                         Cancelar
                       </button>
                       <button type="submit" className="px-3 py-2 bg-[#00843D] text-[#FEF3DF] rounded-lg text-sm font-semibold shadow-md">
@@ -314,7 +314,7 @@ export default function Machinery() {
                 ) : (
                   <button 
                     onClick={() => setScheduleMachineId(machine.id)}
-                    className="mt-4 w-full py-2 bg-white dark:bg-[#183028] border border-gray-200 dark:border-[#00843D]/30 text-[#00843D] dark:text-[#C7E995] rounded-xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-[#00843D]/10 transition-colors flex items-center justify-center gap-2"
+                    className="mt-4 w-full py-2 bg-white dark:bg-[#183028] border border-gray-200 dark:border-[#00843D]/30 text-[#00843D] dark:text-[#C7E995] rounded-xl text-sm font-semibold hover:bg-emerald-50 dark:hover:bg-[#00843D]/10 transition-colors flex items-center justify-center gap-2"
                   >
                     <Calendar className="w-4 h-4" /> Agendar Manutenção
                   </button>

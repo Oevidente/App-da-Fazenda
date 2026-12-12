@@ -259,13 +259,13 @@ export default function PlanningSection({ moduleName }: { moduleName: string }) 
         )}
 
         <div className="flex items-center justify-between mb-2">
-          <button onClick={handlePrev} className="p-2 hover:bg-gray-100 dark:bg-white/10 rounded-full transition text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white">
+          <button onClick={handlePrev} className="p-2 hover:bg-emerald-100 dark:bg-white/10 rounded-full transition text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white">
             <ChevronLeft className="w-5 h-5" />
           </button>
           <div className="text-lg font-semibold text-emerald-400">
             {getHeaderTitle()}
           </div>
-          <button onClick={handleNext} className="p-2 hover:bg-gray-100 dark:bg-white/10 rounded-full transition text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white">
+          <button onClick={handleNext} className="p-2 hover:bg-emerald-100 dark:bg-white/10 rounded-full transition text-gray-600 dark:text-white/70 hover:text-gray-800 dark:text-white">
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
@@ -316,7 +316,7 @@ export default function PlanningSection({ moduleName }: { moduleName: string }) 
                           <button type="submit" className="bg-emerald-600 hover:bg-emerald-500 text-gray-800 dark:text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
                             Salvar
                           </button>
-                          <button type="button" onClick={() => setEditingPlanId(null)} className="bg-gray-100 dark:bg-white/10 hover:bg-white/20 text-gray-800 dark:text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                          <button type="button" onClick={() => setEditingPlanId(null)} className="bg-gray-100 dark:bg-white/10 hover:bg-emerald-500/30 text-gray-800 dark:text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
                             Cancelar
                           </button>
                         </div>

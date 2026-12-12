@@ -186,7 +186,7 @@ export default function Logistics() {
                 <input type="time" value={editTripData.time} onChange={e => setEditTripData({...editTripData, time: e.target.value})} className="w-full bg-gray-100 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-1.5 text-sm text-gray-800 dark:text-white focus:outline-none focus:border-emerald-500" />
                 <div className="flex gap-2">
                   <button type="submit" className="bg-emerald-600 hover:bg-emerald-500 text-gray-800 dark:text-white px-3 py-1.5 rounded-lg text-xs font-medium flex-1">Salvar</button>
-                  <button type="button" onClick={() => setEditingTripId(null)} className="bg-gray-100 dark:bg-white/10 hover:bg-white/20 text-gray-800 dark:text-white px-3 py-1.5 rounded-lg text-xs font-medium flex-1">Cancelar</button>
+                  <button type="button" onClick={() => setEditingTripId(null)} className="bg-gray-100 dark:bg-white/10 hover:bg-emerald-500/30 text-gray-800 dark:text-white px-3 py-1.5 rounded-lg text-xs font-medium flex-1">Cancelar</button>
                 </div>
               </form>
             ) : (

@@ -580,7 +580,7 @@ export default function Notes() {
             className={`px-5 py-2.5 rounded-t-xl font-medium text-sm transition-all flex items-center gap-2 border-t border-x ${
               activeTab === 'list' 
                 ? 'bg-gray-100 dark:bg-white/10 border-gray-200 dark:border-white/10 text-emerald-400 font-semibold' 
-                : 'border-transparent text-gray-500 dark:text-white/50 hover:text-gray-700 dark:text-white/80 hover:bg-gray-50 dark:bg-white/5'
+                : 'border-transparent text-gray-500 dark:text-white/50 hover:text-gray-700 dark:text-white/80 hover:bg-emerald-50 dark:bg-white/5'
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -591,7 +591,7 @@ export default function Notes() {
             className={`px-5 py-2.5 rounded-t-xl font-medium text-sm transition-all flex items-center gap-2 border-t border-x ${
               activeTab === 'graph' 
                 ? 'bg-gray-100 dark:bg-white/10 border-gray-200 dark:border-white/10 text-emerald-400 font-semibold' 
-                : 'border-transparent text-gray-500 dark:text-white/50 hover:text-gray-700 dark:text-white/80 hover:bg-gray-50 dark:bg-white/5'
+                : 'border-transparent text-gray-500 dark:text-white/50 hover:text-gray-700 dark:text-white/80 hover:bg-emerald-50 dark:bg-white/5'
             }`}
           >
             <Network className="w-4 h-4" />
@@ -628,7 +628,7 @@ export default function Notes() {
                     className={`text-xs px-2.5 py-1.5 rounded-lg border transition-all ${
                       selectedCategory === 'all'
                         ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-semibold'
-                        : 'bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 text-slate-400 hover:bg-gray-100 dark:bg-white/10 hover:text-gray-800 dark:text-white'
+                        : 'bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 text-slate-400 hover:bg-emerald-100 dark:bg-white/10 hover:text-gray-800 dark:text-white'
                     }`}
                   >
                     Todas
@@ -640,7 +640,7 @@ export default function Notes() {
                       className={`text-xs px-2.5 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 ${
                         selectedCategory === cat.id
                           ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-semibold'
-                          : 'bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 text-slate-400 hover:bg-gray-100 dark:bg-white/10 hover:text-gray-800 dark:text-white'
+                          : 'bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 text-slate-400 hover:bg-emerald-100 dark:bg-white/10 hover:text-gray-800 dark:text-white'
                       }`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: cat.color }} />
@@ -660,7 +660,7 @@ export default function Notes() {
                       className={`text-xs px-2 py-1 rounded-md border transition-all ${
                         selectedTag === 'all'
                           ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-semibold'
-                          : 'bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 text-slate-400 hover:bg-gray-100 dark:bg-white/10 hover:text-gray-800 dark:text-white'
+                          : 'bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 text-slate-400 hover:bg-emerald-100 dark:bg-white/10 hover:text-gray-800 dark:text-white'
                       }`}
                     >
                       Todas ({allUniqueTags.length})
@@ -672,7 +672,7 @@ export default function Notes() {
                         className={`text-xs px-2 py-1 rounded-md border transition-all flex items-center gap-1 ${
                           selectedTag === tag
                             ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-semibold'
-                            : 'bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 text-slate-400 hover:bg-gray-100 dark:bg-white/10 hover:text-gray-800 dark:text-white'
+                            : 'bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 text-slate-400 hover:bg-emerald-100 dark:bg-white/10 hover:text-gray-800 dark:text-white'
                         }`}
                       >
                         <Tag className="w-2.5 h-2.5 text-emerald-400" />
@@ -707,7 +707,7 @@ export default function Notes() {
                       className={`group p-4 rounded-xl border transition-all cursor-pointer flex flex-col gap-2 relative ${
                         selectedNoteId === note.id
                           ? 'bg-white/15 border-emerald-500/40 shadow-md shadow-emerald-950/25'
-                          : 'bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:bg-white/10'
+                          : 'bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 hover:bg-emerald-100 dark:bg-white/10'
                       }`}
                     >
                       {/* Active indicator */}
@@ -781,7 +781,7 @@ export default function Notes() {
                       setIsCreating(false);
                       setIsEditing(false);
                     }}
-                    className="text-slate-400 hover:text-gray-800 dark:text-white bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:bg-white/10 p-1.5 rounded-lg transition-colors"
+                    className="text-slate-400 hover:text-gray-800 dark:text-white bg-gray-50 dark:bg-white/5 hover:bg-emerald-100 dark:bg-white/10 p-1.5 rounded-lg transition-colors"
                   >
                     Cancelar
                   </button>
@@ -832,7 +832,7 @@ export default function Notes() {
                       <button
                         type="button"
                         onClick={handleAddTag}
-                        className="bg-gray-100 dark:bg-white/10 hover:bg-white/15 px-3 rounded-xl border border-gray-200 dark:border-white/10 text-gray-800 dark:text-white font-medium text-xs transition-colors"
+                        className="bg-gray-100 dark:bg-white/10 hover:bg-emerald-500/20 px-3 rounded-xl border border-gray-200 dark:border-white/10 text-gray-800 dark:text-white font-medium text-xs transition-colors"
                       >
                         Add
                       </button>
@@ -925,7 +925,7 @@ export default function Notes() {
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => startEdit(selectedNote)}
-                        className="bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:bg-white/10 text-slate-300 hover:text-gray-800 dark:text-white p-2 rounded-xl border border-gray-200 dark:border-white/10 transition-all flex items-center gap-1.5 text-xs font-semibold"
+                        className="bg-gray-50 dark:bg-white/5 hover:bg-emerald-100 dark:bg-white/10 text-slate-300 hover:text-gray-800 dark:text-white p-2 rounded-xl border border-gray-200 dark:border-white/10 transition-all flex items-center gap-1.5 text-xs font-semibold"
                       >
                         <Edit3 className="w-4 h-4" /> Editar
                       </button>
@@ -999,7 +999,7 @@ export default function Notes() {
                           <div
                             key={linkId}
                             onClick={() => setSelectedNoteId(linkId)}
-                            className="bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/5 rounded-xl p-3 cursor-pointer transition-all flex items-center justify-between group"
+                            className="bg-gray-50 dark:bg-white/5 hover:bg-emerald-100 dark:bg-white/10 border border-gray-200 dark:border-white/5 rounded-xl p-3 cursor-pointer transition-all flex items-center justify-between group"
                           >
                             <div className="flex flex-col gap-0.5 max-w-[80%]">
                               <span className="font-semibold text-slate-200 text-sm group-hover:text-emerald-400 truncate transition-colors">

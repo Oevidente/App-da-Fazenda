@@ -175,7 +175,7 @@ export default function Tasks() {
             {filteredTasks.map((task) => (
               <div 
                 key={task.id} 
-                className={`flex items-center justify-between p-4 px-5 transition-all hover:bg-gray-50 dark:hover:bg-[#00843D]/5 ${
+                className={`flex items-center justify-between p-4 px-5 transition-all hover:bg-emerald-50 dark:hover:bg-[#00843D]/5 ${
                   task.completed ? 'opacity-65' : ''
                 }`}
               >
@@ -315,7 +315,7 @@ export default function Tasks() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-100 dark:hover:bg-white/5 transition-all"
+                  className="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-emerald-100 dark:hover:bg-emerald-500/10 transition-all"
                 >
                   Cancelar
                 </button>

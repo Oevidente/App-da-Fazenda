@@ -156,8 +156,8 @@ export default function App() {
               <h1 className="font-bold text-base leading-tight tracking-tight text-white truncate">
                 {farmName}
               </h1>
-              <span className="text-[9px] bg-emerald-500/20 text-[#C7E995] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider">
-                VerdeVale OS
+              <span className="inline-block whitespace-nowrap text-[9px] bg-emerald-500/20 text-[#C7E995] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider">
+                VerdeVale OS • Beta v1.0.2
               </span>
             </div>
           </div>
@@ -177,7 +177,7 @@ export default function App() {
                   className={`flex items-center gap-3 px-4 py-2.5 rounded-xl font-semibold text-xs transition-all duration-150 ${
                     isActive 
                       ? 'bg-[#00843D] text-[#FEF3DF] shadow-md border border-[#C7E995]/30 relative scale-[1.02]' 
-                      : 'text-gray-200 hover:bg-white/10 hover:text-white'
+                      : 'text-gray-200 hover:bg-emerald-500/20 hover:text-white'
                   }`}
                 >
                   {isActive && (

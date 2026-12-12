@@ -499,30 +499,69 @@ export default function Overview({ setActiveModule, farmName }: OverviewProps) {
               <HeartPulse className="w-4 h-4 text-red-500" />
             </div>
 
-            {/* Gauge chart using custom SVG arcs */}
+            {/* Full 360° Circular Donut Chart */}
             <div className="flex items-center justify-center py-4 relative">
-              <svg className="w-36 h-36">
-                {/* Backdrop semi circle */}
-                <path d="M 18 108 A 54 54 0 0 1 126 108" fill="none" stroke="#FEF3DF" strokeWidth="12" strokeLinecap="round" />
-                {/* Active value indicator */}
-                {animalCount > 0 && (
-                  <path 
-                    d="M 18 108 A 54 54 0 0 1 126 108" 
-                    fill="none" 
-                    stroke={activeTreatmentsCount > 0 ? '#FF8C2E' : '#00843D'} 
-                    strokeWidth="12" 
-                    strokeDasharray={`${Math.round(((animalCount - activeTreatmentsCount) / animalCount) * 170)} 170`} 
-                    strokeLinecap="round" 
-                  />
-                )}
+              <svg className="w-36 h-36 transform -rotate-90">
+                {/* Background track circle */}
+                <circle 
+                  cx="72" 
+                  cy="72" 
+                  r="54" 
+                  stroke="currentColor" 
+                  strokeWidth="12" 
+                  fill="transparent" 
+                  className="text-gray-100 dark:text-[#FEF3DF]/10" 
+                />
+                {(() => {
+                  if (animalCount === 0) return null;
+                  
+                  const totalCircumference = 339;
+                  const healthyCount = Math.max(0, animalCount - activeTreatmentsCount);
+                  const healthyLength = (healthyCount / animalCount) * totalCircumference;
+                  const treatmentLength = (activeTreatmentsCount / animalCount) * totalCircumference;
+
+                  return (
+                    <>
+                      {healthyLength > 0 && (
+                        <circle 
+                          cx="72" 
+                          cy="72" 
+                          r="54" 
+                          stroke="#00843D" 
+                          strokeWidth="12" 
+                          fill="transparent" 
+                          strokeDasharray={`${healthyLength} 339`} 
+                          strokeDashoffset="0" 
+                          strokeLinecap="round" 
+                        />
+                      )}
+                      {treatmentLength > 0 && (
+                        <circle 
+                          cx="72" 
+                          cy="72" 
+                          r="54" 
+                          stroke="#FF8C2E" 
+                          strokeWidth="12" 
+                          fill="transparent" 
+                          strokeDasharray={`${treatmentLength} 339`} 
+                          strokeDashoffset={-healthyLength} 
+                          strokeLinecap="round" 
+                        />
+                      )}
+                    </>
+                  );
+                })()}
               </svg>
               {/* Internal absolute labels */}
-              <div className="absolute text-center mt-4">
-                <p className="text-xs text-gray-400 dark:text-gray-500 font-bold uppercase">
+              <div className="absolute text-center flex flex-col items-center justify-center">
+                <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold uppercase">
                   {animalCount === 0 ? 'Sem Rebanho' : activeTreatmentsCount === 0 ? 'Excelente' : 'Atenção'}
                 </p>
-                <p className="text-3xl font-bold text-gray-800 dark:text-[#FEF3DF]">
+                <p className="text-2xl font-bold text-gray-800 dark:text-[#FEF3DF]">
                   {animalCount === 0 ? '0%' : `${Math.round(((animalCount - activeTreatmentsCount) / animalCount) * 100)}%`}
+                </p>
+                <p className="text-[9px] text-[#00843D] dark:text-[#C7E995] font-semibold">
+                  Saúde
                 </p>
               </div>
             </div>

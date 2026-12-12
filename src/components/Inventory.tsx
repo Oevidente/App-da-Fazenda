@@ -195,7 +195,7 @@ export default function Inventory() {
                 .map((item) => {
                   const isCritical = item.quantity < item.minThreshold;
                   return (
-                    <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-[#00843D]/5 font-medium">
+                    <tr key={item.id} className="hover:bg-emerald-50 dark:hover:bg-[#00843D]/5 font-medium">
                       <td className="p-4 px-6">
                         <div>
                           <p className="font-semibold text-gray-800 dark:text-[#FEF3DF]">{item.name}</p>
@@ -343,7 +343,7 @@ export default function Inventory() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-100 dark:hover:bg-white/5 transition-all"
+                  className="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-emerald-100 dark:hover:bg-emerald-500/10 transition-all"
                 >
                   Cancelar
                 </button>
@@ -392,7 +392,7 @@ export default function Inventory() {
                     setAdjustQty(0);
                     setShowAdjustModal({ isOpen: false, item: null, type: 'add' });
                   }}
-                  className="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-100 dark:hover:bg-white/5 transition-all"
+                  className="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-emerald-100 dark:hover:bg-emerald-500/10 transition-all"
                 >
                   Cancelar
                 </button>

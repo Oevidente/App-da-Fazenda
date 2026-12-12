@@ -148,7 +148,7 @@ export default function Sales() {
 
         <div className="divide-y divide-white/10">
           {filteredContacts.map(contact => (
-            <div key={contact.id} className="p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:bg-gray-50 dark:bg-white/5 transition">
+            <div key={contact.id} className="p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:bg-emerald-50 dark:bg-white/5 transition">
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="font-semibold text-gray-800 dark:text-white text-lg">{contact.name}</h4>
@@ -172,10 +172,10 @@ export default function Sales() {
                 </span>
                 
                 <div className="flex gap-2 w-full md:w-auto">
-                  <button className="flex-1 md:flex-none flex justify-center items-center gap-1 px-3 py-2 bg-gray-100 dark:bg-white/10 text-emerald-400 border border-gray-200 dark:border-white/20 rounded-lg text-sm font-medium hover:bg-white/20 transition">
+                  <button className="flex-1 md:flex-none flex justify-center items-center gap-1 px-3 py-2 bg-gray-100 dark:bg-white/10 text-emerald-400 border border-gray-200 dark:border-white/20 rounded-lg text-sm font-medium hover:bg-emerald-500/30 transition">
                     <MessageSquare className="w-4 h-4" /> Zap
                   </button>
-                  <button className="flex-1 md:flex-none flex justify-center items-center gap-1 px-3 py-2 bg-gray-50 dark:bg-white/5 text-gray-600 dark:text-white/70 border border-gray-200 dark:border-white/10 rounded-lg text-sm font-medium hover:bg-gray-100 dark:bg-white/10 transition">
+                  <button className="flex-1 md:flex-none flex justify-center items-center gap-1 px-3 py-2 bg-gray-50 dark:bg-white/5 text-gray-600 dark:text-white/70 border border-gray-200 dark:border-white/10 rounded-lg text-sm font-medium hover:bg-emerald-100 dark:bg-white/10 transition">
                     <Phone className="w-4 h-4" /> Ligar
                   </button>
                 </div>

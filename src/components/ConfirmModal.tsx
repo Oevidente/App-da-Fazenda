@@ -45,7 +45,7 @@ export default function ConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-500 dark:text-[#FEF3DF]/60 hover:bg-gray-100 dark:hover:bg-white/5 transition-all"
+            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-500 dark:text-[#FEF3DF]/60 hover:bg-emerald-100 dark:hover:bg-emerald-500/10 transition-all"
           >
             {cancelText}
           </button>

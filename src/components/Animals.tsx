@@ -120,13 +120,13 @@ export default function Animals() {
 
       {/* Forms Section */}
       <div className="flex flex-wrap gap-3 mb-6">
-        <button onClick={() => { setShowAnimalForm(!showAnimalForm); setShowHealthForm(false); setShowAlertForm(false); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showAnimalForm ? 'bg-emerald-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-white/20'}`}>
+        <button onClick={() => { setShowAnimalForm(!showAnimalForm); setShowHealthForm(false); setShowAlertForm(false); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showAnimalForm ? 'bg-emerald-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-emerald-200 dark:hover:bg-emerald-500/30'}`}>
           <Baby className="w-4 h-4" /> Cadastrar Animal
         </button>
-        <button onClick={() => { setShowHealthForm(!showHealthForm); setShowAnimalForm(false); setShowAlertForm(false); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showHealthForm ? 'bg-red-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-white/20'}`}>
+        <button onClick={() => { setShowHealthForm(!showHealthForm); setShowAnimalForm(false); setShowAlertForm(false); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showHealthForm ? 'bg-red-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-red-200 dark:hover:bg-red-500/30'}`}>
           <Stethoscope className="w-4 h-4" /> Registrar Saúde
         </button>
-        <button onClick={() => { setShowAlertForm(!showAlertForm); setShowAnimalForm(false); setShowHealthForm(false); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showAlertForm ? 'bg-amber-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-white/20'}`}>
+        <button onClick={() => { setShowAlertForm(!showAlertForm); setShowAnimalForm(false); setShowHealthForm(false); }} className={`px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 ${showAlertForm ? 'bg-amber-600 text-white' : 'bg-gray-150 dark:bg-white/10 text-gray-800 dark:text-white hover:bg-amber-200 dark:hover:bg-amber-500/30'}`}>
           <Plus className="w-4 h-4" /> Novo Alerta
         </button>
       </div>
